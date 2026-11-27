@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grande Leilão dos Saberes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: casa de leilões animada, para projetar na sala do 3º ano.
+   IDEA: leilão de apostas: as equipes veem só o tema do lote, apostam moedas e depois enfrentam a pergunta.
+   PICTURE: a plaqueta do lote com o tema em letras grandes e as carteiras das equipes com seus lances.
+   COLOUR and TYPE: vinho de cortina de veludo, dourado de moldura, creme de papel; Lilita One + Atkinson Hyperlegible.
+   LAYOUT: lote no topo, lances das equipes em grade abaixo, barra do martelo no fim; empilha no celular. */
+:root{color-scheme:dark;--bg:#2A0A14;--bg2:#3A0F1E;--panel:#4A1527;--panel2:#5C1D33;--line:#7A2F48;--ink:#FFF6E6;--mut:#E6C9B8;--gold:#F2C14E;--gold2:#C8902B;--goldink:#2B1700;--paper:#FFF4D9;--paperink:#3B2410;--good:#3DD68C;--bad:#FF6B6B;
+  --display:"Lilita One","Trebuchet MS",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:18px/1.45 var(--body);overflow-x:clip;min-height:100vh;
+  background:repeating-linear-gradient(90deg,#2A0A14 0 38px,#320C19 38px 76px);
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;text-wrap:balance;letter-spacing:.5px}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.btn{border-radius:14px;padding:11px 18px;font-weight:700;background:var(--panel2);border:2px solid var(--line);min-height:44px}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn.gold{background:linear-gradient(180deg,#FFD873,var(--gold) 55%,var(--gold2));color:var(--goldink);border-color:#FFE29A}
+.btn.red{background:linear-gradient(180deg,#E8635F,#B8322F);border-color:#FF9A94;color:#fff}
+.btn.sm{padding:7px 12px;font-size:16px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:default}
+.note{color:var(--mut);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h2{font-size:26px;margin-bottom:10px;color:var(--gold)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:2px solid var(--line);background:var(--bg2);border-radius:12px;padding:8px 14px;font-weight:700;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.field{margin-bottom:14px}.lbl{display:block;font-weight:700;margin-bottom:6px}
+.tok{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none;border:3px solid #fff9}
+.teamrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.teamrow input{flex:1;background:var(--bg2);border:2px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 10px;font:inherit;font-size:16px}
+.hero h1{font-size:clamp(44px,6.5vw,88px);color:var(--gold);text-shadow:0 4px 0 #0006}
+.hero h1 span{display:block;color:var(--ink);font-size:.55em}
+.lede{max-width:66ch;color:var(--mut);margin:10px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rule{background:var(--bg2);border-radius:14px;padding:12px 14px;border-left:6px solid var(--gold)}
+.rule b{display:block;font-family:var(--display);font-weight:400;font-size:21px;color:var(--gold)}
+.saved{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel2);border:2px solid var(--gold);border-radius:16px;padding:12px 16px}
+.saved p{margin:0;flex:1}
+/* jogo */
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hud h1{font-size:28px;color:var(--gold);flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:16px;background:var(--bg2);border:1px solid var(--line)}
+.lot{position:relative;background:var(--paper);color:var(--paperink);border:8px double var(--gold2);border-radius:22px;padding:20px 24px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center}
+.lot.gold{background:linear-gradient(135deg,#FFF1BF,#F7D274);border-color:#B07A12}
+.lot.final{background:linear-gradient(135deg,#FFE0D9,#F5B5A6);border-color:#B8322F}
+.lot .big{grid-row:span 3;font-size:clamp(64px,8vw,110px);line-height:1}
+.lot .num{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px;color:#8A5A1E}
+.lot h2{font-size:clamp(34px,4.6vw,62px);color:var(--paperink)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.bdg{font-weight:700;font-size:15px;padding:4px 12px;border-radius:999px;background:#3B241014;border:1px solid #3B241040}
+.bdg.hard{background:#B8322F;color:#fff;border-color:#B8322F}
+.bdg.pay{background:#14804A;color:#fff;border-color:#14804A}
+.bids{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.bid{background:var(--panel);border:2px solid var(--line);border-top:8px solid;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.bid .top{display:flex;align-items:center;gap:8px}
+.bid .nm{font-weight:700;font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bid .bal{color:var(--mut);font-size:15px;white-space:nowrap}
+.bid .amt{font-family:var(--display);font-size:clamp(40px,4.4vw,58px);line-height:1;color:var(--gold);text-align:center}
+.bid .amt small{font-size:.4em;color:var(--mut);font-family:var(--body);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps button{border-radius:10px;border:2px solid var(--line);background:var(--bg2);font-weight:800;font-size:18px;min-height:44px}
+.steps .all{grid-column:1/-1;background:#5A1C26;border-color:var(--bad)}
+.letters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.letters button{border-radius:10px;border:2px solid var(--line);background:var(--bg2);font-family:var(--display);font-size:28px;min-height:54px}
+.letters button[aria-pressed="true"]{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.letters button.right{background:var(--good);color:#06301C;border-color:var(--good)}
+.letters button.wrong{background:var(--bad);color:#3A0606;border-color:var(--bad)}
+.delta{font-family:var(--display);font-size:36px;text-align:center}
+.delta.up{color:var(--good)}.delta.down{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 16px}
+.bar .note{flex:1}
+.hammer{font-size:40px;display:inline-block}
+.hammer.go{animation:hit .5s ease}
+@keyframes hit{30%{transform:rotate(-40deg)}70%{transform:rotate(12deg)}}
+.stand{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:inline-flex;align-items:center;gap:8px;background:var(--bg2);border-radius:999px;padding:4px 14px 4px 4px;font-weight:700}
+.st .tok{width:32px;height:32px;font-size:18px;border-width:2px}
+.qcard{background:var(--paper);color:var(--paperink);border:6px double var(--gold2);border-radius:22px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.qcard .eb{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px;color:#8A5A1E}
+.qq{font-family:var(--display);font-size:clamp(28px,3.4vw,46px);line-height:1.12;margin:0}
+.qbody{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:18px;align-items:center}
+.qbody.novis{grid-template-columns:1fr}
+@media(max-width:860px){.qbody{grid-template-columns:1fr}}
+.vis{display:flex;justify-content:center}.vis svg{max-width:100%;height:auto;max-height:42vh}
+.vis .seqrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.vis .seqrow b{min-width:64px;padding:10px;border-radius:12px;background:#fff;border:2px solid #C8902B;font-family:var(--display);font-size:30px;text-align:center}
+.vis .seqrow b.q{background:#F2C14E}
+.vis table{color:var(--paperink)}
+.vis .big{font-size:80px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opt{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid #E2C48A;border-radius:14px;padding:10px 14px;font-size:clamp(20px,2.2vw,28px);font-weight:700}
+.opt .k{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-size:24px;background:var(--paperink);color:var(--paper)}
+.opt.right{border-color:#14804A;background:#D7F5E4}.opt.right .k{background:#14804A}
+.opt.dimo{opacity:.45}
+.expl{background:#14432F;color:#EFFFF5;border-radius:14px;padding:12px 16px;font-size:20px}
+.timer{flex:1;height:14px;border-radius:99px;background:#3B241022;overflow:hidden;max-width:420px}
+.timer i{display:block;height:100%;width:100%;background:var(--gold2);transition:width 1s linear}
+.timer.low i{background:#C62828}
+.tnum{font-family:var(--display);font-size:28px;min-width:2ch}
+.end{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.end h1{font-size:clamp(36px,5vw,64px);color:var(--gold)}
+.podium{display:flex;flex-direction:column;gap:8px;width:min(760px,100%)}
+.pr{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 16px;text-align:left;font-size:20px}
+.pr:first-child{border-color:var(--gold)}
+.pr .p{font-family:var(--display);font-size:28px;color:var(--gold)}
+.pr b{font-family:var(--display);font-weight:400;font-size:32px}
+.pr small{display:block;color:var(--mut);font-size:15px}
+.confirm{display:inline-flex;gap:8px;align-items:center;background:#3D1C19;border:1px solid var(--bad);border-radius:999px;padding:4px 6px 4px 14px;font-size:15px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+@media(prefers-reduced-motion:reduce){.hammer.go{animation:none}.timer i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<canvas id="fx"></canvas>
+<script>
+{
+/* ---------- Matemática: desafios criados na hora (Livro do Estudante, Matemática, Vol. 1 a 4) ---------- */
+const MATH=(function(){
+const S={cfg:{bims:[1,2,3,4]}};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const brl=c=>"R$ "+fmt(Math.floor(c/100))+","+String(c%100).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NOMES=["Ana","Pedro","Lia","Davi","Sofia","Lucas","Maria","João","Helena","Miguel","Laura","Theo","Alice","Gael","Cecília","Bento"];
+
+function ext(n){
+  const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+  const D=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+  const C=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+  const l100=n=>n<20?U[n]:D[Math.floor(n/10)]+(n%10?" e "+U[n%10]:"");
+  const l1000=n=>n<100?l100(n):n===100?"cem":C[Math.floor(n/100)]+(n%100?" e "+l100(n%100):"");
+  if(n<1000) return l1000(n);
+  const m=Math.floor(n/1000),r=n%1000,ms=m===1?"mil":l1000(m)+" mil";
+  if(!r) return ms;
+  return ms+((r<100||r%100===0)?" e ":" ")+l1000(r);
+}
+/* monta uma pergunta de alternativas */
+function mk(t,correct,wrongs,e,vis,extra){
+  const w=[];for(const x of wrongs){const s=String(x);if(s!==String(correct)&&!w.includes(s))w.push(s);if(w.length===3)break;}
+  const opts=shuf([String(correct),...w]);
+  return Object.assign({t,opts,ai:opts.indexOf(String(correct)),e,vis},extra||{});
+}
+/* pergunta de resposta numérica: gera distratores próximos */
+function numQ(t,ans,cands,e,vis,f){
+  f=f||fmt;const set=[];
+  const add=x=>{if(Number.isInteger(x)&&x>=0&&x!==ans&&!set.includes(x))set.push(x);};
+  (cands||[]).forEach(add);
+  [1,-1,2,-2,10,-10,5,-5,100,-100].forEach(d=>{if(set.length<6&&(Math.abs(d)<10||ans>=8)&&(Math.abs(d)<100||ans>=60))add(ans+d);});
+  const w=shuf(set.slice(0,Math.max(3,Math.min(set.length,5)))).slice(0,3);
+  const opts=shuf([ans,...w]).map(f);
+  return {t,opts,ai:opts.indexOf(f(ans)),n:ans,e,vis};
+}
+const svg=(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label||"Ilustração do desafio")}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+/* =========================================================
+   desenhos (SVG)
+   ========================================================= */
+function drawClock(h,m){
+  let s=`<circle cx="130" cy="130" r="118" fill="#FFFDF6" stroke="#1C2433" stroke-width="8"/>`;
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?104:96,r2=110;
+    s+=`<line x1="${130+r1*Math.sin(a)}" y1="${130-r1*Math.cos(a)}" x2="${130+r2*Math.sin(a)}" y2="${130-r2*Math.cos(a)}" stroke="#1C2433" stroke-width="${i%5?2:5}"/>`;}
+  for(let k=1;k<=12;k++){const a=k*30*Math.PI/180;s+=`<text x="${130+80*Math.sin(a)}" y="${130-80*Math.cos(a)+11}" text-anchor="middle" font-size="30" font-weight="700" fill="#1C2433" font-family="Atkinson Hyperlegible,sans-serif">${k}</text>`;}
+  const ah=((h%12)+m/60)*30*Math.PI/180,am=m*6*Math.PI/180;
+  s+=`<line x1="130" y1="130" x2="${130+56*Math.sin(ah)}" y2="${130-56*Math.cos(ah)}" stroke="#D9477A" stroke-width="12" stroke-linecap="round"/>`;
+  s+=`<line x1="130" y1="130" x2="${130+92*Math.sin(am)}" y2="${130-92*Math.cos(am)}" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/>`;
+  s+=`<circle cx="130" cy="130" r="9" fill="#1C2433"/>`;
+  return svg(260,260,s,"Relógio de ponteiros");
+}
+const SHAPES={
+  "triângulo":{l:3,pts:"120,20 220,180 20,180"},
+  "quadrado":{l:4,pts:"40,20 200,20 200,180 40,180"},
+  "retângulo":{l:4,pts:"10,50 230,50 230,170 10,170"},
+  "pentágono":{l:5,reg:5},
+  "hexágono":{l:6,reg:6},
+  "trapézio":{l:4,pts:"70,40 170,40 230,170 10,170"},
+  "círculo":{l:0}
+};
+function drawShape(name,color){
+  const S=SHAPES[name];let inner;
+  if(name==="círculo") inner=`<circle cx="120" cy="105" r="88" fill="${color}" stroke="#fff" stroke-width="5"/>`;
+  else{let pts=S.pts;if(S.reg){const a=[];for(let i=0;i<S.reg;i++){const t=-Math.PI/2+i*2*Math.PI/S.reg;a.push((120+92*Math.cos(t)).toFixed(1)+","+(108+92*Math.sin(t)).toFixed(1));}pts=a.join(" ");}
+    inner=`<polygon points="${pts}" fill="${color}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`;}
+  return svg(240,210,inner,"Figura plana");
+}
+const SOLIDS={
+  "cubo":{faces:6,vert:8,arest:12,rola:false,obj:"um dado"},
+  "bloco retangular":{faces:6,vert:8,arest:12,rola:false,obj:"uma caixa de sapatos"},
+  "cilindro":{rola:true,obj:"uma lata de refrigerante"},
+  "cone":{rola:true,obj:"uma casquinha de sorvete"},
+  "esfera":{rola:true,obj:"uma bola de futebol"},
+  "pirâmide":{faces:5,vert:5,arest:8,rola:false,obj:"o telhado de uma barraca"}
+};
+let gid=0;
+function drawSolid(name){
+  const c1="#F6C453",c2="#D9A532",c3="#B9861E",st=`stroke="#1C2433" stroke-width="3" stroke-linejoin="round"`;let s="";
+  if(name==="cubo"||name==="bloco retangular"){
+    const [x,y,w,h,dx,dy]=name==="cubo"?[55,85,100,100,45,-40]:[30,100,140,70,50,-38];
+    s=`<polygon points="${x},${y} ${x+dx},${y+dy} ${x+w+dx},${y+dy} ${x+w},${y}" fill="${c1}" ${st}/>`+
+      `<polygon points="${x+w},${y} ${x+w+dx},${y+dy} ${x+w+dx},${y+h+dy} ${x+w},${y+h}" fill="${c3}" ${st}/>`+
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c2}" ${st}/>`;
+  }else if(name==="cilindro"){
+    s=`<path d="M60 60 L60 170 A60 18 0 0 0 180 170 L180 60 Z" fill="${c2}" ${st}/><ellipse cx="120" cy="60" rx="60" ry="18" fill="${c1}" ${st}/>`;
+  }else if(name==="cone"){
+    s=`<path d="M55 170 L120 25 L185 170 A65 20 0 0 1 55 170 Z" fill="${c2}" ${st}/><path d="M55 170 A65 20 0 0 0 185 170" fill="none" stroke="#1C2433" stroke-width="2" stroke-dasharray="6 5"/>`;
+  }else if(name==="esfera"){
+    const id="g"+(++gid);
+    s=`<defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF1C4"/><stop offset="1" stop-color="${c3}"/></radialGradient></defs><circle cx="120" cy="110" r="80" fill="url(#${id})" ${st}/><path d="M40 110 A80 22 0 0 0 200 110" fill="none" stroke="#1C2433" stroke-width="2"/><path d="M40 110 A80 22 0 0 1 200 110" fill="none" stroke="#1C2433" stroke-width="2" stroke-dasharray="6 5"/>`;
+  }else{
+    s=`<polygon points="40,170 150,170 120,30" fill="${c2}" ${st}/><polygon points="150,170 200,135 120,30" fill="${c3}" ${st}/><path d="M40 170 L90 135 L200 135 M90 135 L120 30" fill="none" stroke="#1C2433" stroke-width="2" stroke-dasharray="6 5"/>`;
+  }
+  return svg(240,210,s,"Figura geométrica espacial");
+}
+const NOTE_COL={200:"#7FA6C9",500:"#A985C9",1000:"#E07A6A",2000:"#F2B33D",5000:"#C98A4A",10000:"#5B8FD9"};
+function drawMoney(items){
+  let x=10,y=10,s="",rowH=0;const W=560;
+  for(const v of items){
+    if(v>=200){ if(x+150>W){x=10;y+=rowH+12;rowH=0;}
+      s+=`<rect x="${x}" y="${y}" width="140" height="70" rx="8" fill="${NOTE_COL[v]}" stroke="#1C2433" stroke-width="3"/><rect x="${x+8}" y="${y+8}" width="124" height="54" rx="5" fill="none" stroke="#FFFFFF88" stroke-width="2"/><text x="${x+70}" y="${y+46}" text-anchor="middle" font-size="28" font-weight="800" fill="#1C2433" font-family="Bricolage Grotesque,sans-serif">R$ ${v/100}</text>`;
+      x+=150;rowH=Math.max(rowH,70);
+    }else{ if(x+72>W){x=10;y+=rowH+12;rowH=0;}
+      const gold=v===100||v===25||v===10;const fill=v===5?"#C8814A":gold?"#E8C25A":"#C9CED6";
+      s+=`<circle cx="${x+32}" cy="${y+35}" r="31" fill="${fill}" stroke="#1C2433" stroke-width="3"/>${v===100?`<circle cx="${x+32}" cy="${y+35}" r="21" fill="#C9CED6" stroke="#1C2433" stroke-width="1.5"/>`:""}<text x="${x+32}" y="${y+43}" text-anchor="middle" font-size="${v===100?17:19}" font-weight="800" fill="#1C2433" font-family="Bricolage Grotesque,sans-serif">${v===100?"R$ 1":v+"¢"}</text>`;
+      x+=72;rowH=Math.max(rowH,70);
+    }
+  }
+  return svg(W,y+rowH+10,s,"Cédulas e moedas");
+}
+function drawBars(title,labels,vals,colors){
+  const W=560,H=330,L=44,B=58,T=40,max=Math.max(...vals),top=max<=10?10:12;
+  const ph=H-B-T,bw=(W-L-20)/labels.length;
+  let s=`<text x="${W/2}" y="24" text-anchor="middle" font-size="20" font-weight="700" fill="#F4F1E8" font-family="Atkinson Hyperlegible,sans-serif">${esc(title)}</text>`;
+  for(let v=0;v<=top;v++){const y=T+ph-ph*v/top;
+    s+=`<line x1="${L}" y1="${y}" x2="${W-10}" y2="${y}" stroke="#F4F1E8" stroke-opacity="${v%2?0.12:0.28}" stroke-width="1"/>`;
+    if(v%2===0) s+=`<text x="${L-8}" y="${y+6}" text-anchor="end" font-size="16" fill="#A8B5CB" font-family="Atkinson Hyperlegible,sans-serif">${v}</text>`;}
+  labels.forEach((lb,i)=>{const h=ph*vals[i]/top,x=L+i*bw+bw*0.18,w=bw*0.64;
+    s+=`<rect x="${x}" y="${T+ph-h}" width="${w}" height="${h}" rx="6" fill="${colors[i]}"/>`;
+    s+=`<text x="${x+w/2}" y="${H-30}" text-anchor="middle" font-size="22" font-family="sans-serif">${lb[0]}</text><text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="15" fill="#F4F1E8" font-family="Atkinson Hyperlegible,sans-serif">${esc(lb[1])}</text>`;});
+  s+=`<line x1="${L}" y1="${T+ph}" x2="${W-10}" y2="${T+ph}" stroke="#F4F1E8" stroke-width="2"/>`;
+  return svg(W,H,s,"Gráfico de barras: "+title);
+}
+const BALL={azul:"#3B82F6",vermelha:"#E5484D",verde:"#30A46C",amarela:"#F6C453"};
+function drawUrn(counts){
+  const balls=[];for(const [c,n] of Object.entries(counts))for(let i=0;i<n;i++)balls.push(c);
+  const sh=shuf(balls),per=5,rows=Math.ceil(sh.length/per),H=70+rows*44+30;
+  let s=`<path d="M40 40 Q40 20 60 20 L240 20 Q260 20 260 40 L260 ${H-20} Q260 ${H-6} 240 ${H-6} L60 ${H-6} Q40 ${H-6} 40 ${H-20} Z" fill="#FFFFFF14" stroke="#A8B5CB" stroke-width="4"/>`;
+  sh.forEach((c,i)=>{const r=Math.floor(i/per),k=i%per;s+=`<circle cx="${82+k*34+(r%2)*10}" cy="${H-36-r*40}" r="16" fill="${BALL[c]}" stroke="#0008" stroke-width="2"/>`;});
+  return svg(300,H,s,"Pote com bolinhas coloridas");
+}
+function drawDots(r,c){
+  let s="";for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<circle cx="${30+j*40}" cy="${30+i*40}" r="14" fill="#F6C453" stroke="#1C2433" stroke-width="2"/>`;
+  return svg(20+c*40,20+r*40,s,`Organização retangular com ${r} linhas e ${c} colunas`);
+}
+function drawArea(cells,cols,rows){
+  const z=44;let s="";
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const on=cells.has(i+","+j);
+    s+=`<rect x="${4+j*z}" y="${4+i*z}" width="${z}" height="${z}" fill="${on?"#22B5A4":"#FFFFFF0D"}" stroke="#A8B5CB" stroke-opacity=".6" stroke-width="1.5"/>`;}
+  return svg(8+cols*z,8+rows*z,s,"Malha quadriculada com uma figura pintada");
+}
+function drawLoc(cols,rows,items){
+  const z=66;let s="";
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++)s+=`<rect x="${4+j*z}" y="${4+i*z}" width="${z}" height="${z}" fill="${(i+j)%2?"#FFFFFF10":"#FFFFFF06"}" stroke="#A8B5CB" stroke-opacity=".5"/>`;
+  for(const it of items) s+=`<text x="${4+it.c*z+z/2}" y="${4+it.r*z+z/2+14}" text-anchor="middle" font-size="40" font-family="sans-serif">${it.e}</text>`;
+  return svg(8+cols*z,8+rows*z,s,"Malha de localização");
+}
+const seqVis=arr=>`<div class="seqrow">${arr.map(x=>x==="?"?`<b class="q">?</b>`:`<b>${x}</b>`).join("")}</div>`;
+
+/* =========================================================
+   geradores de desafios (b = bimestres; h = casa difícil)
+   ========================================================= */
+const CATS={
+  num:{nome:"Números",ic:"🔢",cor:"var(--c-num)",hex:"#3B82F6"},
+  ops:{nome:"Adição e subtração",ic:"➕",cor:"var(--c-ops)",hex:"#F07A3F"},
+  mul:{nome:"Multiplicação e divisão",ic:"✖️",cor:"var(--c-mul)",hex:"#A35BE0"},
+  seq:{nome:"Sequências e igualdades",ic:"🧩",cor:"var(--c-seq)",hex:"#22B5A4"},
+  geo:{nome:"Geometria e localização",ic:"🔷",cor:"var(--c-geo)",hex:"#E8A91F"},
+  med:{nome:"Medidas",ic:"📏",cor:"var(--c-med)",hex:"#E0507F"},
+  tem:{nome:"Tempo e dinheiro",ic:"⏰",cor:"var(--c-tem)",hex:"#45B35A"},
+  dad:{nome:"Gráficos e chance",ic:"📊",cor:"var(--c-dad)",hex:"#6576D9"}
+};
+const ORD=["unidades","dezenas","centenas","unidades de milhar"];
+function distinctDigits(min,max){let n;do{n=ri(min,max);}while(new Set(String(n)).size!==String(n).length);return n;}
+
+const GENS=[
+/* ---------- NÚMEROS ---------- */
+{c:"num",b:[1,2],f:h=>{const n=distinctDigits(h?1000:100,h?9999:999),d=String(n).split("").reverse();const p=ri(0,d.length-1);
+  return mk(`No número ${fmt(n)}, qual algarismo está na ordem das ${ORD[p]}?`,d[p],shuf(d.filter((x,i)=>i!==p)).concat(shuf(["0","1","2","3","4","5","6","7","8","9"])),`${fmt(n)}: ${d.map((x,i)=>x+" "+ORD[i].replace("unidades de milhar","u. de milhar")).reverse().join(", ")}.`);}},
+{c:"num",b:[1,2],f:h=>{const c=ri(1,9),d=ri(0,9),u=ri(1,9),n=c*100+d*10+u,m=h?ri(1,9):0,N=m*1000+n;
+  const parts=[m?m*1000:0,c*100,d*10,u].filter(x=>x);
+  return numQ(`${parts.map(fmt).join(" + ")} é igual a qual número?`,N,[Number(`${c}${u}${d}`)+m*1000,Number(`${u}${d}${c}`)+m*1000,N+90,m?N-m*1000+m*100:c*1000+d*10+u],`Juntando as ordens: ${parts.map(fmt).join(" + ")} = ${fmt(N)}.`);}},
+{c:"num",b:[1,2],f:()=>{let n;do{n=distinctDigits(100,999);}while(String(n).includes("0"));const c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;
+  return mk(`Qual é a decomposição do número ${n}?`,`${c*100} + ${d*10} + ${u}`,[`${c*100} + ${u*10} + ${d}`,`${c} + ${d} + ${u}`,`${d*100} + ${c*10} + ${u}`,`${c*10} + ${d*10} + ${u}`],`${n} tem ${c} centenas (${c*100}), ${d} dezenas (${d*10}) e ${u} unidades.`);}},
+{c:"num",b:[1],f:h=>{const base=h?ri(1,9)*1000+pick([999,99,0]):ri(1,9)*100+pick([99,9,0,90]);const depois=Math.random()<.5;
+  const n=depois?base:base+1,ans=depois?n+1:n-1;
+  return numQ(`Qual número vem logo ${depois?"DEPOIS":"ANTES"} de ${fmt(n)}?`,ans,[depois?n-1:n+1,ans+10,ans-10,ans+100],`${depois?"O sucessor":"O antecessor"} de ${fmt(n)} é ${fmt(ans)}: ${depois?"somamos":"tiramos"} 1.`);}},
+{c:"num",b:[1,2],f:h=>{let n;do{n=distinctDigits(h?1000:100,h?9999:999);}while(String(n).includes("0"));
+  const d=String(n).split("");const set=new Set();while(set.size<4){set.add(Number(shuf(d).join("")));}
+  const arr=[...set],big=Math.random()<.5,ans=big?Math.max(...arr):Math.min(...arr);
+  return mk(`Qual é o ${big?"MAIOR":"MENOR"} número?`,fmt(ans),arr.filter(x=>x!==ans).map(fmt),`Comparamos primeiro a ordem mais alta. O ${big?"maior":"menor"} é ${fmt(ans)}.`);}},
+{c:"num",b:[1],f:()=>{const odd=Math.random()<.5;const make=o=>{let x;do{x=ri(11,499);}while((x%2===1)!==o);return x;};
+  const ans=make(odd),os=new Set();while(os.size<3)os.add(make(!odd));const others=[...os];
+  return mk(`Qual destes números é ${odd?"ÍMPAR":"PAR"}?`,ans,others,`Números pares terminam em 0, 2, 4, 6 ou 8. ${ans} termina em ${ans%10}, então é ${odd?"ímpar":"par"}.`);}},
+{c:"num",b:[1,2],f:h=>{let n=h?ri(1001,9909):ri(101,989);if(Math.random()<.4)n=n-n%10+0;
+  const s=String(n),sw=Number(s[0]+s.slice(1).split("").reverse().join(""));
+  const wrongs=[sw,Number(s.slice(0,-1)),n+10,n+100].filter(x=>x!==n&&x>0);
+  if(Math.random()<.5) return mk(`Como se escreve o número ${fmt(n)} por extenso?`,ext(n),wrongs.map(ext),`${fmt(n)} se lê: ${ext(n)}.`);
+  return numQ(`Qual é o número “${ext(n)}”?`,n,wrongs,`“${ext(n)}” é ${fmt(n)}.`);}},
+{c:"num",b:[2],f:h=>{const n=distinctDigits(h?1000:100,h?9999:999),s=String(n),p=ri(0,s.length-1),dg=Number(s[p]),pw=s.length-1-p,val=dg*10**pw;
+  if(dg===0) return GENS[0].f(h);
+  return numQ(`No número ${fmt(n)}, quanto vale o algarismo ${dg}?`,val,[dg,dg*10,dg*100,dg*1000].filter(x=>x!==val),`O ${dg} está na ordem das ${ORD[pw]}, então vale ${fmt(val)}. Esse é o valor relativo.`);}},
+{c:"num",b:[2],f:h=>{if(h){let n;do{n=ri(101,989);}while(n%100===50||n%100===0);const a=Math.round(n/100)*100;
+    return numQ(`Arredondando ${n} para a CENTENA mais próxima, temos...`,a,[a===1000?900:a+100,a-100,Math.round(n/10)*10].filter(x=>x>0),`${n} está mais perto de ${a}.`);}
+  let n;do{n=ri(11,98);}while(n%10===5||n%10===0);const a=Math.round(n/10)*10;
+  return numQ(`Arredondando ${n} para a DEZENA mais próxima, temos...`,a,[a+10,a-10,n-n%10===a?a+10:a-10].filter(x=>x>0),`${n} está mais perto de ${a} do que de ${a===n-n%10?a+10:a-10}.`);}},
+{c:"num",b:[1,2],f:()=>{const L=[["Quantas unidades formam 1 dezena?",10,"1 dezena = 10 unidades."],["Quantas dezenas formam 1 centena?",10,"1 centena = 10 dezenas."],["Quantas unidades formam 1 centena?",100,"1 centena = 100 unidades."],["Quantas centenas formam 1 unidade de milhar?",10,"1 000 = 10 centenas."]];
+  const k=ri(2,9)*10+ri(1,9)*100;
+  L.push([`Quantas dezenas há em ${k}?`,k/10,`${k} = ${k/10} dezenas, porque cada dezena tem 10 unidades.`]);
+  const [t,a,e]=pick(L);return numQ(t,a,[1,a*10,a/10,a+1].filter(x=>Number.isInteger(x)),e);}},
+
+/* ---------- ADIÇÃO E SUBTRAÇÃO ---------- */
+{c:"ops",b:[1,2,3,4],f:h=>{const a=h?ri(150,600):ri(15,79),b=h?ri(120,380):ri(12,59),s=a+b;
+  return numQ(`Quanto é ${fmt(a)} + ${fmt(b)}?`,s,[s+10,s-10,s+1,a+b%10],`${fmt(a)} + ${fmt(b)} = ${fmt(s)}. Somamos unidades, dezenas${h?" e centenas":""}, lembrando de “levar” quando passa de 9.`);}},
+{c:"ops",b:[1,2,3,4],f:h=>{let a,b;if(h){a=ri(300,950);b=ri(110,a-50);}else{a=ri(40,99);b=ri(12,a-8);}
+  const r=a-b,wrong=Number(String(a).split("").map((x,i)=>Math.abs(x-String(b).padStart(String(a).length,"0")[i])).join(""));
+  return numQ(`Quanto é ${fmt(a)} − ${fmt(b)}?`,r,[wrong,r+10,r-10,r+1],`${fmt(a)} − ${fmt(b)} = ${fmt(r)}. Confira somando: ${fmt(r)} + ${fmt(b)} = ${fmt(a)}.`);}},
+{c:"ops",b:[1,2,3,4],f:h=>{const N=pick(NOMES),N2=pick(NOMES.filter(x=>x!==N)),k=ri(0,5);
+  let a=h?ri(120,480):ri(18,65),b=h?ri(60,300):ri(9,34);
+  const T=[
+   [()=>`${N} tinha ${a} figurinhas e ganhou mais ${b}. Com quantas figurinhas ficou?`,a+b,`Ganhar é juntar: ${a} + ${b} = ${a+b}.`],
+   [()=>`Na escola, ${a} alunos estudam de manhã e ${b} à tarde. Quantos alunos são ao todo?`,a+b,`Ao todo é juntar: ${a} + ${b} = ${a+b}.`],
+   [()=>`${N} tinha ${a+b} reais e gastou ${b} reais. Quantos reais sobraram?`,a,`Gastar é tirar: ${a+b} − ${b} = ${a}.`],
+   [()=>`A biblioteca tinha ${a+b} livros. ${b} foram emprestados. Quantos ficaram?`,a,`${a+b} − ${b} = ${a}.`],
+   [()=>`${N} tem ${a+b} bolinhas de gude e ${N2} tem ${a}. Quantas bolinhas ${N} tem a mais?`,b,`Comparar é subtrair: ${a+b} − ${a} = ${b}.`],
+   [()=>`${N} quer juntar ${a+b} tampinhas. Já tem ${a}. Quantas ainda faltam?`,b,`Quanto falta: ${a+b} − ${a} = ${b}. Ou: ${a} + ? = ${a+b}.`]];
+  const [tf,ans,e]=T[k];return numQ(tf(),ans,[ans+10,ans-10,a+b+b,Math.abs(a-b)],e);}},
+{c:"ops",b:[2,4],f:()=>{const a=ri(1,6)*100+pick([-3,-2,-1,1,2,3]),b=ri(1,3)*100+pick([-2,-1,1,2,4]),est=Math.round(a/100)*100+Math.round(b/100)*100;
+  return numQ(`Qual é o resultado APROXIMADO de ${a} + ${b}?`,est,[est-100,est+100,est+200],`Arredondando: ${a} ≈ ${Math.round(a/100)*100} e ${b} ≈ ${Math.round(b/100)*100}. Então dá mais ou menos ${est}.`);}},
+
+/* ---------- MULTIPLICAÇÃO E DIVISÃO ---------- */
+{c:"mul",b:[3,4],f:h=>{const a=h?ri(6,9):ri(2,5),b=ri(2,10),p=a*b;
+  return numQ(`Quanto é ${a} × ${b}?`,p,[a+b,p+a,p-a,(a+1)*b,a*(b-1)],`${a} × ${b} = ${p}. É o mesmo que somar ${b} vezes o ${a} (ou ${a} vezes o ${b}).`);}},
+{c:"mul",b:[3,4],f:h=>{const tri=Math.random()<.45,n=tri?(h?ri(13,33):ri(4,12)):(h?ri(36,99):ri(6,35)),a=n*(tri?3:2);
+  return numQ(`Qual é o ${tri?"TRIPLO":"DOBRO"} de ${n}?`,a,[n*(tri?2:3),n+(tri?3:2),a+10,a-1],`${tri?"Triplo":"Dobro"} é ${tri?"3":"2"} vezes: ${tri?"3":"2"} × ${n} = ${a}.`);}},
+{c:"mul",b:[3],f:()=>{const a=ri(3,6),n=ri(2,9),s=Array(a).fill(n).join(" + ");
+  return mk(`${s} é o mesmo que...`,`${a} × ${n}`,[`${n} × ${n}`,`${a} + ${n}`,`${a+1} × ${n}`,`${a*n} × ${a}`],`Somamos ${a} vezes o número ${n}: isso é ${a} × ${n} = ${a*n}.`);}},
+{c:"mul",b:[3,4],f:h=>{const r=h?ri(4,6):ri(2,4),c=h?ri(6,9):ri(3,6),p=r*c;
+  if(Math.random()<.5) return numQ(`Quantas bolinhas há ao todo? (Pense em linhas × colunas!)`,p,[r+c,p+c,p-r,(r+1)*c],`São ${r} linhas com ${c} bolinhas: ${r} × ${c} = ${p}.`,drawDots(r,c));
+  return mk(`Qual multiplicação representa estas bolinhas?`,`${r} × ${c}`,[`${r} + ${c}`,`${r} × ${c+1}`,`${r+1} × ${c}`,`${c} + ${c}`],`${r} linhas com ${c} bolinhas cada: ${r} × ${c} = ${p}.`,drawDots(r,c));}},
+{c:"mul",b:[3,4],f:h=>{const d=h?ri(6,9):ri(2,5),q=ri(2,10),t=d*q;
+  return numQ(`Quanto é ${t} ÷ ${d}?`,q,[q+1,q-1,d,t-d],`${t} ÷ ${d} = ${q}, porque ${d} × ${q} = ${t}.`);}},
+{c:"mul",b:[4],f:h=>{const P=[[2,"a metade"],[3,"a terça parte"],[4,"a quarta parte"],[5,"a quinta parte"],[10,"a décima parte"]];
+  const [p,nm]=h?pick(P.slice(1)):pick(P.slice(0,4)),q=ri(2,h?12:10),n=p*q;
+  return numQ(`Quanto é ${nm} de ${n}?`,q,[n/2===q?q+2:Math.floor(n/2),q+1,q-1,n-p],`${nm[0].toUpperCase()+nm.slice(1)} de ${n} é ${n} ÷ ${p} = ${q}.`);}},
+{c:"mul",b:[3,4],f:h=>{const N=pick(NOMES),k=ri(0,5),a=h?ri(6,9):ri(2,6),b=h?ri(5,10):ri(2,6),t=a*b;
+  const T=[
+   [`Em cada caixa cabem ${a} ovos. Quantos ovos há em ${b} caixas?`,t,`${b} × ${a} = ${t}.`],
+   [`Cada pacote tem ${a} figurinhas. ${N} comprou ${b} pacotes. Quantas figurinhas comprou?`,t,`${b} × ${a} = ${t}.`],
+   [`Uma aranha tem 8 patas. Quantas patas têm ${b} aranhas?`,8*b,`${b} × 8 = ${8*b}.`],
+   [`${t} balas foram divididas igualmente entre ${a} crianças. Quantas balas cada criança ganhou?`,b,`${t} ÷ ${a} = ${b}.`],
+   [`A professora tem ${t} lápis e vai colocar ${a} em cada estojo. Quantos estojos ela vai usar?`,b,`${t} ÷ ${a} = ${b}.`],
+   [`${t} alunos vão formar grupos de ${a}. Quantos grupos serão formados?`,b,`${t} ÷ ${a} = ${b}.`]];
+  const [tt,ans,e]=T[k];return numQ(tt,ans,[ans+1,ans-1,ans+a,t+a,a+b],e);}},
+
+/* ---------- SEQUÊNCIAS E IGUALDADES ---------- */
+{c:"seq",b:[1,2,3,4],f:h=>{const step=pick(h?[3,4,6,50,100,-5,-10]:[2,5,10,-2]),len=6;let start=step<0?ri(60,99):ri(1,30);if(Math.abs(step)>=50)start=ri(1,9)*100;
+  const arr=Array.from({length:len},(_,i)=>start+i*step);const pos=Math.random()<.5?len-1:ri(1,len-2);const ans=arr[pos];
+  const show=arr.map((x,i)=>i===pos?"?":fmt(x));
+  return numQ(`Qual número completa a sequência?`,ans,[ans+1,ans-1,ans+step,ans-step],`A regra é ${step>0?"somar":"subtrair"} ${Math.abs(step)} a cada passo.`,seqVis(show));}},
+{c:"seq",b:[1,4],f:()=>{const step=pick([2,3,4,5,10]),down=Math.random()<.25,start=down?ri(40,80):ri(1,20);
+  const arr=Array.from({length:5},(_,i)=>start+(down?-1:1)*i*step);
+  const ans=`${down?"subtrair":"somar"} ${step}`;
+  return mk(`Qual é a regra desta sequência?`,ans,[`${down?"subtrair":"somar"} ${step+1}`,`${down?"somar":"subtrair"} ${step}`,`${down?"subtrair":"somar"} ${step===10?5:step*2}`,`multiplicar por ${step}`],`De um número para o seguinte, sempre ${ans}.`,seqVis(arr.map(String).concat("…")));}},
+{c:"seq",b:[1],f:()=>{const E=shuf(["🍎","🍌","🍇","⭐","🔺","🔵","🐱","🐶","🌸","⚽"]);const pats=[[0,1],[0,1,2],[0,0,1],[0,1,1]];const p=pick(pats);
+  const seq=[];for(let i=0;i<8;i++)seq.push(E[p[i%p.length]]);const ans=E[p[8%p.length]];
+  return mk(`Qual figura vem a seguir?`,ans,[E[0],E[1],E[2],E[3]].filter(x=>x!==ans),`O padrão ${p.map(i=>E[i]).join(" ")} se repete. Depois vem ${ans}.`,`<div class="seqrow" style="font-size:40px">${seq.map(x=>`<b>${x}</b>`).join("")}<b class="q">?</b></div>`);}},
+{c:"seq",b:[1,2,3,4],f:h=>{const a=ri(3,h?40:12),b=ri(2,h?30:9),s=a+b;
+  return numQ(`Qual número esconde o ? em: ? + ${b} = ${s}`,a,[s+b,a+1,a-1,b],`Pensamos: qual número somado com ${b} dá ${s}? É ${s} − ${b} = ${a}.`,seqVis(["?","+",String(b),"=",String(s)]));}},
+{c:"seq",b:[4],f:h=>{if(h&&Math.random()<.5){let a,p,cs;do{a=pick([2,3,4,5,6]);p=a*ri(2,6)*pick([1,2]);cs=[];for(let x=2;x<p;x++)if(p%x===0&&x!==a&&x!==p/a)cs.push(x);}while(!cs.length);const c=pick(cs),d=p/c;
+      return numQ(`Qual número torna a igualdade verdadeira? ${a} × ${p/a} = ${c} × ?`,d,[d+1,d-1,c,p],`${a} × ${p/a} = ${p}. E ${c} × ${d} = ${p}. Os dois lados ficam iguais.`,seqVis([`${a} × ${p/a}`,"=",`${c} ×`,"?"]));}
+  const a=ri(4,15),b=ri(3,12),c=pick([10,20,a+1,a+2].filter(x=>x>a&&x<a+b)),d=a+b-c;
+  return numQ(`Qual número torna a igualdade verdadeira? ${a} + ${b} = ${c} + ?`,d,[d+1,d-1,b,a+b],`${a} + ${b} = ${a+b}. Então ${c} + ${d} = ${a+b}. Os dois lados valem o mesmo.`,seqVis([`${a} + ${b}`,"=",`${c} +`,"?"]));}},
+
+/* ---------- GEOMETRIA E LOCALIZAÇÃO ---------- */
+{c:"geo",b:[3,4],f:()=>{const names=Object.keys(SHAPES),n=pick(names),col=pick(["#3B82F6","#E0507F","#22B5A4","#A35BE0","#F07A3F"]);
+  return mk(`Que figura plana é esta?`,n,shuf(names.filter(x=>x!==n)),`É um ${n}${SHAPES[n].l?`: tem ${SHAPES[n].l} lados`:" (não tem lados retos)"}.`,drawShape(n,col));}},
+{c:"geo",b:[3,4],f:()=>{const n=pick(["triângulo","quadrado","retângulo","pentágono","hexágono","trapézio"]),l=SHAPES[n].l,what=pick(["lados","vértices"]);
+  return numQ(`Quantos ${what} tem esta figura?`,l,[l+1,l-1,l+2],`O ${n} tem ${l} lados e ${l} vértices (as “pontas”).`,drawShape(n,pick(["#3B82F6","#E0507F","#22B5A4","#A35BE0"])));}},
+{c:"geo",b:[2,4],f:()=>{const names=Object.keys(SOLIDS),n=pick(names);
+  return mk(`Qual é o nome desta figura geométrica espacial?`,n,shuf(names.filter(x=>x!==n)),`É ${n==="esfera"||n==="pirâmide"?"uma":"um"} ${n}. Ela lembra ${SOLIDS[n].obj}.`,drawSolid(n));}},
+{c:"geo",b:[2,4],f:h=>{const names=Object.keys(SOLIDS),n=pick(names),S=SOLIDS[n];
+  if(h&&S.faces){const w=pick(["faces","vértices","arestas"]),v=w==="faces"?S.faces:w==="vértices"?S.vert:S.arest;
+    return numQ(`Quantas ${w} tem ${n==="pirâmide"?"esta pirâmide de base quadrada":"este "+n}?`,v,[v+1,v-1,v+2,6,8,12].filter(x=>x!==v),`${n[0].toUpperCase()+n.slice(1)}: ${S.faces} faces, ${S.vert} vértices e ${S.arest} arestas.`,drawSolid(n));}
+  if(Math.random()<.5) return mk(`Esta figura rola com facilidade?`,S.rola?"Sim, ela rola":"Não, ela não rola",[S.rola?"Não, ela não rola":"Sim, ela rola"],`${S.rola?"Ela tem uma parte arredondada, por isso rola.":"Ela só tem faces planas, por isso não rola."}`,drawSolid(n),{two:true});
+  const objs=names.filter(x=>x!==n).map(x=>SOLIDS[x].obj);
+  return mk(`Qual objeto lembra esta figura?`,S.obj,shuf(objs),`A figura é ${n==="esfera"||n==="pirâmide"?"uma":"um"} ${n}, parecida com ${S.obj}.`,drawSolid(n));}},
+{c:"geo",b:[4],f:h=>{const cols=9,rows=6,cells=new Set();const add=(r0,c0,hh,ww)=>{for(let i=r0;i<r0+hh;i++)for(let j=c0;j<c0+ww;j++)cells.add(i+","+j);};
+  const w=ri(2,4),hh=ri(2,3),r0=ri(1,2),c0=ri(1,2);add(r0,c0,hh,w);
+  if(h||Math.random()<.5){add(r0+ri(0,hh-1),c0+w,ri(1,2),ri(1,3));}
+  const a=cells.size;
+  return numQ(`Cada quadradinho vale 1. Qual é a área da figura pintada?`,a,[a+1,a-1,a+2,a+w],`Contamos os quadradinhos pintados: são ${a}. A área é ${a} quadradinhos.`,drawArea(cells,cols,rows));}},
+{c:"geo",b:[1,4],f:h=>{const cols=6,rows=5;let sr,sc,moves,er,ec;
+  const D={direita:[0,1],esquerda:[0,-1],cima:[-1,0],baixo:[1,0]};
+  for(;;){sr=ri(0,rows-1);sc=ri(0,cols-1);moves=[];let r=sr,c=sc;const k=h?3:2;let ok=true;
+    let last=null;for(let i=0;i<k;i++){const d=pick(Object.keys(D).filter(x=>x!==last&&!(last&&D[x][0]===-D[last][0]&&D[x][1]===-D[last][1])));const n=ri(1,3);r+=D[d][0]*n;c+=D[d][1]*n;moves.push([d,n]);last=d;
+      if(r<0||r>=rows||c<0||c>=cols){ok=false;break;}}
+    if(ok&&(r!==sr||c!==sc)){er=r;ec=c;break;}}
+  const pool=shuf([["🦴","osso"],["⚽","bola"],["🌳","árvore"],["🏠","casinha"],["🍎","maçã"],["⭐","estrela"]]);
+  const items=[{r:sr,c:sc,e:"🐶"},{r:er,c:ec,e:pool[0][0]}];const used=new Set([sr+","+sc,er+","+ec]);
+  for(let i=1;i<4;i++){let r,c;do{r=ri(0,rows-1);c=ri(0,cols-1);}while(used.has(r+","+c));used.add(r+","+c);items.push({r,c,e:pool[i][0]});}
+  const txt=moves.map(([d,n])=>`${n} ${n>1?"casas":"casa"} para ${d==="cima"||d==="baixo"?"":"a "}${d}`).join(", depois ");
+  return mk(`O 🐶 andou ${txt}. Onde ele chegou?`,`${pool[0][0]} ${pool[0][1]}`,[1,2,3].map(i=>`${pool[i][0]} ${pool[i][1]}`),`Seguindo os passos, um de cada vez, o 🐶 chega ${pool[0][1]==="árvore"||pool[0][1]==="casinha"||pool[0][1]==="bola"||pool[0][1]==="maçã"||pool[0][1]==="estrela"?"à "+pool[0][1]:"ao "+pool[0][1]}.`,drawLoc(cols,rows,items));}},
+{c:"geo",b:[2,3],f:()=>{const plan=pick(["triângulo","quadrado","retângulo","círculo","pentágono"]),sp=shuf(["cubo","esfera","cilindro","cone","pirâmide"]);const ask=Math.random()<.5;
+  if(ask) return mk(`Qual destas é uma figura PLANA?`,plan,sp,`Figuras planas são “achatadas”, como um desenho no papel: ${plan}.`);
+  const p2=shuf(["triângulo","quadrado","retângulo","círculo"]);return mk(`Qual destas é uma figura ESPACIAL (não plana)?`,sp[0],p2,`Figuras espaciais têm volume, como objetos: ${sp[0]}.`);}},
+
+/* ---------- MEDIDAS ---------- */
+{c:"med",b:[2,3,4],f:()=>{const U={cm:"centímetro (cm)",m:"metro (m)",km:"quilômetro (km)",g:"grama (g)",kg:"quilograma (kg)",mL:"mililitro (mL)",L:"litro (L)"};
+  const I={cm:["o comprimento de um lápis","o comprimento de uma borracha","a largura do caderno"],m:["o comprimento da sala de aula","o comprimento de uma piscina","a altura de um poste"],km:["a distância entre duas cidades","o comprimento de uma estrada"],
+    g:["a massa de uma borracha","a massa de um pacote de bala","a massa de uma maçã"],kg:["a massa de um saco de arroz","a massa de uma pessoa","a massa de uma melancia"],
+    mL:["a quantidade de xarope em uma colher","o líquido de um copinho de café","o líquido de um frasco de perfume"],L:["a água de um balde","o suco de uma garrafa grande","a água de uma caixa-d'água"]};
+  const fam={cm:["m","km"],m:["cm","km"],km:["m","cm"],g:["kg","mL"],kg:["g","L"],mL:["L","g"],L:["mL","kg"]};
+  const u=pick(Object.keys(I)),item=pick(I[u]),wr=fam[u].concat(pick(Object.keys(U).filter(x=>x!==u&&!fam[u].includes(x))));
+  return mk(`Qual unidade é a mais adequada para medir ${item}?`,U[u],wr.map(x=>U[x]),`Para ${item}, usamos ${U[u]}.`);}},
+{c:"med",b:[2,3,4],f:h=>{const k=ri(2,6);const L=[[2,"1 metro tem quantos centímetros?",100,"1 m = 100 cm."],[2,`${k} metros têm quantos centímetros?`,k*100,`Cada metro tem 100 cm: ${k} × 100 = ${k*100}.`],[2,"Meio metro tem quantos centímetros?",50,"Metade de 100 cm é 50 cm."],
+    [3,"1 quilograma tem quantos gramas?",1000,"1 kg = 1 000 g."],[3,"Meio quilograma tem quantos gramas?",500,"Metade de 1 000 g é 500 g."],[3,"1 litro tem quantos mililitros?",1000,"1 L = 1 000 mL."],[3,"Meio litro tem quantos mililitros?",500,"Metade de 1 000 mL é 500 mL."],
+    [3,`${k} quilogramas têm quantos gramas?`,k*1000,`${k} × 1 000 = ${fmt(k*1000)} g.`],[3,`${k} litros têm quantos mililitros?`,k*1000,`${k} × 1 000 = ${fmt(k*1000)} mL.`],
+    [4,"Quantos copos de 250 mL enchem uma jarra de 1 litro?",4,"250 + 250 + 250 + 250 = 1 000 mL. São 4 copos."],[4,"Quantos pacotes de 500 g formam 2 kg?",4,"2 kg = 2 000 g. 2 000 ÷ 500 = 4."],[4,"Quantos pedaços de 25 cm formam 1 metro?",4,"100 ÷ 25 = 4."]];
+  const sel=S.cfg.bims;let pool=L.filter(x=>sel.includes(x[0])||(x[0]===4&&h));if(!pool.length)pool=L;const [,t,a,e]=pick(pool);
+  return numQ(t,a,[a*10,a/10,a+100,a===4?2:a/2,a===4?5:a*2].filter(x=>Number.isInteger(x)),e);}},
+{c:"med",b:[2,3],f:()=>{const L=[["medir a massa de uma fruta","balança"],["medir o comprimento de uma mesa","fita métrica"],["medir a quantidade de leite para um bolo","copo medidor"],["medir o comprimento de uma linha no caderno","régua"],["medir quanto tempo dura o recreio","relógio"]];
+  const [o,a]=pick(L);return mk(`Qual instrumento usamos para ${o}?`,a,L.map(x=>x[1]).filter(x=>x!==a&&!(a==="régua"&&x==="fita métrica")&&!(a==="fita métrica"&&x==="régua")),`Para ${o}, usamos ${a==="balança"?"a balança":a==="régua"?"a régua":a==="relógio"?"o relógio":a==="copo medidor"?"o copo medidor":"a fita métrica"}.`);}},
+{c:"med",b:[3,4],f:h=>{const N=pick(NOMES),k=ri(0,3);let a=ri(5,9)*10,b=ri(1,4)*10+pick([0,5]);if(b>=a)b=a-15;
+  const T=[[`Uma fita tem ${a} cm. ${N} cortou ${b} cm. Quantos centímetros sobraram?`,a-b,`${a} − ${b} = ${a-b} cm.`],
+    [`Mamãe comprou ${k+2} kg de arroz e ${k+3} kg de feijão. Quantos quilogramas ao todo?`,2*k+5,`${k+2} + ${k+3} = ${2*k+5} kg.`],
+    [`Uma jarra tem 1 litro de suco. Foram servidos ${k+1} copos de 200 mL. Quantos mL sobraram?`,1000-(k+1)*200,`1 L = 1 000 mL. ${k+1} × 200 = ${(k+1)*200}. Sobram ${1000-(k+1)*200} mL.`],
+    [`${N} tem ${a+10} cm de altura a mais que o irmão, que mede ${a+20} cm. Quanto ${N} mede?`,2*a+30,`${a+20} + ${a+10} = ${2*a+30} cm.`]];
+  const [t,ans,e]=T[k];return numQ(t,ans,[ans+10,ans-10,ans+100,ans-5],e);}},
+{c:"med",b:[2,3],f:()=>{const L=[["O que é mais comprido: 1 metro ou 90 centímetros?","1 metro",["90 centímetros","Os dois são iguais"],"1 metro = 100 cm, que é mais que 90 cm."],
+    ["O que é mais pesado: 1 kg de algodão ou 1 kg de ferro?","Os dois têm a mesma massa",["1 kg de ferro","1 kg de algodão"],"Os dois têm 1 kg! A massa é a mesma."],
+    ["O que cabe mais: uma garrafa de 2 litros ou 3 copos de 500 mL?","A garrafa de 2 litros",["Os 3 copos","Cabem a mesma quantidade"],"3 × 500 mL = 1 500 mL, menos que 2 000 mL."],
+    ["O que é mais pesado: 600 gramas ou meio quilo?","600 gramas",["Meio quilo","Os dois são iguais"],"Meio quilo = 500 g, menos que 600 g."]];
+  const [t,a,w,e]=pick(L);return mk(t,a,w,e,null,{two:w.length<3});}},
+
+/* ---------- TEMPO E DINHEIRO ---------- */
+{c:"tem",b:[1,4],f:h=>{const hr=ri(1,12),m=h?pick([5,10,20,25,35,40,50,55]):pick([0,0,30,15,45]);
+  const f=(H,M)=>`${H}h${M?String(M).padStart(2,"0"):""}`;const ans=f(hr,m);
+  const swapH=m?(m/5||12):null,swapM=(hr%12)*5;
+  const w=[f(hr%12+1,m),swapH?f(swapH,swapM):f(hr,30),f(hr,m?((m+30)%60):30),f(hr===1?12:hr-1,m)];
+  return mk(`Que horas o relógio está marcando?`,ans,w,`O ponteiro pequeno (vermelho) mostra as horas: ${hr}. O grande (azul) mostra os minutos: ${m}.`,drawClock(hr,m));}},
+{c:"tem",b:[4],f:()=>{const st=ri(7,16),sm=pick([0,30]),dur=pick([30,60,90,120,150,180]),endM=st*60+sm+dur;
+  const f=t=>`${Math.floor(t/60)}h${t%60?String(t%60).padStart(2,"0"):""}`;
+  const fd=d=>d<60?`${d} minutos`:`${Math.floor(d/60)} hora${d>=120?"s":""}${d%60?" e 30 minutos":""}`;
+  const act=pick(["O filme","A aula de música","O passeio","O treino de futebol","A festa"]);
+  if(Math.random()<.5) return mk(`${act} começou às ${f(st*60+sm)} e durou ${fd(dur)}. A que horas terminou?`,f(endM),[f(endM+30),f(endM-30),f(endM+60)],`${f(st*60+sm)} + ${fd(dur)} = ${f(endM)}.`);
+  return mk(`${act} começou às ${f(st*60+sm)} e terminou às ${f(endM)}. Quanto tempo durou?`,fd(dur),[30,60,90,120,150,180,210].filter(x=>x!==dur).map(fd).sort(()=>Math.random()-.5),`De ${f(st*60+sm)} até ${f(endM)} passaram ${fd(dur)}.`);}},
+{c:"tem",b:[1],f:()=>{const L=[["Quantos dias tem uma semana?",7],["Quantos meses tem um ano?",12],["Quantos minutos tem uma hora?",60],["Meia hora tem quantos minutos?",30],["Quantas horas tem um dia inteiro?",24],["Um quarto de hora tem quantos minutos?",15]];
+  if(Math.random()<.6){const [t,a]=pick(L);return numQ(t,a,[a+1,a-1,a*2,a===60?100:a+10],`Resposta: ${a}.`);}
+  const M=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],W=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  if(Math.random()<.5){const i=ri(0,10);return mk(`Qual mês vem logo depois de ${M[i]}?`,M[i+1],[M[(i+2)%12],M[(i+11)%12],M[(i+5)%12]],`Depois de ${M[i]} vem ${M[i+1]}.`);}
+  const i=ri(0,6),k=pick([1,2]);return mk(`Se hoje é ${W[i]}, ${k===1?"amanhã":"depois de amanhã"} será...`,W[(i+k)%7],[W[(i+k+1)%7],W[(i+6)%7],W[(i+k+3)%7]],`Contando ${k} dia${k>1?"s":""} depois de ${W[i]}: ${W[(i+k)%7]}.`);}},
+{c:"tem",b:[2,4],f:h=>{const notes=[200,500,1000,2000,5000],coins=[100,50,25,10];let items;
+  do{items=[];const nn=ri(1,h?3:2),nc=ri(h?1:0,h?3:2);for(let i=0;i<nn;i++)items.push(pick(notes));for(let i=0;i<nc;i++)items.push(pick(coins));}while(items.length<2);
+  items.sort((a,b)=>b-a);const tot=items.reduce((a,b)=>a+b,0);
+  const w=[tot+100,tot-100,tot+50,tot+1000,tot-50].filter(x=>x>0&&x!==tot);
+  return mk(`Quanto dinheiro há aqui?`,brl(tot),shuf(w).map(brl),`Somando: ${items.map(brl).join(" + ")} = ${brl(tot)}.`,drawMoney(items));}},
+{c:"tem",b:[2,4],f:h=>{const price=h?ri(5,45)*100+pick([0,50,25]):ri(2,18)*100+pick([0,0,50]);const pay=[500,1000,2000,5000].find(x=>x>price)||10000;const tr=pay-price;
+  const it=pick(["um brinquedo","um caderno","um suco","um livro","uma bola","um estojo"]);
+  return mk(`${pick(NOMES)} comprou ${it} de ${brl(price)} e pagou com uma nota de ${brl(pay)}. Quanto recebeu de troco?`,brl(tr),[tr+100,tr-100,tr+50,pay+price].filter(x=>x>0&&x!==tr).map(brl),`Troco = ${brl(pay)} − ${brl(price)} = ${brl(tr)}.`,drawMoney([pay]));}},
+{c:"tem",b:[4],f:()=>{const H=ri(13,22),txt=H<=18?"da tarde":"da noite",ans=`${H-12} ${H-12===1?"hora":"horas"} ${txt}`;
+  return mk(`O relógio digital marca ${H}:00. Isso é o mesmo que...`,ans,[`${H-10} horas ${txt}`,`${H-12} ${H-12===1?"hora":"horas"} da manhã`,`${H-11} horas ${txt}`],`Depois do meio-dia, tiramos 12: ${H} − 12 = ${H-12}.`,`<div class="big" style="font-variant-numeric:tabular-nums;background:#0B111D;border:4px solid #3A4E73;border-radius:20px;padding:14px 26px;color:#7CF29A;font-family:'Bricolage Grotesque',monospace">${H}:00</div>`);}},
+
+/* ---------- GRÁFICOS E CHANCE ---------- */
+{c:"dad",b:[1,2,4],f:h=>{const sets=[["Fruta preferida da turma",[["🍎","Maçã"],["🍌","Banana"],["🍇","Uva"],["🍓","Morango"]]],["Brincadeira preferida",[["⚽","Futebol"],["🪁","Pipa"],["🪀","Ioiô"],["🏐","Vôlei"]]],["Animal de estimação preferido",[["🐶","Cachorro"],["🐱","Gato"],["🐰","Coelho"],["🐟","Peixe"]]],["Sabor de sorvete preferido",[["🍫","Chocolate"],["🍓","Morango"],["🥥","Coco"],["🍋","Limão"]]]];
+  const [title,labs]=pick(sets),vals=shuf([2,3,4,5,6,7,8,9,10]).slice(0,4),cols=["#3B82F6","#F07A3F","#22B5A4","#E0507F"];
+  const vis=drawBars(title,labs,vals,cols),mx=vals.indexOf(Math.max(...vals)),mn=vals.indexOf(Math.min(...vals)),nm=i=>labs[i][0]+" "+labs[i][1];
+  const k=h?pick([2,3]):pick([0,1,2,0,1]);
+  if(k===0){const most=Math.random()<.6,i=most?mx:mn;return mk(`Qual foi a opção ${most?"MAIS":"MENOS"} votada?`,nm(i),labs.map((_,j)=>j).filter(j=>j!==i).map(nm),`A barra ${most?"mais alta":"mais baixa"} é a de ${labs[i][1]}, com ${vals[i]} votos.`,vis);}
+  if(k===1){const i=ri(0,3);return numQ(`Quantos votos teve ${labs[i][1]}?`,vals[i],vals.filter((_,j)=>j!==i),`A barra de ${labs[i][1]} chega até o ${vals[i]}.`,vis);}
+  if(k===2){const d=vals[mx]-vals[mn];return numQ(`Quantos votos ${labs[mx][1]} teve a mais que ${labs[mn][1]}?`,d,[vals[mx],vals[mn],d+1,d-1],`${vals[mx]} − ${vals[mn]} = ${d}.`,vis);}
+  const t=vals.reduce((a,b)=>a+b,0);return numQ(`Quantas pessoas votaram ao todo?`,t,[t+1,t-1,t+2,Math.max(...vals)],`${vals.join(" + ")} = ${t}.`,vis);}},
+{c:"dad",b:[1,2],f:()=>{const labs=shuf([["🚌","Ônibus"],["🚶","A pé"],["🚗","Carro"],["🚲","Bicicleta"]]),vals=shuf([3,5,6,8,9,11,12]).slice(0,4);
+  const tbl=`<table style="border-collapse:collapse;font-size:24px;min-width:300px"><caption style="font-weight:700;margin-bottom:6px">Como os alunos vêm para a escola</caption>${labs.map((l,i)=>`<tr><td style="border:2px solid #3A4E73;padding:8px 14px">${l[0]} ${l[1]}</td><td style="border:2px solid #3A4E73;padding:8px 14px;text-align:center;font-weight:800">${vals[i]}</td></tr>`).join("")}</table>`;
+  if(Math.random()<.5){const i=vals.indexOf(Math.max(...vals));return mk(`Pela tabela, qual é o jeito MAIS usado para vir à escola?`,labs[i].join(" "),labs.filter((_,j)=>j!==i).map(x=>x.join(" ")),`${labs[i][1]} tem o maior número: ${vals[i]}.`,tbl);}
+  const a=ri(0,3),b=(a+ri(1,3))%4,s=vals[a]+vals[b];return numQ(`Quantos alunos vêm de ${labs[a][1].toLowerCase()} ou de ${labs[b][1].toLowerCase()}, juntos?`,s,[s+1,s-1,vals[a],vals[b]],`${vals[a]} + ${vals[b]} = ${s}.`,tbl);}},
+{c:"dad",b:[4],f:()=>{const k=ri(0,3);const cols=shuf(["azul","vermelha","verde","amarela"]);
+  if(k===0){const c=cols.slice(0,3),n=shuf([6,2,1]),counts={};c.forEach((x,i)=>counts[x]=n[i]);const mx=c[n.indexOf(6)];
+    return mk(`Tirando uma bolinha sem olhar, qual cor tem MAIS chance de sair?`,`a ${mx}`,c.filter(x=>x!==mx).map(x=>"a "+x).concat(["todas têm a mesma chance"]),`Há mais bolinhas ${mx==="azul"?"azuis":mx+"s"} (${counts[mx]}), então ela tem mais chance.`,drawUrn(counts));}
+  const O=["Impossível","Certo (com certeza)","Pouco provável","Muito provável"];
+  if(k===1){const c=cols.slice(0,2),counts={[c[0]]:ri(3,6),[c[1]]:ri(2,5)};const ab=cols[3];
+    return mk(`É possível tirar uma bolinha ${ab} deste pote?`,O[0],O.slice(1),`Não há nenhuma bolinha ${ab} no pote, então é impossível.`,drawUrn(counts));}
+  if(k===2){const c=cols[0],counts={[c]:ri(5,9)};return mk(`Tirando uma bolinha sem olhar, qual é a chance de ela ser ${c}?`,O[1],[O[0],O[2],O[3]],`Todas as bolinhas são ${c==="azul"?"azuis":c+"s"}: com certeza sai ${c}.`,drawUrn(counts));}
+  const a=cols[0],b=cols[1],counts={[a]:ri(8,10),[b]:1};const askRare=Math.random()<.5,c=askRare?b:a;
+  return mk(`Tirando uma bolinha sem olhar, sair ${c} é...`,askRare?O[2]:O[3],[O[0],O[1],askRare?O[3]:O[2]],askRare?`Só há 1 bolinha ${b} entre muitas: é pouco provável.`:`Quase todas são ${a==="azul"?"azuis":a+"s"}: é muito provável.`,drawUrn(counts));}}
+];
+
+
+return {GENS,CATS};
+})();
+const EMO={"🍎":"maçã","🍌":"banana","🍇":"uva","⭐":"estrela","🔺":"triângulo","🔵":"bolinha azul","🐱":"gato","🐶":"cachorrinho","🌸":"flor","⚽":"bola","🦴":"osso","🌳":"árvore","🏠":"casinha"};
+function spoken(t){
+  t=String(t).replace(/(\d)[  ](?=\d{3}\b)/g,"$1");
+  t=t.replace(/R\$\s?(\d+),(\d{2})/g,(m,r,c)=>{r=+r;c=+c;const rs=r?`${r} ${r===1?"real":"reais"}`:"";const cs=c?`${c} centavos`:"";return rs&&cs?rs+" e "+cs:(rs||cs||"zero reais");});
+  t=t.replace(/R\$\s?(\d+)/g,(m,r)=>`${r} ${r==="1"?"real":"reais"}`).replace(/(\d+)¢/g,"$1 centavos");
+  t=t.replace(/\b(\d{1,2}):00\b/g,"$1 horas");
+  t=t.replace(/\b(\d{1,2})h(\d{2})\b/g,(m,h,mi)=>`${h} ${h==="1"?"hora":"horas"} e ${+mi} minutos`).replace(/\b(\d{1,2})h\b/g,(m,h)=>`${h} ${h==="1"?"hora":"horas"}`);
+  t=t.replace(/\s*\((cm|m|km|g|kg|mL|L)\)/g,"");
+  const U={cm:"centímetros",km:"quilômetros",kg:"quilogramas",mL:"mililitros",g:"gramas",m:"metros",L:"litros"};
+  t=t.replace(/(\d)\s?(cm|km|kg|mL|g|m|L)\b/g,(m,d,u)=>d+" "+U[u]);
+  for(const [k,v] of Object.entries(EMO))t=t.split(k).join(" "+v+" ");
+  return t.replace(/\p{Extended_Pictographic}|️/gu,"").replace(/×/g," vezes ").replace(/÷/g," dividido por ").replace(/−/g," menos ").replace(/\+/g," mais ").replace(/=/g," é igual a ").replace(/★/g,"").replace(/\s+/g," ").trim();
+}
+
+/* ---------- Ciências, Geografia e História: Livro do Estudante, 3º ano, Vol. 3 e 4 (a 1ª alternativa é a certa) ---------- */
+const BANK=[{"s": "c", "tema": "Formação do solo", "q": "Quem ajuda a quebrar as rochas, junto com a chuva e o sol?", "o": ["As raízes das plantas", "As nuvens do céu", "As estrelas", "O arco-íris"], "e": "As raízes crescem nas rachaduras e ajudam a quebrar as rochas.", "h": 0}, {"s": "c", "tema": "Formação do solo", "q": "O que cai das árvores e ajuda a formar a parte de cima do solo?", "o": ["Folhas secas", "Pedras grandes", "Gotas de chuva", "Raios de sol"], "e": "As folhas se decompõem e viram parte do solo.", "h": 0}, {"s": "c", "tema": "Formação do solo", "q": "A formação do solo acontece...", "o": ["Bem devagar, ao longo de muitos anos", "Em uma única noite", "Só quando neva", "Em poucos minutos"], "e": "Um centímetro de solo pode levar centenas de anos para se formar.", "h": 0}, {"s": "c", "tema": "Formação do solo", "q": "Se um pedacinho de solo de 1 cm leva até 400 anos para se formar, quanto tempo podem levar 3 cm?", "o": ["Até 1 200 anos", "Até 430 anos", "Até 700 anos", "Até 4 000 anos"], "e": "3 × 400 = 1 200 anos. Por isso, o solo precisa ser protegido.", "h": 1}, {"s": "c", "tema": "Tipos de solo", "q": "Qual solo forma um barro grudento quando molha?", "o": ["Argiloso", "Arenoso", "Humoso", "Calcário"], "e": "A argila segura muita água e fica grudenta.", "h": 0}, {"s": "c", "tema": "Tipos de solo", "q": "A terra preta das hortas, cheia de minhocas, é o solo...", "o": ["Humoso", "Calcário", "Arenoso", "Seco"], "e": "O solo humoso tem muitos restos de plantas e animais.", "h": 0}, {"s": "c", "tema": "Tipos de solo", "q": "Com qual solo os oleiros fazem vasos e tijolos?", "o": ["Argiloso", "Arenoso", "Humoso", "Pedregoso"], "e": "A argila pode ser moldada e endurece no forno.", "h": 0}, {"s": "c", "tema": "Tipos de solo", "q": "Uma planta morreu de sede porque a água da rega sumia logo. Em que solo ela estava?", "o": ["Arenoso", "Argiloso", "Humoso", "Encharcado"], "e": "No solo arenoso, a água escorre depressa e a planta fica sem água.", "h": 1}, {"s": "c", "tema": "Utilização do solo", "q": "Fazer uma horta no quintal é usar o solo para...", "o": ["Plantar alimentos", "Construir prédios", "Tirar minérios", "Fazer estradas"], "e": "A horta é um uso do solo para a agricultura.", "h": 0}, {"s": "c", "tema": "Utilização do solo", "q": "O ferro usado para fazer panelas e carros vem...", "o": ["Do solo, nas minas", "Do mar", "Das árvores", "Das nuvens"], "e": "O ferro é um minério tirado do solo.", "h": 0}, {"s": "c", "tema": "Utilização do solo", "q": "Casas, ruas e escolas são construídas...", "o": ["Sobre o solo", "Dentro dos rios", "No céu", "No fundo do mar"], "e": "O solo serve de base para as construções.", "h": 0}, {"s": "c", "tema": "Utilização do solo", "q": "Qual uso do solo deixa MAIS espaço para a água da chuva entrar na terra?", "o": ["Um parque com árvores e grama", "Um estacionamento de asfalto", "Um prédio de cimento", "Uma rua calçada"], "e": "Terra com plantas deixa a água entrar e chegar às nascentes.", "h": 1}, {"s": "c", "tema": "Permeabilidade do solo", "q": "Um solo permeável é aquele que...", "o": ["Deixa a água passar", "Não deixa a água passar", "É feito de vidro", "Fica sempre seco"], "e": "Permeável quer dizer que deixa a água atravessar.", "h": 0}, {"s": "c", "tema": "Permeabilidade do solo", "q": "Qual destes chãos é impermeável?", "o": ["Calçada de cimento", "Canteiro de terra", "Gramado", "Horta"], "e": "O cimento não deixa a água da chuva entrar no solo.", "h": 0}, {"s": "c", "tema": "Permeabilidade do solo", "q": "No experimento, a água que atravessou o solo foi coletada...", "o": ["Num copo embaixo da garrafa", "No teto da sala", "Dentro da mochila", "Numa nuvem"], "e": "A água que passa pelo solo pinga no copo de baixo.", "h": 0}, {"s": "c", "tema": "Permeabilidade do solo", "q": "Pelo cascalho a água passa rápido, e pela argila, devagar. Por quê?", "o": ["No cascalho há mais espaços entre os grãos", "A argila é mais quente", "O cascalho é mais pesado", "A argila tem cor escura"], "e": "Grãos grandes deixam buracos maiores para a água passar.", "h": 1}, {"s": "c", "tema": "Contaminação do solo", "q": "Qual destes NÃO deve ser jogado na terra?", "o": ["Pilha usada", "Casca de banana", "Folha seca", "Borra de café"], "e": "A pilha solta substâncias que contaminam o solo.", "h": 0}, {"s": "c", "tema": "Contaminação do solo", "q": "Um posto de coleta de pilhas serve para...", "o": ["Dar o destino certo às pilhas usadas", "Vender pilhas novas", "Carregar celulares", "Guardar brinquedos"], "e": "Lá as pilhas são recolhidas sem contaminar o solo.", "h": 0}, {"s": "c", "tema": "Contaminação do solo", "q": "Óleo de cozinha jogado na pia ou no quintal pode...", "o": ["Poluir o solo e a água", "Deixar a terra mais fértil", "Limpar os canos", "Virar adubo"], "e": "O óleo deve ser guardado e levado a um ponto de coleta.", "h": 0}, {"s": "c", "tema": "Contaminação do solo", "q": "Por que a contaminação do solo pode chegar à água que bebemos?", "o": ["A chuva leva as substâncias para os rios e para debaixo da terra", "O solo fica muito quente", "As plantas bebem toda a água", "A água do mar sobe até o solo"], "e": "A água da chuva atravessa o solo contaminado e chega aos rios.", "h": 1}, {"s": "c", "tema": "Erosão do solo", "q": "Qual erosão acontece na beira da praia, com as ondas?", "o": ["Marinha", "Eólica", "Fluvial", "Antrópica"], "e": "A erosão marinha é causada pela água do mar.", "h": 0}, {"s": "c", "tema": "Erosão do solo", "q": "Qual erosão é causada pela água dos rios?", "o": ["Fluvial", "Eólica", "Marinha", "Pluvial"], "e": "Fluvial vem de rio.", "h": 0}, {"s": "c", "tema": "Erosão do solo", "q": "Cortar uma floresta e deixar o morro sem plantas causa erosão...", "o": ["Antrópica", "Marinha", "Eólica", "Fluvial"], "e": "Antrópica é a erosão causada por ações do ser humano.", "h": 0}, {"s": "c", "tema": "Erosão do solo", "q": "Num deserto sem plantas, a areia muda de lugar todos os dias. Que erosão é mais forte ali?", "o": ["Eólica", "Fluvial", "Marinha", "Pluvial"], "e": "No deserto, o vento leva a areia: é a erosão eólica.", "h": 1}, {"s": "c", "tema": "Impactos do uso do solo", "q": "O que acontece com o solo quando a mesma área é desmatada e fica sem plantas?", "o": ["Fica desprotegido contra a chuva e o vento", "Fica mais forte", "Ganha mais nutrientes", "Vira rocha"], "e": "Sem plantas, nada segura a terra no lugar.", "h": 0}, {"s": "c", "tema": "Impactos do uso do solo", "q": "Uma boa atitude para cuidar do solo é...", "o": ["Plantar árvores", "Fazer queimadas", "Jogar lixo no terreno", "Usar muito agrotóxico"], "e": "As árvores protegem o solo e a vida.", "h": 0}, {"s": "c", "tema": "Impactos do uso do solo", "q": "Quando a cidade cobre o chão com asfalto, a água da chuva...", "o": ["Escorre para as ruas", "Entra toda no solo", "Some no ar", "Vira gelo"], "e": "O asfalto é impermeável, e a água escorre pela rua.", "h": 0}, {"s": "c", "tema": "Impactos do uso do solo", "q": "Um fazendeiro trocou o agrotóxico por adubo natural e plantou árvores. O que deve acontecer com o solo?", "o": ["Ficar mais saudável e protegido", "Ficar mais pobre", "Virar deserto", "Ficar contaminado"], "e": "Adubo natural e árvores protegem o solo.", "h": 1}, {"s": "c", "tema": "Classificação do nosso solo", "q": "Para comparar os solos no experimento, cada copinho recebe...", "o": ["Um tipo de solo diferente", "A mesma terra", "Só água", "Só pedras"], "e": "Mudamos só o tipo de solo para comparar.", "h": 0}, {"s": "c", "tema": "Classificação do nosso solo", "q": "Para ver qual feijão cresceu mais, podemos usar...", "o": ["Uma régua", "Um termômetro", "Uma balança de cozinha", "Um relógio"], "e": "Com a régua, medimos a altura das plantas.", "h": 0}, {"s": "c", "tema": "Classificação do nosso solo", "q": "O que as plantas precisam receber do solo?", "o": ["Nutrientes e água", "Plástico e areia", "Fumaça", "Sal e açúcar"], "e": "No solo, as raízes encontram nutrientes e água.", "h": 0}, {"s": "c", "tema": "Classificação do nosso solo", "q": "Num experimento justo, todos os copinhos devem receber a mesma quantidade de...", "o": ["Água e luz", "Tipos de solo", "Sementes diferentes", "Cores de copo"], "e": "Só o solo muda; água e luz ficam iguais.", "h": 1}, {"s": "c", "tema": "Sistema Solar", "q": "Qual planeta é chamado de planeta vermelho?", "o": ["Marte", "Vênus", "Júpiter", "Netuno"], "e": "Marte tem o solo avermelhado.", "h": 0}, {"s": "c", "tema": "Sistema Solar", "q": "Os planetas giram em volta...", "o": ["Do Sol", "Da Lua", "Da Terra", "De um cometa"], "e": "O Sol fica no centro do Sistema Solar.", "h": 0}, {"s": "c", "tema": "Sistema Solar", "q": "Qual é o planeta onde nós vivemos?", "o": ["Terra", "Marte", "Saturno", "Mercúrio"], "e": "A Terra é o terceiro planeta a partir do Sol.", "h": 0}, {"s": "c", "tema": "Sistema Solar", "q": "Quantos planetas gasosos tem o Sistema Solar?", "o": ["4", "2", "6", "8"], "e": "Júpiter, Saturno, Urano e Netuno são gasosos.", "h": 1}, {"s": "c", "tema": "A Terra e suas representações", "q": "Como se chama a bola que representa a Terra, com mares e continentes?", "o": ["Globo terrestre", "Mapa do bairro", "Maquete", "Bússola"], "e": "O globo tem o formato arredondado da Terra.", "h": 0}, {"s": "c", "tema": "A Terra e suas representações", "q": "A maior parte da superfície da Terra é coberta por...", "o": ["Água", "Areia", "Gelo", "Florestas"], "e": "Por isso a Terra parece azul vista do espaço.", "h": 0}, {"s": "c", "tema": "A Terra e suas representações", "q": "Os polos Norte e Sul ficam...", "o": ["Nas pontas de cima e de baixo da Terra", "No meio do Brasil", "Na Lua", "No fundo do mar"], "e": "Os polos são cobertos de gelo.", "h": 0}, {"s": "c", "tema": "A Terra e suas representações", "q": "O mapa-múndi mostra a Terra inteira numa folha. O que ele NÃO consegue mostrar bem?", "o": ["O formato arredondado da Terra", "Os continentes", "Os oceanos", "Os nomes dos países"], "e": "No papel plano, a Terra fica achatada.", "h": 1}, {"s": "c", "tema": "Estrutura interna da Terra", "q": "Qual camada da Terra é a mais quente?", "o": ["Núcleo", "Crosta", "Atmosfera", "Solo"], "e": "O núcleo, no centro, é a camada mais quente.", "h": 0}, {"s": "c", "tema": "Estrutura interna da Terra", "q": "O manto fica...", "o": ["Entre a crosta e o núcleo", "Em cima da crosta", "No céu", "Dentro da Lua"], "e": "De fora para dentro: crosta, manto e núcleo.", "h": 0}, {"s": "c", "tema": "Estrutura interna da Terra", "q": "O que sai de um vulcão quando ele entra em erupção?", "o": ["Lava", "Neve", "Água doce", "Areia de praia"], "e": "A lava é a rocha derretida que sai do vulcão.", "h": 0}, {"s": "c", "tema": "Estrutura interna da Terra", "q": "Se a Terra fosse um pêssego, a casca fina seria a...", "o": ["Crosta", "Núcleo", "Manto", "Lava"], "e": "A crosta é a camada mais fina e de fora.", "h": 1}, {"s": "c", "tema": "A atmosfera", "q": "O ar que respiramos faz parte da...", "o": ["Atmosfera", "Crosta", "Água", "Lua"], "e": "A atmosfera é a camada de gases em volta da Terra.", "h": 0}, {"s": "c", "tema": "A atmosfera", "q": "As nuvens e a chuva acontecem na camada mais perto do chão. Qual é?", "o": ["Troposfera", "Exosfera", "Estratosfera", "Mesosfera"], "e": "A troposfera é a camada mais baixa.", "h": 0}, {"s": "c", "tema": "A atmosfera", "q": "A camada de ozônio nos protege...", "o": ["Dos raios do Sol", "Da chuva", "Do vento", "Dos terremotos"], "e": "O ozônio filtra os raios do Sol.", "h": 0}, {"s": "c", "tema": "A atmosfera", "q": "Por que a maioria dos meteoros não chega ao chão?", "o": ["Eles queimam ao atravessar a atmosfera", "Eles voltam para o espaço", "A Lua segura todos", "Eles derretem na água do mar"], "e": "O atrito com o ar faz o meteoro queimar e brilhar.", "h": 1}, {"s": "c", "tema": "Astros do dia e da noite", "q": "Qual astro ilumina o dia?", "o": ["Sol", "Lua", "Cometa", "Meteoro"], "e": "O Sol é a estrela que ilumina e aquece a Terra.", "h": 0}, {"s": "c", "tema": "Astros do dia e da noite", "q": "Na fase da Lua nova, a Lua...", "o": ["Quase não aparece no céu", "Fica toda iluminada", "Fica vermelha", "Fica do tamanho do Sol"], "e": "Na lua nova, a parte iluminada não está virada para nós.", "h": 0}, {"s": "c", "tema": "Astros do dia e da noite", "q": "Um cometa é formado principalmente de...", "o": ["Gelo e poeira", "Fogo", "Ferro derretido", "Água do mar"], "e": "Perto do Sol, o gelo forma a cauda do cometa.", "h": 0}, {"s": "c", "tema": "Astros do dia e da noite", "q": "A Lua parece mudar de forma durante o mês. Por quê?", "o": ["Vemos partes diferentes da sua face iluminada pelo Sol", "Ela encolhe e cresce", "As nuvens cortam a Lua", "Ela acende e apaga"], "e": "A Lua gira em volta da Terra, e a parte iluminada que vemos muda.", "h": 1}, {"s": "c", "tema": "Estrelas e constelações", "q": "As estrelas parecem piscar no céu à noite. Elas têm...", "o": ["Luz própria", "Luz da Lua", "Luz dos postes", "Luz dos planetas"], "e": "As estrelas produzem a própria luz.", "h": 0}, {"s": "c", "tema": "Estrelas e constelações", "q": "A Ursa Maior é uma...", "o": ["Constelação", "Planeta", "Galáxia", "Cometa"], "e": "É um grupo de estrelas ligadas por linhas imaginárias.", "h": 0}, {"s": "c", "tema": "Estrelas e constelações", "q": "Antigamente, os navegadores usavam as estrelas para...", "o": ["Encontrar o caminho", "Pescar", "Fazer fogo", "Medir a água"], "e": "As constelações ajudavam a orientar as viagens.", "h": 0}, {"s": "c", "tema": "Estrelas e constelações", "q": "Muitas estrelas são maiores que o Sol, mas parecem pontinhos. Por quê?", "o": ["Estão muito mais longe de nós", "São feitas de papel", "Brilham menos que a Lua", "Estão escondidas pelas nuvens"], "e": "Quanto mais longe, menor o objeto parece.", "h": 1}, {"s": "c", "tema": "Dia, noite e estações do ano", "q": "Quantas estações tem o ano?", "o": ["4", "2", "6", "12"], "e": "Primavera, verão, outono e inverno.", "h": 0}, {"s": "c", "tema": "Dia, noite e estações do ano", "q": "No inverno, os dias costumam ser...", "o": ["Mais frios", "Mais quentes", "Mais longos", "Sem noite"], "e": "O inverno é a estação mais fria.", "h": 0}, {"s": "c", "tema": "Dia, noite e estações do ano", "q": "Quanto tempo a Terra leva para dar uma volta em torno do Sol?", "o": ["Um ano", "Um dia", "Uma semana", "Um mês"], "e": "Essa volta é a translação.", "h": 0}, {"s": "c", "tema": "Dia, noite e estações do ano", "q": "Se a Terra parasse de girar em torno de si mesma, o que mudaria?", "o": ["Um lado ficaria sempre de dia, e o outro, sempre de noite", "Teríamos 8 estações", "A Lua sumiria", "O Sol ficaria azul"], "e": "O dia e a noite acontecem por causa da rotação.", "h": 1}, {"s": "c", "tema": "Instrumentos de observação do céu", "q": "A luneta ajuda a ver...", "o": ["O que está longe", "Coisas muito pequenas", "O que está dentro da terra", "Os sons do céu"], "e": "A luneta aproxima a imagem de objetos distantes.", "h": 0}, {"s": "c", "tema": "Instrumentos de observação do céu", "q": "O Hubble fica...", "o": ["No espaço, girando em volta da Terra", "No fundo do mar", "Numa montanha da Lua", "Dentro de uma escola"], "e": "É um telescópio espacial.", "h": 0}, {"s": "c", "tema": "Instrumentos de observação do céu", "q": "Galileu viu na Lua...", "o": ["Crateras e montanhas", "Rios e florestas", "Casas e ruas", "Neve e pinguins"], "e": "Com a luneta, ele viu a superfície da Lua.", "h": 0}, {"s": "c", "tema": "Instrumentos de observação do céu", "q": "Uma sonda espacial é diferente de um telescópio porque...", "o": ["Viaja pelo espaço até perto dos planetas", "Fica sempre no chão", "Leva astronautas", "Só funciona de dia"], "e": "As sondas são naves sem tripulação que vão até os planetas.", "h": 1}, {"s": "g", "tema": "O que produzimos?", "q": "Uma casca de laranja é um resíduo...", "o": ["Orgânico", "Eletrônico", "De vidro", "De metal"], "e": "Restos de alimentos são resíduos orgânicos.", "h": 0}, {"s": "g", "tema": "O que produzimos?", "q": "Uma lata de suco vazia é um resíduo de...", "o": ["Metal", "Papel", "Vidro", "Orgânico"], "e": "As latinhas são de metal e podem ser recicladas.", "h": 0}, {"s": "g", "tema": "O que produzimos?", "q": "O que pode virar adubo para a horta?", "o": ["Cascas de frutas e folhas", "Pilhas e baterias", "Sacolas de plástico", "Latas de tinta"], "e": "Na compostagem, os restos orgânicos viram adubo.", "h": 0}, {"s": "g", "tema": "O que produzimos?", "q": "Qual é a diferença entre resíduo e rejeito?", "o": ["O resíduo pode ser reaproveitado; o rejeito, não", "São a mesma coisa", "O rejeito pode ser reciclado; o resíduo, não", "O resíduo é só de comida"], "e": "Rejeitos, como o papel higiênico usado, não têm como ser reaproveitados.", "h": 1}, {"s": "g", "tema": "Aterros e lixões", "q": "Para onde vai a água suja do vaso sanitário?", "o": ["Para a rede de esgoto", "Para a caixa-d’água", "Para a piscina", "Para o filtro de barro"], "e": "O esgoto deve ser tratado antes de voltar ao rio.", "h": 0}, {"s": "g", "tema": "Aterros e lixões", "q": "O aterro sanitário é melhor que o lixão porque...", "o": ["O lixo é coberto e o solo é protegido", "O lixo fica a céu aberto", "Atrai mais ratos", "Não tem nenhum cuidado"], "e": "No aterro, o lixo recebe camadas de terra.", "h": 0}, {"s": "g", "tema": "Aterros e lixões", "q": "Doar um livro que você já leu é o R de...", "o": ["Reutilizar", "Reciclar", "Recusar", "Repensar"], "e": "Outra pessoa vai usar o livro de novo.", "h": 0}, {"s": "g", "tema": "Aterros e lixões", "q": "Uma cidade fechou o lixão e construiu um aterro sanitário. Qual é a vantagem para a saúde?", "o": ["Menos ratos, insetos e água contaminada", "Mais lixo nas ruas", "Mais fumaça", "Menos coleta de lixo"], "e": "No aterro, o lixo é tratado com cuidado.", "h": 1}, {"s": "g", "tema": "Reciclar para quê?", "q": "Qual é a cor da lixeira do papel?", "o": ["Azul", "Verde", "Amarela", "Vermelha"], "e": "Azul é a cor do papel.", "h": 0}, {"s": "g", "tema": "Reciclar para quê?", "q": "Qual é a cor da lixeira do plástico?", "o": ["Vermelha", "Azul", "Verde", "Amarela"], "e": "Vermelha é a cor do plástico.", "h": 0}, {"s": "g", "tema": "Reciclar para quê?", "q": "Reciclar é...", "o": ["Transformar o material usado num produto novo", "Jogar tudo no lixo comum", "Comprar coisas novas", "Queimar o lixo"], "e": "Na reciclagem, o material vira matéria-prima de novo.", "h": 0}, {"s": "g", "tema": "Reciclar para quê?", "q": "Uma turma juntou 12 garrafas de vidro e 8 jornais. Quantos objetos vão para a lixeira verde?", "o": ["12", "8", "20", "4"], "e": "A lixeira verde é a do vidro: as 12 garrafas.", "h": 1}, {"s": "g", "tema": "Comprar bem para usar bem", "q": "Fazer uma lista antes de ir ao mercado ajuda a...", "o": ["Comprar só o necessário", "Gastar mais", "Esquecer as compras", "Comprar tudo em dobro"], "e": "Com a lista, evitamos compras sem necessidade.", "h": 0}, {"s": "g", "tema": "Comprar bem para usar bem", "q": "Quem compra sem pensar e joga muita coisa fora pratica o...", "o": ["Desperdício", "Consumo consciente", "Reaproveitamento", "Conserto"], "e": "Desperdício é gastar sem necessidade.", "h": 0}, {"s": "g", "tema": "Comprar bem para usar bem", "q": "A feira do produtor local vende alimentos que...", "o": ["Viajam pouco até chegar a nós", "Vêm de outro país", "Foram feitos em fábricas", "Estão sempre congelados"], "e": "Produtos de perto poluem menos no transporte.", "h": 0}, {"s": "g", "tema": "Comprar bem para usar bem", "q": "Uma propaganda diz que o brinquedo vai deixar você o mais feliz do mundo. O que pensar?", "o": ["A propaganda quer convencer a comprar; preciso pensar se preciso", "Tudo o que a propaganda diz é verdade", "Devo comprar logo", "Propaganda nunca vende nada"], "e": "A propaganda serve para convencer; o consumo consciente pede reflexão.", "h": 1}, {"s": "g", "tema": "Consumo consciente – Parte 1", "q": "Apagar a luz ao sair do quarto ajuda a economizar...", "o": ["Energia", "Papel", "Comida", "Água do mar"], "e": "Desligar a luz evita gastar energia à toa.", "h": 0}, {"s": "g", "tema": "Consumo consciente – Parte 1", "q": "Usar uma garrafinha reutilizável na escola ajuda a...", "o": ["Diminuir o lixo de plástico", "Gastar mais copos", "Sujar a escola", "Desperdiçar água"], "e": "Copos descartáveis viram lixo muito rápido.", "h": 0}, {"s": "g", "tema": "Consumo consciente – Parte 1", "q": "A ONU criou objetivos para cuidar do planeta. Quantos são?", "o": ["17", "5", "100", "2"], "e": "São 17 Objetivos de Desenvolvimento Sustentável.", "h": 0}, {"s": "g", "tema": "Consumo consciente – Parte 1", "q": "Por que andar a pé ou de bicicleta até a padaria é uma atitude consciente?", "o": ["Não solta fumaça e economiza combustível", "Demora mais", "Gasta mais energia elétrica", "Faz barulho"], "e": "Sem motor, não há poluição.", "h": 1}, {"s": "g", "tema": "Consumo consciente – Parte 2", "q": "A casca de banana pode virar...", "o": ["Uma receita, como um bolo", "Um brinquedo de plástico", "Uma pilha", "Um vidro"], "e": "Reaproveitar cascas evita o desperdício de comida.", "h": 0}, {"s": "g", "tema": "Consumo consciente – Parte 2", "q": "Um produto que quebra logo e vai para o lixo é...", "o": ["Pior para o planeta", "Melhor para o planeta", "Igual aos outros", "Sempre reciclável"], "e": "Produtos que duram mais geram menos lixo.", "h": 0}, {"s": "g", "tema": "Consumo consciente – Parte 2", "q": "Consertar uma mochila rasgada em vez de comprar outra é...", "o": ["Consumo consciente", "Desperdício", "Consumo inconsciente", "Propaganda"], "e": "Consertar faz o objeto durar mais.", "h": 0}, {"s": "g", "tema": "Consumo consciente – Parte 2", "q": "Um caderno custa R$ 10 e dura o ano todo; outro custa R$ 6 e rasga em 2 meses. Qual é a escolha mais consciente?", "o": ["O de R$ 10, que dura o ano todo", "O de R$ 6, porque é mais barato", "Comprar os dois", "Nenhum"], "e": "O mais durável gera menos lixo e acaba saindo mais em conta.", "h": 1}, {"s": "g", "tema": "Tipos de bairro", "q": "Um bairro onde a maioria das pessoas mora é...", "o": ["Residencial", "Industrial", "Comercial", "Rural"], "e": "Residencial vem de residência, que é moradia.", "h": 0}, {"s": "g", "tema": "Tipos de bairro", "q": "Onde ficam as fábricas?", "o": ["No bairro industrial", "No bairro residencial", "Na praça", "Na escola"], "e": "As indústrias ficam em bairros industriais.", "h": 0}, {"s": "g", "tema": "Tipos de bairro", "q": "Um quarteirão é...", "o": ["Uma área cercada por ruas", "Um tipo de casa", "Uma escola", "Uma praça grande"], "e": "Também chamado de quadra.", "h": 0}, {"s": "g", "tema": "Tipos de bairro", "q": "Num bairro misto, há casas e também lojas. Qual é uma vantagem?", "o": ["Os moradores fazem compras perto de casa", "Não há barulho nenhum", "Não passa nenhum carro", "Não tem escola"], "e": "As lojas ficam perto de quem mora ali.", "h": 1}, {"s": "g", "tema": "Maquete do bairro ideal", "q": "Uma maquete mostra um lugar...", "o": ["Em tamanho pequeno", "Em tamanho real", "Só com desenho", "Só com palavras"], "e": "A maquete é uma representação em miniatura.", "h": 0}, {"s": "g", "tema": "Maquete do bairro ideal", "q": "Na maquete, uma caixinha de fósforo pode virar...", "o": ["Uma casa", "Um rio", "Uma nuvem", "Uma árvore"], "e": "Materiais reciclados viram construções.", "h": 0}, {"s": "g", "tema": "Maquete do bairro ideal", "q": "Para um bairro ideal, a turma quer menos poluição. O que colocar?", "o": ["Ciclovias e árvores", "Mais chaminés", "Mais lixões", "Mais asfalto"], "e": "Árvores e bicicletas ajudam o ambiente.", "h": 0}, {"s": "g", "tema": "Maquete do bairro ideal", "q": "Na maquete, 1 metro de verdade vira 1 centímetro. Uma rua de 50 metros fica com...", "o": ["50 centímetros", "5 centímetros", "500 centímetros", "1 centímetro"], "e": "Cada metro vira 1 cm: 50 m viram 50 cm.", "h": 1}, {"s": "h", "tema": "São Paulo – Parte 1", "q": "O Pátio do Colégio fica...", "o": ["No centro de São Paulo", "Na praia", "Em outro país", "Numa fazenda"], "e": "Ali começou a cidade de São Paulo.", "h": 0}, {"s": "h", "tema": "São Paulo – Parte 1", "q": "O MASP é um...", "o": ["Museu de arte", "Estádio de futebol", "Hospital", "Mercado"], "e": "O Museu de Arte de São Paulo fica na Avenida Paulista.", "h": 0}, {"s": "h", "tema": "São Paulo – Parte 1", "q": "A cidade de São Paulo foi fundada em...", "o": ["1554", "1888", "1500", "2000"], "e": "Foi fundada em 25 de janeiro de 1554.", "h": 0}, {"s": "h", "tema": "São Paulo – Parte 1", "q": "A Avenida Paulista é de 1891 e o MASP, de 1947. O que veio primeiro?", "o": ["A Avenida Paulista", "O MASP", "Os dois no mesmo ano", "Nenhum dos dois"], "e": "1891 vem antes de 1947.", "h": 1}, {"s": "h", "tema": "São Paulo – Parte 2", "q": "O metrô é um transporte que leva...", "o": ["Muitas pessoas ao mesmo tempo", "Só uma pessoa", "Só cargas", "Só animais"], "e": "O transporte coletivo tira carros das ruas.", "h": 0}, {"s": "h", "tema": "São Paulo – Parte 2", "q": "Antes dos bondes elétricos, os bondes eram puxados por...", "o": ["Burros", "Bicicletas", "Aviões", "Barcos"], "e": "O bonde de burros chegou por volta de 1872.", "h": 0}, {"s": "h", "tema": "São Paulo – Parte 2", "q": "Quando a cidade cresce sem planejamento, pode faltar...", "o": ["Moradia e transporte para todos", "Céu", "Sol", "Chuva"], "e": "O crescimento desorganizado traz problemas.", "h": 0}, {"s": "h", "tema": "São Paulo – Parte 2", "q": "Uma cidade cresceu muito e o trânsito piorou. Qual solução ajuda mais pessoas ao mesmo tempo?", "o": ["Mais metrô e ônibus", "Mais carros nas ruas", "Fechar as escolas", "Tirar as calçadas"], "e": "O transporte coletivo leva muita gente.", "h": 1}, {"s": "h", "tema": "Espaços que frequentamos", "q": "Uma praça é um espaço...", "o": ["Público", "Privado", "Doméstico", "Secreto"], "e": "É de todas as pessoas.", "h": 0}, {"s": "h", "tema": "Espaços que frequentamos", "q": "Uma loja de roupas é um espaço...", "o": ["Privado", "Público", "Doméstico", "Natural"], "e": "Tem dono e regras próprias.", "h": 0}, {"s": "h", "tema": "Espaços que frequentamos", "q": "O quarto da nossa casa é um espaço...", "o": ["Doméstico", "Público", "Comercial", "Industrial"], "e": "É o espaço da casa e da família.", "h": 0}, {"s": "h", "tema": "Espaços que frequentamos", "q": "Por que devemos cuidar dos espaços públicos?", "o": ["Porque são de todos e todos podem usar", "Porque só os ricos usam", "Porque são do shopping", "Porque ninguém vai lá"], "e": "Cuidar do que é público beneficia todo mundo.", "h": 1}, {"s": "h", "tema": "História dos serviços essenciais", "q": "Hospital, escola e água encanada são serviços...", "o": ["Essenciais", "De lazer", "De luxo", "Proibidos"], "e": "São serviços necessários para viver bem.", "h": 0}, {"s": "h", "tema": "História dos serviços essenciais", "q": "A Santa Casa de Santos, de 1543, foi o primeiro...", "o": ["Hospital do Brasil", "Shopping do Brasil", "Estádio do Brasil", "Cinema do Brasil"], "e": "É o hospital mais antigo do país.", "h": 0}, {"s": "h", "tema": "História dos serviços essenciais", "q": "A usina de Itaipu é importante porque produz...", "o": ["Energia elétrica", "Comida", "Roupas", "Brinquedos"], "e": "Ela usa a força da água para gerar energia.", "h": 0}, {"s": "h", "tema": "História dos serviços essenciais", "q": "A primeira escola é de 1550 e a iluminação elétrica, de 1879. Qual veio antes?", "o": ["A escola", "A iluminação elétrica", "As duas juntas", "Nenhuma"], "e": "1550 é antes de 1879.", "h": 1}, {"s": "h", "tema": "Desafios dos serviços públicos", "q": "Ter água tratada e esgoto recolhido é ter...", "o": ["Saneamento básico", "Lazer", "Comércio", "Transporte"], "e": "O saneamento protege a saúde.", "h": 0}, {"s": "h", "tema": "Desafios dos serviços públicos", "q": "A falta de coleta de lixo atrai...", "o": ["Ratos e insetos", "Pássaros raros", "Turistas", "Peixes"], "e": "O lixo acumulado espalha doenças.", "h": 0}, {"s": "h", "tema": "Desafios dos serviços públicos", "q": "Os serviços públicos de saúde e educação são direito de...", "o": ["Todas as pessoas", "Só de quem é rico", "Só dos adultos", "Só de quem mora no centro"], "e": "Todos têm direito a eles.", "h": 0}, {"s": "h", "tema": "Desafios dos serviços públicos", "q": "Um bairro não tem ônibus. Como isso afeta as crianças?", "o": ["Elas podem ter dificuldade para chegar à escola", "Elas ficam mais perto da escola", "Nada muda", "Elas ganham mais tempo"], "e": "Sem transporte, fica difícil chegar à escola e ao posto de saúde.", "h": 1}, {"s": "h", "tema": "Formas de lazer", "q": "Jogar bola no parque é uma forma de...", "o": ["Lazer", "Trabalho", "Estudo obrigatório", "Serviço essencial"], "e": "Lazer é tempo para se divertir.", "h": 0}, {"s": "h", "tema": "Formas de lazer", "q": "Uma forma de lazer de graça é...", "o": ["Brincar na praça", "Ir a um show caro", "Viajar de avião", "Comprar videogame"], "e": "Praças e parques são abertos a todos.", "h": 0}, {"s": "h", "tema": "Formas de lazer", "q": "O lazer faz bem porque...", "o": ["Descansa o corpo e a mente", "Cansa mais", "Faz perder tempo", "Deixa a gente triste"], "e": "Brincar e descansar ajudam a saúde.", "h": 0}, {"s": "h", "tema": "Formas de lazer", "q": "No passado, os bailes de gala eram para poucas pessoas. Por quê?", "o": ["O lazer dependia de ter dinheiro", "Eram proibidos para todos", "Só aconteciam de manhã", "Não havia música"], "e": "Pessoas pobres se divertiam de outros jeitos, como nas rodas de música.", "h": 1}, {"s": "h", "tema": "Cinema e outros lazeres", "q": "Como eram os primeiros filmes?", "o": ["Sem som e em preto e branco", "Coloridos e em 3D", "Com som e no celular", "Só desenhos animados"], "e": "Era o cinema mudo.", "h": 0}, {"s": "h", "tema": "Cinema e outros lazeres", "q": "Os irmãos Lumière eram de qual país?", "o": ["França", "Brasil", "Japão", "Egito"], "e": "A primeira exibição foi em Paris, em 1895.", "h": 0}, {"s": "h", "tema": "Cinema e outros lazeres", "q": "Hoje, muitas pessoas veem filmes pela...", "o": ["Internet", "Fita cassete", "Carta", "Rádio"], "e": "É o streaming.", "h": 0}, {"s": "h", "tema": "Cinema e outros lazeres", "q": "Charlie Chaplin fazia rir sem falar. Como?", "o": ["Com gestos e expressões", "Com piadas no rádio", "Com legendas coloridas", "Com música alta"], "e": "No cinema mudo, os gestos contavam a história.", "h": 1}, {"s": "h", "tema": "Lazer em espaços abertos", "q": "Um jardim botânico é um lugar com muitas...", "o": ["Plantas", "Fábricas", "Lojas", "Máquinas"], "e": "Lá as plantas são estudadas e protegidas.", "h": 0}, {"s": "h", "tema": "Lazer em espaços abertos", "q": "O Jardim Botânico do Rio de Janeiro foi fundado por...", "o": ["D. João VI", "Pedro Álvares Cabral", "Galileu", "Charlie Chaplin"], "e": "Foi fundado em 1808.", "h": 0}, {"s": "h", "tema": "Lazer em espaços abertos", "q": "Uma planta nativa é aquela que...", "o": ["Nasceu naturalmente no lugar", "Veio de outro país", "Foi feita em fábrica", "É de plástico"], "e": "Planta exótica é a que veio de fora.", "h": 0}, {"s": "h", "tema": "Lazer em espaços abertos", "q": "Por que uma planta exótica pode ser um problema?", "o": ["Ela pode tomar o lugar das plantas nativas", "Ela deixa o ar mais limpo", "Ela não cresce nunca", "Ela é sempre venenosa"], "e": "Sem as nativas, os animais que dependem delas sofrem.", "h": 1}, {"s": "g", "tema": "A importância da água", "q": "Onde a água é limpa antes de chegar às casas?", "o": ["Na estação de tratamento", "No lixão", "Na escola", "No rio poluído"], "e": "Lá a água fica própria para beber.", "h": 0}, {"s": "g", "tema": "A importância da água", "q": "Rios, lagos e represas de onde vem a água são chamados de...", "o": ["Mananciais", "Bueiros", "Esgotos", "Desertos"], "e": "Manancial é a fonte de água doce.", "h": 0}, {"s": "g", "tema": "A importância da água", "q": "Na plantação, a água é usada para...", "o": ["Irrigar as plantas", "Pintar as frutas", "Esfriar o sol", "Fazer plástico"], "e": "A agricultura é quem mais usa água.", "h": 0}, {"s": "g", "tema": "A importância da água", "q": "Uma cidade joga esgoto sem tratamento no rio. O que acontece com quem mora rio abaixo?", "o": ["Recebe uma água suja e perigosa", "Recebe água mais limpa", "Nada muda", "Ganha mais peixes"], "e": "O esgoto polui o rio para todos.", "h": 1}, {"s": "g", "tema": "A água e a energia elétrica", "q": "Na usina hidrelétrica, a força da água faz girar as...", "o": ["Turbinas", "Rodas de carro", "Hélices de avião", "Panelas"], "e": "As turbinas geram a energia elétrica.", "h": 0}, {"s": "g", "tema": "A água e a energia elétrica", "q": "Itaipu fica entre o Brasil e o...", "o": ["Paraguai", "Chile", "Japão", "Canadá"], "e": "É uma usina binacional.", "h": 0}, {"s": "g", "tema": "A água e a energia elétrica", "q": "A maior parte da energia elétrica do Brasil vem...", "o": ["Da força da água", "Do petróleo", "Do carvão", "Das baterias"], "e": "As hidrelétricas são a principal fonte.", "h": 0}, {"s": "g", "tema": "A água e a energia elétrica", "q": "Por que desligar aparelhos sem uso também ajuda os rios?", "o": ["Gastando menos energia, as barragens precisam de menos água", "Os rios ficam mais quentes", "A água fica salgada", "Os peixes dormem"], "e": "Energia e água estão ligadas nas hidrelétricas.", "h": 1}, {"s": "g", "tema": "Água: economizar é preciso", "q": "Para economizar água ao escovar os dentes, devemos...", "o": ["Fechar a torneira", "Deixar a torneira aberta", "Escovar no chuveiro", "Usar duas torneiras"], "e": "Fechar a torneira economiza muitos litros.", "h": 0}, {"s": "g", "tema": "Água: economizar é preciso", "q": "Quase toda a água do planeta está...", "o": ["Nos mares e oceanos, salgada", "Nas garrafas", "Nos rios", "Nas nuvens"], "e": "Só uma parte pequena é doce.", "h": 0}, {"s": "g", "tema": "Água: economizar é preciso", "q": "O Aquífero Guarani guarda água...", "o": ["Debaixo da terra", "No céu", "Dentro das árvores", "No mar"], "e": "É uma enorme reserva subterrânea de água doce.", "h": 0}, {"s": "g", "tema": "Água: economizar é preciso", "q": "Um banho de 15 minutos gasta o triplo de um banho de 5 minutos. Se o de 5 gasta 45 litros, quanto gasta o de 15?", "o": ["135 litros", "50 litros", "90 litros", "60 litros"], "e": "3 × 45 = 135 litros.", "h": 1}, {"s": "g", "tema": "Impactos na produção de alimentos", "q": "Cortar a floresta para fazer plantações chama-se...", "o": ["Desmatamento", "Irrigação", "Reciclagem", "Compostagem"], "e": "O desmatamento destrói a casa dos animais.", "h": 0}, {"s": "g", "tema": "Impactos na produção de alimentos", "q": "A vegetação na beira do rio se chama...", "o": ["Mata ciliar", "Pasto", "Deserto", "Horta"], "e": "Ela protege o rio.", "h": 0}, {"s": "g", "tema": "Impactos na produção de alimentos", "q": "O lobo-guará sofre quando a floresta é derrubada porque...", "o": ["Perde o lugar onde vive", "Ganha mais comida", "Fica mais forte", "Aprende a nadar"], "e": "Sem floresta, os animais perdem sua casa.", "h": 0}, {"s": "g", "tema": "Impactos na produção de alimentos", "q": "Por que as queimadas deixam o solo pobre?", "o": ["O fogo destrói os restos de plantas que viram nutrientes", "O fogo traz mais água", "O fogo planta sementes", "O fogo deixa a terra fofa"], "e": "Sem matéria orgânica, o solo perde nutrientes.", "h": 1}, {"s": "g", "tema": "Problemas socioambientais", "q": "Muita fumaça de carros e fábricas causa...", "o": ["Poluição do ar", "Mais chuva limpa", "Mais árvores", "Água doce"], "e": "A fumaça faz mal para a respiração.", "h": 0}, {"s": "g", "tema": "Problemas socioambientais", "q": "O lixo jogado na rua pode entupir...", "o": ["Os bueiros", "As nuvens", "As árvores", "Os telhados"], "e": "Bueiros entupidos causam enchentes.", "h": 0}, {"s": "g", "tema": "Problemas socioambientais", "q": "Buzinas e motores muito altos causam poluição...", "o": ["Sonora", "Do solo", "Da água", "Luminosa"], "e": "Poluição sonora é barulho em excesso.", "h": 0}, {"s": "g", "tema": "Problemas socioambientais", "q": "Uma enchente destruiu casas num bairro. Por que é um impacto socioambiental?", "o": ["Atinge o ambiente e também as pessoas", "Só atinge os peixes", "Não atinge ninguém", "Só acontece no deserto"], "e": "Socioambiental envolve natureza e sociedade.", "h": 1}, {"s": "g", "tema": "O que os impactos podem causar", "q": "Quando fica muitos meses sem chover, o que acontece com os rios?", "o": ["Ficam mais baixos e podem secar", "Transbordam", "Ficam salgados", "Congelam"], "e": "Na seca, rios, represas e plantações sofrem com a falta de água.", "h": 0}, {"s": "g", "tema": "O que os impactos podem causar", "q": "Plantar árvores é uma atitude que...", "o": ["Ajuda a natureza", "Prejudica o solo", "Aumenta a poluição", "Causa enchentes"], "e": "As árvores protegem o solo e a água.", "h": 0}, {"s": "g", "tema": "O que os impactos podem causar", "q": "A cidade de São Paulo era coberta pela...", "o": ["Mata Atlântica", "Floresta Amazônica", "Caatinga", "Neve"], "e": "A Mata Atlântica foi muito derrubada.", "h": 0}, {"s": "g", "tema": "O que os impactos podem causar", "q": "Em 2015, uma barragem de mineração rompeu em Mariana. O que a lama atingiu?", "o": ["O Rio Doce", "O Rio Tietê", "O Oceano Pacífico", "O Aquífero Guarani"], "e": "A lama destruiu Bento Rodrigues e chegou ao Rio Doce.", "h": 1}, {"s": "g", "tema": "Impactos em imagens de satélite", "q": "Numa imagem de satélite, o verde-escuro costuma ser...", "o": ["Floresta", "Cidade", "Rio", "Estrada"], "e": "As matas aparecem em verde-escuro.", "h": 0}, {"s": "g", "tema": "Impactos em imagens de satélite", "q": "Os satélites tiram fotos...", "o": ["Do espaço", "Do fundo do mar", "De dentro das casas", "Debaixo da terra"], "e": "Ficam girando em volta da Terra.", "h": 0}, {"s": "g", "tema": "Impactos em imagens de satélite", "q": "Uma área cinza, cheia de quadradinhos e linhas retas, numa foto do alto, provavelmente é...", "o": ["Uma cidade", "Uma floresta", "Um oceano", "Um deserto"], "e": "Ruas e prédios formam linhas retas.", "h": 0}, {"s": "g", "tema": "Impactos em imagens de satélite", "q": "Duas fotos da mesma mata, uma antiga e uma nova, mostram menos verde na nova. O que isso indica?", "o": ["Que houve desmatamento", "Que choveu mais", "Que é noite", "Que a mata cresceu"], "e": "Comparar imagens mostra as mudanças na paisagem.", "h": 1}, {"s": "g", "tema": "Ação e reação", "q": "Jogar lixo no rio é uma ação que causa...", "o": ["Poluição da água", "Mais peixes", "Água mais limpa", "Mais árvores"], "e": "Toda ação tem uma reação na natureza.", "h": 0}, {"s": "g", "tema": "Ação e reação", "q": "Separar o lixo reciclável ajuda a...", "o": ["Reciclar os materiais", "Sujar a cidade", "Encher os lixões", "Gastar mais"], "e": "A coleta seletiva leva o material para a reciclagem.", "h": 0}, {"s": "g", "tema": "Ação e reação", "q": "Qual meio de transporte NÃO solta fumaça?", "o": ["Bicicleta", "Carro", "Ônibus a diesel", "Caminhão"], "e": "A bicicleta não polui o ar.", "h": 0}, {"s": "g", "tema": "Ação e reação", "q": "Uma escola instalou um tanque para guardar a água da chuva. Qual é a reação boa?", "o": ["Economiza a água tratada", "Aumenta a conta de água", "Causa enchente", "Polui o rio"], "e": "A água da chuva pode regar e limpar.", "h": 1}, {"s": "h", "tema": "Povos indígenas", "q": "Os povos indígenas foram os primeiros habitantes...", "o": ["Do Brasil", "Da Europa", "Da Lua", "Da África"], "e": "Eles já viviam aqui antes dos portugueses.", "h": 0}, {"s": "h", "tema": "Povos indígenas", "q": "A mandioca, a pipoca e o jabuti têm nomes de origem...", "o": ["Indígena", "Africana", "Inglesa", "Japonesa"], "e": "Muitas palavras do português vêm do tupi.", "h": 0}, {"s": "h", "tema": "Povos indígenas", "q": "O tipiti é feito de...", "o": ["Palha", "Plástico", "Metal", "Vidro"], "e": "É um trançado de palha.", "h": 0}, {"s": "h", "tema": "Povos indígenas", "q": "No Brasil existem 274 línguas indígenas. O que isso mostra?", "o": ["Que há muitos povos, com culturas diferentes", "Que todos falam igual", "Que não existem mais indígenas", "Que só existe um povo"], "e": "Por isso falamos “povos indígenas”, no plural.", "h": 1}, {"s": "h", "tema": "Respeito às comunidades indígenas", "q": "O Dia dos Povos Indígenas é...", "o": ["19 de abril", "25 de dezembro", "7 de setembro", "1º de maio"], "e": "É dia de valorizar as culturas indígenas.", "h": 0}, {"s": "h", "tema": "Respeito às comunidades indígenas", "q": "Terras indígenas demarcadas protegem...", "o": ["A cultura e a natureza", "As fábricas", "Os shoppings", "Os garimpos"], "e": "A demarcação garante o lar desses povos.", "h": 0}, {"s": "h", "tema": "Respeito às comunidades indígenas", "q": "O garimpo ilegal faz mal porque...", "o": ["Polui os rios", "Planta árvores", "Limpa a água", "Protege os animais"], "e": "O garimpo suja a água onde os indígenas pescam.", "h": 0}, {"s": "h", "tema": "Respeito às comunidades indígenas", "q": "Dizer que “todo indígena mora na floresta e não usa celular” é...", "o": ["Um estereótipo", "Um fato", "Uma lei", "Uma notícia"], "e": "Estereótipo é achar que todas as pessoas de um grupo são iguais.", "h": 1}, {"s": "h", "tema": "Povos africanos", "q": "A África é um...", "o": ["Continente", "País", "Estado", "Bairro"], "e": "Tem mais de 50 países.", "h": 0}, {"s": "h", "tema": "Povos africanos", "q": "O deserto do Saara fica na...", "o": ["África", "América do Sul", "Europa", "Ásia"], "e": "O Saara divide a África em duas partes.", "h": 0}, {"s": "h", "tema": "Povos africanos", "q": "A capoeira usa um instrumento de origem africana. Qual?", "o": ["Berimbau", "Violino", "Piano", "Flauta doce"], "e": "O berimbau marca o ritmo da roda.", "h": 0}, {"s": "h", "tema": "Povos africanos", "q": "Os Maasai são conhecidos pela dança do salto, chamada...", "o": ["Adumu", "Samba", "Frevo", "Kente"], "e": "No adumu, os jovens guerreiros saltam bem alto.", "h": 1}, {"s": "h", "tema": "Campo e cidade em diferentes épocas", "q": "Antigamente, o trabalho no campo era feito com a ajuda de...", "o": ["Animais", "Robôs", "Computadores", "Drones"], "e": "Bois e cavalos ajudavam no trabalho.", "h": 0}, {"s": "h", "tema": "Campo e cidade em diferentes épocas", "q": "Hoje, muitas pessoas do campo usam...", "o": ["Internet e máquinas", "Só carroças", "Só velas", "Só cartas"], "e": "A tecnologia também chegou ao campo.", "h": 0}, {"s": "h", "tema": "Campo e cidade em diferentes épocas", "q": "Uma foto antiga é um...", "o": ["Vestígio do passado", "Brinquedo novo", "Jogo eletrônico", "Remédio"], "e": "Fotos ajudam a estudar a história.", "h": 0}, {"s": "h", "tema": "Campo e cidade em diferentes épocas", "q": "O que costuma haver MAIS na cidade do que no campo?", "o": ["Prédios e trânsito", "Plantações", "Criação de gado", "Matas"], "e": "Na cidade há mais construções e veículos.", "h": 1}, {"s": "h", "tema": "Trabalho: do passado ao presente I", "q": "Criar bois e vacas é um trabalho da...", "o": ["Pecuária", "Indústria", "Escola", "Mineração"], "e": "Pecuária é a criação de animais.", "h": 0}, {"s": "h", "tema": "Trabalho: do passado ao presente I", "q": "Muitas cidades do interior paulista cresceram por causa do...", "o": ["Café", "Petróleo", "Ouro", "Gelo"], "e": "Com o café vieram as ferrovias.", "h": 0}, {"s": "h", "tema": "Trabalho: do passado ao presente I", "q": "Os alfaiates faziam...", "o": ["Roupas sob medida", "Pães", "Casas", "Remédios"], "e": "Hoje, muitas roupas são feitas em fábricas.", "h": 0}, {"s": "h", "tema": "Trabalho: do passado ao presente I", "q": "Por que construíram ferrovias no tempo do café?", "o": ["Para levar o café até os portos", "Para passear no domingo", "Para levar água", "Para fazer filmes"], "e": "O trem levava as sacas de café até os navios.", "h": 1}, {"s": "h", "tema": "Trabalho: do passado ao presente II", "q": "Comprar pela internet é o comércio...", "o": ["Digital", "Antigo", "Na feira", "Na carroça"], "e": "As compras chegam pelo entregador.", "h": 0}, {"s": "h", "tema": "Trabalho: do passado ao presente II", "q": "Placas solares transformam a luz do Sol em...", "o": ["Energia elétrica", "Água", "Comida", "Vento"], "e": "É uma energia renovável.", "h": 0}, {"s": "h", "tema": "Trabalho: do passado ao presente II", "q": "Qual destas profissões existe por causa da internet?", "o": ["Entregador por aplicativo", "Leiteiro", "Acendedor de lampiões", "Alfaiate"], "e": "Essa profissão surgiu com os aplicativos.", "h": 0}, {"s": "h", "tema": "Trabalho: do passado ao presente II", "q": "Robôs passaram a montar carros nas fábricas. Como se chama isso?", "o": ["Automação", "Agricultura", "Pecuária", "Artesanato"], "e": "Na automação, máquinas fazem tarefas que antes eram feitas por pessoas.", "h": 1}, {"s": "h", "tema": "Tecnologia na agricultura", "q": "O trator ajuda o agricultor a...", "o": ["Preparar a terra para plantar", "Pescar no rio", "Cozinhar", "Costurar roupas"], "e": "Foi uma das primeiras máquinas do campo.", "h": 0}, {"s": "h", "tema": "Tecnologia na agricultura", "q": "O açúcar vem da...", "o": ["Cana-de-açúcar", "Laranja", "Mandioca", "Batata"], "e": "São Paulo produz muita cana-de-açúcar.", "h": 0}, {"s": "h", "tema": "Tecnologia na agricultura", "q": "Levar água para as plantações por canos ou aspersores é...", "o": ["Irrigação", "Erosão", "Queimada", "Pecuária"], "e": "A irrigação ajuda as plantas em tempos secos.", "h": 0}, {"s": "h", "tema": "Tecnologia na agricultura", "q": "Plantar milho num ano e feijão no outro, na mesma terra, chama-se...", "o": ["Rotação de culturas", "Desmatamento", "Monocultura", "Erosão"], "e": "Variar as plantações protege os nutrientes do solo.", "h": 1}, {"s": "h", "tema": "Atividades econômicas da região", "q": "Plantar e colher alimentos é uma atividade do...", "o": ["Campo", "Shopping", "Cinema", "Banco"], "e": "A agricultura acontece no campo.", "h": 0}, {"s": "h", "tema": "Atividades econômicas da região", "q": "Uma fábrica de suco faz parte da...", "o": ["Indústria", "Pecuária", "Agricultura", "Escola"], "e": "A indústria transforma a fruta em suco.", "h": 0}, {"s": "h", "tema": "Atividades econômicas da região", "q": "Lojas, bancos e hospitais são atividades de...", "o": ["Comércio e serviços", "Agricultura", "Pecuária", "Mineração"], "e": "São atividades comuns na cidade.", "h": 0}, {"s": "h", "tema": "Atividades econômicas da região", "q": "O campo vende alimentos para a cidade, e a cidade vende máquinas para o campo. Isso mostra que...", "o": ["Campo e cidade dependem um do outro", "O campo não precisa da cidade", "A cidade não precisa do campo", "Os dois não se ligam"], "e": "Um precisa do que o outro produz.", "h": 1}];
+const SUBJ={m:{nm:"Matemática",ic:"🔢",cor:"#F2C14E"},c:{nm:"Ciências",ic:"🔭",cor:"#3DD68C"},g:{nm:"Geografia",ic:"🌎",cor:"#4FB3F0"},h:{nm:"História",ic:"🏛️",cor:"#FF9A6B"}};
+const TEAMS=[["Leões","🦁","#F2A93B"],["Araras","🦜","#E5484D"],["Golfinhos","🐬","#2FA8E0"],["Sapos","🐸","#5BBF4A"],["Corujas","🦉","#A77BE0"],["Raposas","🦊","#FF8A3D"]];
+const START=100,MIN=10,RESCUE=20,LS="leilao-saberes-3ano-v2";
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+let S=null,timerId=null,ac=null,muted=false;
+let setup={n:4,names:TEAMS.map(t=>t[0]),lots:10,time:40,voice:true,subj:["m","c","g","h"]};
+try{const x=JSON.parse(localStorage.getItem(LS)||"null");if(x){if(x.setup)setup=Object.assign(setup,x.setup);S=x.S||null;}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify({setup,S}));}catch(e){}}
+
+/* ---------- som e voz ---------- */
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();}
+function tone(f,d,type="sine",v=.07){if(muted||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d);}catch(e){}}
+const sCoin=()=>{tone(1320,.08,"square",.03);setTimeout(()=>tone(1760,.12,"square",.03),70);};
+const sHammer=()=>{tone(90,.25,"triangle",.14);setTimeout(()=>tone(70,.3,"triangle",.12),120);};
+const sWin=()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,"triangle",.08),i*110));
+const sNo=()=>tone(150,.5,"sawtooth",.05);
+const sTick=()=>tone(900,.05,"square",.02);
+function speak(parts){if(!setup.voice)return;try{speechSynthesis.cancel();(Array.isArray(parts)?parts:[parts]).forEach(t=>{const tx=spoken(String(t).replace(/<[^>]+>/g,"")).replace(/\p{Extended_Pictographic}|️/gu,"");if(!tx.trim())return;const u=new SpeechSynthesisUtterance(tx);u.lang="pt-BR";u.rate=.93;speechSynthesis.speak(u);});}catch(e){}}
+const fx=document.getElementById("fx"),fxc=fx.getContext("2d");let P=[];
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;fx.width=innerWidth;fx.height=innerHeight;const st=!P.length;for(let i=0;i<120;i++)P.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:-4-Math.random()*13,c:pickR(["#F2C14E","#FFF4D9","#3DD68C","#E5484D","#2FA8E0"]),s:6+Math.random()*7,r:Math.random()*6,l:110});if(st)requestAnimationFrame(tick);}
+function tick(){fxc.clearRect(0,0,fx.width,fx.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.2;p.l--;fxc.save();fxc.translate(p.x,p.y);fxc.rotate(p.r);fxc.fillStyle=p.c;fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fxc.restore();});P=P.filter(p=>p.l>0&&p.y<fx.height+30);if(P.length)requestAnimationFrame(tick);else fxc.clearRect(0,0,fx.width,fx.height);}
+
+/* ---------- plano de lotes (igual ao Leilão da História do EM) ---------- */
+function planLots(n){
+  const kinds=Array(n).fill("n");
+  for(let i=2;i<n-1;i+=2)kinds[i]="h";
+  const g=Math.floor(n/2);kinds[g]=kinds[g]==="h"?"gh":"gn";
+  kinds[n-1]="final";
+  return kinds;
+}
+function mathQ(hard){
+  const G=MATH.GENS;
+  for(let t=0;t<40;t++){const g=pickR(G);const q=g.f(hard);if(q&&q.opts&&q.opts.length===4&&q.ai>=0&&!/undefined|NaN/.test(q.t+q.opts.join()))return {tema:MATH.CATS[g.c].nome,q:q.t,opts:q.opts,ai:q.ai,e:q.e||"",vis:q.vis||""};}
+  return {tema:"Adição e subtração",q:"Quanto é 25 + 17?",opts:["42","32","41","52"],ai:0,e:"25 + 17 = 42."};
+}
+function newGame(){
+  const kinds=planLots(setup.lots),subs=setup.subj.length?setup.subj:["m"];
+  const order=[];while(order.length<kinds.length)order.push(...shuffle(subs));
+  const pools={};for(const s of ["c","g","h"])for(const h of [0,1])pools[s+h]=shuffle(BANK.filter(x=>x.s===s&&x.h===h));
+  const lots=kinds.map((k,i)=>{
+    const hard=k==="h"||k==="gh"||k==="final",s=order[i];let q;
+    if(s==="m")q=mathQ(hard);
+    else{let pool=pools[s+(hard?1:0)];if(!pool.length)pool=pools[s+(hard?0:1)];const it=pool.pop()||BANK.find(x=>x.s===s);const opts=shuffle(it.o);q={tema:it.tema,q:it.q,opts,ai:opts.indexOf(it.o[0]),e:it.e,vis:""};}
+    return Object.assign({kind:k,hard,gold:k==="gn"||k==="gh",s},q);
+  });
+  S={lot:0,lots,phase:"bid",time:setup.time,over:false,
+     teams:Array.from({length:setup.n},(_,i)=>({name:(setup.names[i]||"").trim()||TEAMS[i][0],em:TEAMS[i][1],color:TEAMS[i][2],coins:START,bid:MIN,pick:null,hits:0,best:0,last:null}))};
+  save();
+}
+const cur=()=>S.lots[S.lot];
+const mult=l=>l.kind==="final"?1:(l.gold?2:1)*(l.hard?2:1);
+function lotLabel(l){return l.kind==="final"?"Lance final":l.gold?"Lote dourado":l.hard?"Lote raro":"Lote comum";}
+
+/* ---------- preparação ---------- */
+function seg(id,opts,get,set){const el=document.getElementById(id);el.innerHTML=opts.map(([v,l],i)=>`<button type="button" data-i="${i}" aria-pressed="${get()===v}">${esc(l)}</button>`).join("");el.querySelectorAll("button").forEach(b=>b.onclick=()=>{keep();set(opts[+b.dataset.i][0]);renderSetup();});}
+function keep(){for(let i=0;i<setup.n;i++){const el=document.getElementById("team-"+i);if(el)setup.names[i]=el.value;}save();}
+function renderSetup(){
+  clearInterval(timerId);
+  const saved=S&&!S.over;
+  app.innerHTML=`
+  <header class="hero"><p class="note" style="margin:0 0 6px">3º ano · Matemática, Ciências, Geografia e História · Jogo de apostas para projetar</p><h1>Grande Leilão <span>dos Saberes</span></h1>
+  <p class="lede">Cada equipe começa com ${START} moedas. Em cada lote, a turma vê <b>só o tema</b> da pergunta e decide quanto apostar. Depois, a pergunta aparece. Quem acerta ganha o que apostou, quem erra perde a aposta. No lance final, vale arriscar tudo!</p></header>
+  ${saved?`<div class="saved"><p><strong>Leilão salvo</strong><br><span class="note">Lote ${S.lot+1} de ${S.lots.length} · ${S.teams.length} equipes</span></p><button class="btn gold" id="resume" type="button">Continuar</button><button class="btn sm" id="discard" type="button">Começar do zero</button></div>`:""}
+  <div class="grid2">
+   <div class="card"><h2>1. Equipes</h2><div class="field"><span class="lbl">Quantas equipes?</span><div class="seg" id="nt"></div></div>
+    ${Array.from({length:setup.n},(_,i)=>`<div class="teamrow"><span class="tok" style="background:${TEAMS[i][2]}">${TEAMS[i][1]}</span><input id="team-${i}" value="${esc(setup.names[i]||TEAMS[i][0])}" maxlength="20" aria-label="Nome da equipe ${i+1}"></div>`).join("")}</div>
+   <div class="card"><h2>2. Partida</h2>
+    <div class="field"><span class="lbl">Matérias</span><div class="seg" id="sj"></div></div>
+    <div class="field"><span class="lbl">Quantos lotes</span><div class="seg" id="lt"></div></div>
+    <div class="field"><span class="lbl">Tempo para responder</span><div class="seg" id="tm"></div></div>
+    <div class="field"><span class="lbl">Leitura em voz alta</span><div class="seg" id="vc"></div></div>
+    <p class="note" style="margin:0">10 lotes levam cerca de 40 minutos. Cada equipe precisa de um papel para escrever a letra da resposta (A, B, C ou D).</p></div>
+  </div>
+  <div class="rules">
+   <div class="rule"><b>Apostar</b>A equipe vê o tema e aposta de ${MIN} moedas até tudo o que tem.</div>
+   <div class="rule"><b>Lote raro</b>Pergunta mais difícil: o acerto paga o dobro da aposta. O erro perde só a aposta.</div>
+   <div class="rule"><b>Lote dourado</b>No meio do jogo, um lote paga o dobro (ou 4 vezes, se também for raro).</div>
+   <div class="rule"><b>Lance final</b>Pergunta difícil e aposta livre: tudo ou nada! Quem ficar sem moedas recebe ${RESCUE} de resgate.</div>
+  </div>
+  <div class="row"><button class="btn gold" id="go" type="button" style="font-size:22px;padding:16px 30px">Abrir o leilão</button></div>`;
+  seg("nt",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],()=>setup.n,v=>setup.n=v);
+  const sj=document.getElementById("sj");sj.innerHTML=Object.entries(SUBJ).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${setup.subj.includes(k)}">${v.ic} ${esc(v.nm)}</button>`).join("");
+  sj.querySelectorAll("button").forEach(b=>b.onclick=()=>{keep();const k=b.dataset.k;if(setup.subj.includes(k)){if(setup.subj.length>1)setup.subj=setup.subj.filter(x=>x!==k);}else setup.subj=setup.subj.concat(k);renderSetup();});
+  seg("lt",[[6,"6 lotes"],[8,"8 lotes"],[10,"10 lotes"],[12,"12 lotes"]],()=>setup.lots,v=>setup.lots=v);
+  seg("tm",[[30,"30 s"],[40,"40 s"],[60,"60 s"],[0,"Sem tempo"]],()=>setup.time,v=>setup.time=v);
+  seg("vc",[[true,"Ligada"],[false,"Desligada"]],()=>setup.voice,v=>setup.voice=v);
+  document.getElementById("go").onclick=()=>{keep();audio();newGame();render(true);};
+  const r=document.getElementById("resume");if(r)r.onclick=()=>{audio();render(true);};
+  const d=document.getElementById("discard");if(d)d.onclick=()=>{S=null;save();renderSetup();};
+  window.scrollTo({top:0});
+}
+
+/* ---------- jogo ---------- */
+function hud(){
+  return `<div class="hud"><h1>Grande Leilão dos Saberes</h1><span class="chip">Lote ${S.lot+1} de ${S.lots.length}</span>
+   <button class="btn sm" id="say" type="button">🔊 Ouvir</button>
+   <button class="btn sm" id="voice" type="button">Voz: ${setup.voice?"ligada":"desligada"}</button>
+   <button class="btn sm" id="mute" type="button">Som: ${muted?"desligado":"ligado"}</button>
+   <span id="endw"><button class="btn sm" id="exit" type="button">Sair</button></span></div>`;
+}
+function bindHud(sayFn){
+  document.getElementById("say").onclick=sayFn;
+  document.getElementById("voice").onclick=e=>{setup.voice=!setup.voice;save();e.target.textContent="Voz: "+(setup.voice?"ligada":"desligada");if(!setup.voice)try{speechSynthesis.cancel();}catch(x){}};
+  document.getElementById("mute").onclick=e=>{muted=!muted;e.target.textContent="Som: "+(muted?"desligado":"ligado");};
+  document.getElementById("exit").onclick=()=>{const w=document.getElementById("endw");w.innerHTML=`<span class="confirm">Sair? <button class="btn sm" id="y" type="button">Sair (fica salvo)</button><button class="btn sm" id="n" type="button">Voltar</button></span>`;document.getElementById("y").onclick=()=>{clearInterval(timerId);save();renderSetup();};document.getElementById("n").onclick=()=>render();};
+}
+function lotBox(){
+  const l=cur(),m=mult(l),sj=SUBJ[l.s];
+  return `<div class="lot ${l.kind==="final"?"final":l.gold?"gold":""}"><span class="big" aria-hidden="true">${l.kind==="final"?"🏆":l.gold?"💰":sj.ic}</span>
+   <span class="num">Lote nº ${S.lot+1} · ${lotLabel(l)} · ${sj.nm}</span>
+   <h2>Tema: ${esc(l.tema)}</h2>
+   <div class="badges">${l.hard?`<span class="bdg hard">Pergunta difícil</span>`:`<span class="bdg">Pergunta comum</span>`}<span class="bdg ${m>1?"pay":""}">Acerto paga ${m}× a aposta</span>${l.kind==="final"?`<span class="bdg hard">Pode apostar tudo</span>`:""}</div>
+  </div>`;
+}
+function render(announce){
+  clearInterval(timerId);
+  if(S.over)return renderEnd();
+  if(S.phase==="bid")return renderBid(announce);
+  return renderQuestion(announce);
+}
+function bidSpeech(){const l=cur();return [`Lote ${S.lot+1}. ${lotLabel(l)}.`,`Matéria: ${SUBJ[l.s].nm}. Tema: ${l.tema}.`,mult(l)>1?`O acerto paga ${mult(l)} vezes a aposta.`:"",l.kind==="final"?"É o lance final! Vale apostar tudo.":"Quanto vocês apostam?"];}
+function renderBid(announce){
+  S.teams.forEach(t=>{if(t.coins<=0){t.coins=RESCUE;t.rescued=true;}t.bid=Math.min(Math.max(MIN,t.bid||MIN),t.coins);});
+  app.innerHTML=`${hud()}${lotBox()}
+  <p class="note" style="margin:0">As equipes conversam e decidem quanto apostar neste tema. Ajustem cada lance nos botões.</p>
+  <div class="bids">${S.teams.map((t,i)=>`<div class="bid" style="border-top-color:${t.color}"><div class="top"><span class="tok" style="background:${t.color}">${t.em}</span><span class="nm">${esc(t.name)}</span><span class="bal">Tem: ${t.coins}</span></div>
+    <div class="amt" id="amt-${i}">${t.bid} <small>moedas</small></div>
+    <div class="steps">${[[-10,"−10"],[-5,"−5"],[5,"+5"],[10,"+10"]].map(([d,lab])=>`<button type="button" data-i="${i}" data-d="${d}" aria-label="${lab} moedas para ${esc(t.name)}">${lab}</button>`).join("")}<button type="button" class="all" data-i="${i}" data-d="all">Tudo ou nada (${t.coins})</button></div>
+  </div>`).join("")}</div>
+  <div class="bar"><span class="note">Lance mínimo: ${MIN} moedas. Ninguém pode apostar mais do que tem.</span><span class="hammer" id="ham" aria-hidden="true">🔨</span><button class="btn red" id="close" type="button" style="font-size:20px">Bater o martelo e ver a pergunta</button></div>`;
+  bindHud(()=>speak(bidSpeech()));
+  app.querySelectorAll(".steps button").forEach(b=>b.onclick=()=>{
+    const t=S.teams[+b.dataset.i],d=b.dataset.d;
+    t.bid=d==="all"?t.coins:Math.min(t.coins,Math.max(MIN,t.bid+ +d));
+    document.getElementById("amt-"+b.dataset.i).innerHTML=`${t.bid} <small>moedas</small>`;sCoin();save();
+  });
+  document.getElementById("close").onclick=()=>{
+    const h=document.getElementById("ham");h.classList.add("go");sHammer();
+    speak(["Dou-lhe uma, dou-lhe duas, dou-lhe três! Vamos à pergunta!"]);
+    setTimeout(()=>{S.phase="ask";S.teams.forEach(t=>t.pick=null);save();render(true);},900);
+  };
+  if(announce)speak(bidSpeech());
+  window.scrollTo({top:0});
+}
+function qSpeech(){const l=cur();return [l.q].concat(l.opts.map((o,k)=>`${"ABCD"[k]}: ${o}.`));}
+function renderQuestion(announce){
+  const l=cur(),m=mult(l),shown=S.phase==="reveal",right=l.ai,sj=SUBJ[l.s];
+  const long=l.opts.some(o=>o.length>34);
+  app.innerHTML=`${hud()}
+  <div class="qcard">
+   <div class="row" style="justify-content:space-between"><span class="eb">Lote nº ${S.lot+1} · ${sj.ic} ${sj.nm} · ${esc(l.tema)}</span><span class="badges">${l.hard?`<span class="bdg hard">Difícil</span>`:""}${m>1?`<span class="bdg pay">Paga ${m}×</span>`:""}</span></div>
+   ${S.time&&!shown?`<div class="row" style="flex-wrap:nowrap"><div class="timer" id="tb"><i id="ti"></i></div><span class="tnum" id="tn">${S.time}</span></div>`:""}
+   <p class="qq">${esc(l.q)}</p>
+   <div class="qbody${l.vis?"":" novis"}">${l.vis?`<div class="vis">${l.vis}</div>`:""}
+    <div class="opts${long?" one":""}">${l.opts.map((o,k)=>`<div class="opt ${shown?(k===right?"right":"dimo"):""}"><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></div>`).join("")}</div></div>
+   ${shown?`<div class="expl"><strong>Resposta: ${"ABCD"[right]}.</strong> ${esc(l.e)}</div>`:""}
+  </div>
+  <p class="note" style="margin:0">${shown?"Resultado do lote:":"Cada equipe escreve a letra no papel e levanta quando o tempo acabar. Depois, marquem aqui a letra de cada equipe."}</p>
+  <div class="bids">${S.teams.map((t,i)=>{const ok=t.pick===right;return `<div class="bid" style="border-top-color:${t.color}"><div class="top"><span class="tok" style="background:${t.color}">${t.em}</span><span class="nm">${esc(t.name)}</span><span class="bal">Apostou: ${t.bid}</span></div>
+    <div class="letters">${[0,1,2,3].map(k=>`<button type="button" data-i="${i}" data-k="${k}" aria-pressed="${t.pick===k}" ${shown?"disabled":""} class="${shown&&t.pick===k?(k===right?"right":"wrong"):""}" aria-label="${esc(t.name)} respondeu ${"ABCD"[k]}">${"ABCD"[k]}</button>`).join("")}</div>
+    ${shown?`<div class="delta ${ok?"up":"down"}">${ok?"+"+t.last:"−"+(-t.last)}</div><div class="bal" style="text-align:center">Agora tem: <strong style="color:var(--ink)">${t.coins}</strong> moedas</div>`:""}
+  </div>`;}).join("")}</div>
+  <div class="bar">${shown?`<button class="btn gold" id="next" type="button" style="font-size:20px">${S.lot===S.lots.length-1?"Ver o resultado final":"Próximo lote →"}</button>`:`<span class="note" id="miss"></span><button class="btn red" id="rev" type="button" style="font-size:20px">Revelar a resposta</button>`}</div>`;
+  bindHud(()=>speak(shown?[`Resposta: ${"ABCD"[right]}. ${l.opts[right]}.`,l.e]:qSpeech()));
+  if(!shown){
+    app.querySelectorAll(".letters button").forEach(b=>b.onclick=()=>{const t=S.teams[+b.dataset.i];t.pick=+b.dataset.k;app.querySelectorAll(`.letters button[data-i="${b.dataset.i}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));save();});
+    document.getElementById("rev").onclick=e=>{
+      const missing=S.teams.filter(t=>t.pick===null);
+      if(missing.length&&!e.target.dataset.c){e.target.dataset.c=1;document.getElementById("miss").textContent=`Sem resposta marcada: ${missing.map(t=>t.name).join(", ")}. Clique de novo para revelar assim mesmo (conta como erro).`;return;}
+      clearInterval(timerId);
+      S.teams.forEach(t=>{const ok=t.pick===right;t.last=ok?t.bid*m:-t.bid;t.coins+=t.last;if(ok){t.hits++;t.best=Math.max(t.best,t.last);}});
+      S.phase="reveal";save();
+      const winners=S.teams.filter(t=>t.pick===right);winners.length?(sWin(),confetti()):sNo();
+      render();
+      speak([`Resposta: ${"ABCD"[right]}. ${l.opts[right]}.`,l.e,winners.length?`Acertaram: ${winners.map(t=>t.name).join(", ")}.`:"Ninguém acertou desta vez."]);
+    };
+    if(S.time){let left=S.time;timerId=setInterval(()=>{left--;const tn=document.getElementById("tn"),ti=document.getElementById("ti");if(!tn)return clearInterval(timerId);tn.textContent=Math.max(0,left);ti.style.width=(Math.max(0,left)/S.time*100)+"%";if(left<=5){document.getElementById("tb").classList.add("low");if(left>0)sTick();}if(left<=0){clearInterval(timerId);sHammer();speak("Tempo! Levantem os papéis.");}},1000);}
+    if(announce)speak(qSpeech());
+  }else{
+    document.getElementById("next").onclick=()=>{
+      if(S.lot===S.lots.length-1){S.over=true;save();return render();}
+      S.lot++;S.phase="bid";S.teams.forEach(t=>{t.pick=null;t.bid=MIN;});save();render(true);
+    };
+  }
+  window.scrollTo({top:0});
+}
+function renderEnd(){
+  const ranked=S.teams.map(t=>({...t})).sort((a,b)=>b.coins-a.coins||b.hits-a.hits);
+  const w=ranked[0],tie=ranked[1]&&ranked[1].coins===w.coins;
+  sWin();confetti();setTimeout(confetti,600);
+  app.innerHTML=`<div class="end">
+   <p class="note" style="margin:0">Grande Leilão dos Saberes · resultado final</p>
+   <h1>${tie?"Empate no topo!":"Arrematado por "+esc(w.em+" "+w.name)+"!"}</h1>
+   <span class="hammer go" aria-hidden="true" style="font-size:64px">🔨</span>
+   <div class="podium">${ranked.map((t,k)=>`<div class="pr"><span class="p">${k+1}º</span><span class="tok" style="background:${t.color}">${t.em}</span><span>${esc(t.name)}<small>${t.hits} ${t.hits===1?"acerto":"acertos"} em ${S.lots.length} lotes${t.best?` · maior lucro: +${t.best}`:""}</small></span><b>${t.coins}</b></div>`).join("")}</div>
+   <div class="row" style="justify-content:center"><button class="btn" id="menu" type="button">Voltar ao início</button><button class="btn gold" id="again" type="button">Novo leilão com as mesmas equipes</button></div>
+  </div>`;
+  speak([tie?"Empate no topo!":`O leilão foi arrematado por ${w.name}, com ${w.coins} moedas!`]);
+  document.getElementById("menu").onclick=()=>{S=null;save();renderSetup();};
+  document.getElementById("again").onclick=()=>{setup.n=S.teams.length;setup.names=S.teams.map(t=>t.name).concat(TEAMS.slice(S.teams.length).map(t=>t[0]));newGame();render(true);};
+  window.scrollTo({top:0});
+}
+window.__leilao={newGame,S:()=>S,setup:()=>setup,BANK,MATH,mathQ};
+renderSetup();
+}
+</script>
+</body>
+</html>

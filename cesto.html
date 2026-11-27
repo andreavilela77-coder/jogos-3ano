@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>O Cesto da Vó Maria</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Andika:wght@400;700&display=swap">
+<style>
+/* Leitura guiada em jogo, para projetar: roteiro de estações à esquerda, etapa atual no palco, placar das equipes no topo. */
+:root{
+  color-scheme: dark;
+  --bg:#21163F; --bg2:#2B1D52; --panel:#33245F; --panel2:#3F2D72; --line:#5A458F;
+  --ink:#FFF7EA; --mut:#CDBFE8; --sun:#F7B43A; --sun-ink:#2B1700; --clay:#E8692F; --rose:#E35D86; --leaf:#3FAE73; --sky:#4C8DE0;
+  --good:#46D68F; --bad:#FF7272;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Andika","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.45;
+  background:radial-gradient(circle at 15% 10%,#3A2770 0,transparent 45%),radial-gradient(circle at 90% 90%,#4A2350 0,transparent 40%),var(--bg);min-height:100vh;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:1560px;margin:0 auto;padding-block:16px}
+.btn{border-radius:14px;padding:11px 18px;font-weight:700;background:var(--panel2);border:2px solid var(--line)}
+.btn:hover:not(:disabled){border-color:var(--mut)}
+.btn.sun{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+.btn.sm{padding:7px 12px;font-size:16px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:16px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--mut);font-weight:700}
+.note{color:var(--mut);font-size:16px}
+
+/* preparação */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:18px}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(44px,6vw,84px);font-weight:700}
+.hero h1 span{color:var(--sun)}
+.lede{max-width:62ch;color:var(--mut);margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0}
+.card h2{font-size:26px;margin-bottom:10px}
+.teamrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.teamrow input{flex:1;min-width:0;background:var(--bg);border:2px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font:inherit}
+.tok{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none;border:3px solid #fff9}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+.field{margin-bottom:14px}
+.lbl{display:block;font-weight:700;margin-bottom:6px}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.route div{border-radius:14px;padding:10px 12px;background:var(--bg);border-left:6px solid}
+.route b{font-family:var(--display);display:block;font-size:18px}
+.route small{color:var(--mut);font-size:15px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+
+/* jogo */
+#game{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){#game{grid-template-columns:1fr}}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.topbar h1{font-size:30px}
+.topbar h1 span{color:var(--sun)}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.score{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.score .t{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:6px 12px 6px 6px}
+.score .t.turn{border-color:var(--sun)}
+.score .t .tok{width:34px;height:34px;font-size:19px}
+.score .t b{font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums;margin-left:4px}
+.side{display:flex;flex-direction:column;gap:8px}
+.st{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
+.st .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.st b{display:block;font-family:var(--display);font-size:17px;line-height:1.15}
+.st small{color:var(--mut);font-size:14px}
+.st.cur{border-color:var(--sun);background:var(--panel2)}
+.st .bar{height:6px;border-radius:9px;background:var(--bg);margin-top:5px;overflow:hidden}
+.st .bar i{display:block;height:100%;background:var(--good)}
+.stage{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:24px 28px;min-height:62vh;display:flex;flex-direction:column;min-width:0}
+.shead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.shead .sp{flex:1}
+.kind{font-family:var(--display);font-weight:700;font-size:clamp(20px,2vw,26px);color:var(--sun)}
+.stitle{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.4vw,46px);line-height:1.12;margin:4px 0 14px}
+.txt p{font-size:clamp(20px,2.1vw,28px);margin:0 0 12px;max-width:70ch}
+.txt ul{margin:0 0 12px;padding-left:1.2em;font-size:clamp(19px,2vw,26px)}
+.txt li{margin-bottom:6px}
+.pg{background:#FFF1D6;color:#4A2A00}
+.tip{border-left:6px solid var(--sun);background:#2A1C4C;border-radius:12px;padding:10px 14px;margin-top:8px;color:var(--mut);font-size:17px;max-width:90ch}
+.tip b{color:var(--ink)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.opts.one{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;border:3px solid var(--line);background:var(--panel2);border-radius:16px;padding:12px 16px;font-size:clamp(20px,2.1vw,29px);font-weight:700;min-height:72px}
+.opt .L{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#24130A;flex:none;font-size:24px}
+.opt.ok{border-color:var(--good);background:#174A35}
+.opt.dim{opacity:.45}
+.drawbox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--bg2);border:2px dashed var(--sun);border-radius:16px;padding:10px 16px;margin:0 0 14px}
+.drawname{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:clamp(24px,2.6vw,34px)}
+.drawname .tok{width:48px;height:48px;font-size:28px}
+.drawname.spin{opacity:.85}
+.pts-win{display:inline-block;margin-top:8px;font-family:var(--display);font-weight:700;font-size:24px;background:var(--sun);color:var(--sun-ink);border-radius:12px;padding:2px 12px}
+.opt.no{border-color:var(--bad);background:#4D1E2A;opacity:1}
+button.opt:hover:not(:disabled){border-color:var(--sun)}
+button.opt:disabled{cursor:default}
+.opt.picked .L{background:var(--sun)!important}
+.ordL{background:var(--bg)!important;color:var(--ink)!important;border:2px dashed var(--mut)}
+.feedback{margin-top:16px;border-radius:16px;padding:14px 18px;font-size:21px;background:#174A35;border:2px solid var(--good)}
+.feedback.no{background:#4D1E2A;border-color:var(--bad)}
+.feedback strong{font-family:var(--display);font-size:26px;display:block;line-height:1.15;margin-bottom:4px}
+.award{margin-top:16px;background:var(--bg2);border:2px dashed var(--line);border-radius:16px;padding:12px 14px}
+.award .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.award button{display:flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;background:var(--panel2);font-weight:700;font-size:19px}
+.award button .tok{width:32px;height:32px;font-size:18px;border-width:2px}
+.award button .pts{font-family:var(--display);min-width:2.2em;text-align:center;border-radius:8px;background:var(--bg);padding:0 6px}
+.award button[data-v="1"]{border-color:var(--good);background:#174A35}
+.award button[data-v="2"]{border-color:var(--sun);background:#4A3610}
+.steps{counter-reset:s;list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:8px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:clamp(19px,2vw,25px)}
+.steps li::before{content:counter(s);flex:none;width:36px;height:36px;border-radius:10px;background:var(--sun);color:var(--sun-ink);display:grid;place-items:center;font-family:var(--display);font-weight:700}
+.sfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto;padding-top:18px}
+.sfoot .sp{flex:1}
+.timer{display:flex;align-items:center;gap:10px}
+.timer .tb{width:200px;height:12px;border-radius:99px;background:var(--bg);overflow:hidden}
+.timer .tb i{display:block;height:100%;background:var(--sun);width:100%;transition:width 1s linear}
+.timer b{font-family:var(--display);font-size:22px;min-width:3ch;font-variant-numeric:tabular-nums}
+.counter{color:var(--mut);font-weight:700}
+.final{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:860px){.final{grid-template-columns:1fr}}
+.final svg{max-width:100%;height:auto;max-height:60vh}
+.rank{display:grid;gap:8px}
+.rank div{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:14px;padding:8px 12px;font-size:22px}
+.rank b{font-family:var(--display);margin-left:auto;font-size:28px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+</style>
+<link rel="icon" href="icone.svg">
+</head>
+<body>
+
+
+<div class="wrap">
+  <!-- ======= PREPARAÇÃO ======= -->
+  <section id="setup">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Leitura guiada em jogo · 3º ano · Equipes</div>
+        <h1>O Cesto da <span>Vó Maria</span></h1>
+        <p class="lede">Um roteiro para ler <b>“As bonecas da Vó Maria”</b>, de Mel Duarte, com ilustrações de Giovana Medeiros, passo a passo e em equipes. Em cada estação a turma conquista um retalho do cesto. No final, os retalhos formam a boneca da turma.</p>
+        <p class="note" style="margin-top:10px">Deixe o livro digital aberto em outra aba ou no celular ligado ao projetor. O roteiro avisa quais páginas ler em cada parte.</p>
+      </div>
+      <div id="heroDoll" aria-hidden="true" style="display:flex;justify-content:center"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Equipes</h2>
+        <div class="field"><span class="lbl">Quantas equipes?</span><div class="seg" id="nTeams"></div></div>
+        <div id="teamInputs"></div>
+      </div>
+      <div class="card">
+        <h2>Ajustes</h2>
+        <div class="field"><span class="lbl">Leitura em voz alta</span><div class="seg" id="segVoice"></div></div>
+        <div class="field"><span class="lbl">Tempo de conversa nas equipes (rodas de conversa)</span><div class="seg" id="segTalk"></div></div>
+        <div class="field"><span class="lbl">Quem responde às perguntas de alternativas e de ordem</span><div class="seg" id="segMode"></div><p class="note" style="margin:6px 0 0" id="modeNote"></p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>O roteiro</h2>
+      <div class="route" id="routeList"></div>
+    </div>
+    <div class="go">
+      <button class="btn sun" id="startBtn" type="button" style="font-size:22px;padding:16px 28px">Começar a leitura</button>
+      <button class="btn" id="resumeBtn" type="button" hidden>Continuar de onde paramos</button>
+    </div>
+  </section>
+
+  <!-- ======= JOGO ======= -->
+  <section id="game" hidden>
+    <div class="topbar" style="grid-column:1/-1">
+      <h1>O Cesto da <span>Vó Maria</span></h1>
+      <div class="tools">
+        <button class="btn sm" id="soundBtn" type="button">Som: ligado</button>
+        <button class="btn sm" id="voiceBtn" type="button">Leitura automática: ligada</button>
+        <button class="btn sm" id="finBtn" type="button">Ver a boneca da turma</button>
+        <button class="btn sm" id="newBtn" type="button">Recomeçar</button>
+      </div>
+    </div>
+    <nav class="side" id="stations" aria-label="Estações do roteiro"></nav>
+    <div style="min-width:0">
+      <div class="score" id="score"></div>
+      <div class="stage" id="stage" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+/* =========================================================
+   roteiro (k: card = cartão · mc = alternativas · open = roda de conversa · order = ordem · act = atividade)
+   Em "mc", a 1ª alternativa é a correta (o jogo embaralha).
+   ========================================================= */
+const ROTEIRO=[
+{ic:"🧺",nome:"Abrindo o cesto",sub:"Antes de ler: capa, autora e contexto",cor:"#E8692F",steps:[
+ {k:"card",t:"Bem-vindos à leitura guiada!",pg:"Capa · página 2",txt:["Hoje vamos ler juntos o livro “As bonecas da Vó Maria”.","Antes de abrir o livro, vamos observar a capa com muita atenção."]},
+ {k:"open",q:"Observem a capa. Quem vocês acham que é a Vó Maria? O que aparece em volta dela?",pg:"Capa · página 2",tip:"Esperado: uma senhora sentada numa poltrona, de óculos e lenço na cabeça, rodeada de bonecas negras de tecido colorido e com um gatinho dormindo. Valorize quem perceber detalhes, como as estrelas, a lua e o sol desenhados no fundo."},
+ {k:"open",q:"Pelo título e pela capa, sobre o que vocês acham que a história vai falar?",tip:"<b>Antecipação:</b> anote as ideias das equipes no quadro. No fim da Parte 3, a turma vai conferir quem chegou mais perto."},
+ {k:"card",t:"Quem escreveu este livro?",txt:["<b>Mel Duarte</b> é poeta e escritora de São Paulo. Ela recita poesias em voz alta em competições de poesia falada, chamadas <b>slam</b>.","Em 2016, ela venceu o Rio Poetry Slam, um grande campeonato de poesia falada. Nos seus textos, ela fala de mulheres negras, de respeito e de coragem.","Os desenhos do livro, chamados <b>ilustrações</b>, foram feitos pela ilustradora <b>Giovana Medeiros</b>."],tip:"Se puder, mostre à turma um vídeo curto de slam ou recite um trecho de poema com bastante ritmo."},
+ {k:"mc",q:"O que é um slam?",o:["Uma competição de poesia falada","Um tipo de boneca de pano","Uma loja de brinquedos","Um jogo com bola"],e:"No slam, os poetas recitam as próprias poesias em voz alta para o público."},
+ {k:"mc",q:"Quem fez as ilustrações (os desenhos) do livro?",o:["Giovana Medeiros","Mel Duarte","Vó Maria","Areta"],e:"Mel Duarte escreveu o texto, e Giovana Medeiros fez as ilustrações."},
+ {k:"card",t:"Como o livro nasceu",txt:["O livro foi lançado em 2019, em formato digital, na campanha <b>“Leia para uma criança”</b>, que distribui livros infantis de graça.","Ele faz parte da coleção <b>“Garotas Incríveis”</b>: histórias criadas por mulheres, com meninas e mulheres corajosas como personagens principais.","A história foi <b>inspirada em três mulheres empreendedoras de verdade</b>, isto é, pessoas que criaram o próprio negócio."]},
+ {k:"mc",q:"Em que a história foi inspirada?",o:["Na vida de três mulheres empreendedoras de verdade","Num filme de princesas","Num jogo de computador","Numa notícia sobre planetas"],e:"O livro foi inspirado em três mulheres que criaram o próprio negócio."},
+ {k:"card",t:"Contexto: bonecas que se parecem com a gente",txt:["Por muito tempo, quase não havia bonecas negras nas lojas do Brasil.","Em 2020, uma pesquisa chamada <b>“Cadê nossa boneca?”</b> mostrou que, de cada 100 modelos de bonecas das grandes marcas, só <b>6</b> eram negros. E mais da metade da população brasileira é negra!","Por isso, muitas artesãs negras começaram a criar bonecas de pano. Uma das mais conhecidas é a <b>boneca Abayomi</b>, criada pela artesã <b>Lena Martins</b>, no Rio de Janeiro. Ela é feita com retalhos e nós, <b>sem cola e sem costura</b>.","<b>Abayomi</b> é uma palavra da língua africana <b>iorubá</b> e quer dizer <b>“encontro precioso”</b>."],tip:"Fonte da pesquisa: ONG Avante – Educação e Mobilização Social, 2020. As bonecas Abayomi têm rosto sem olhos nem boca, para que todas as pessoas negras possam se ver nelas. Também se conta, por tradição oral, que mães africanas faziam bonecas de retalhos para os filhos nos navios negreiros. Essa história não tem comprovação histórica e pode ser apresentada como “o que se conta”."},
+ {k:"mc",q:"Na pesquisa de 2020, de cada 100 modelos de bonecas, quantos eram negros?",o:["6","56","50","100"],e:"Só 6 de cada 100, embora mais da metade dos brasileiros seja negra."},
+ {k:"mc",q:"Como é feita a boneca Abayomi?",o:["Com retalhos e nós, sem cola e sem costura","Com plástico, numa fábrica","Com massinha de modelar","Com papel e cola"],e:"A Abayomi é feita só com retalhos e nós."},
+ {k:"mc",q:"“Abayomi” quer dizer “encontro precioso” em qual língua africana?",o:["Iorubá","Tupi","Guarani","Latim"],e:"O iorubá é uma língua falada por povos africanos."}
+]},
+{ic:"👧🏾",nome:"Parte 1: As irmãs e a vó",sub:"Leitura das páginas 3 a 7",cor:"#E35D86",steps:[
+ {k:"card",t:"Hora de ler! Parte 1",pg:"Páginas 3 a 7",txt:["Projetem e leiam juntos as páginas 3 a 7.","<b>Leitura compartilhada:</b> cada equipe lê uma página em voz alta. Prestem atenção nos nomes das personagens e no que cada uma diz!"],tip:"Nas páginas 4, 5 e 6, cada irmã fala uma frase. Peça que uma criança diferente dê voz a cada irmã."},
+ {k:"mc",q:"Quantas irmãs aparecem na história?",o:["3","2","4","5"],e:"Areta, Badu e Fayola: são 3 irmãs."},
+ {k:"mc",q:"O que as irmãs gostam muito de fazer?",o:["Aprender, brincar e inventar profissões novas","Dormir até tarde","Ver televisão o dia inteiro","Jogar futebol na praia"],e:"O texto diz que elas gostam de aprender, brincar e inventar profissões novas."},
+ {k:"mc",q:"Quem disse: “Hoje eu serei uma cuidadora de estrelas!”?",o:["Areta","Fayola","Badu","Vó Maria"],e:"Foi a Areta, a irmã de laço no cabelo e jardineira."},
+ {k:"mc",q:"Quem disse: “E eu a guardiã da Lua!”?",o:["Fayola","Areta","Badu","Vó Maria"],e:"Foi a Fayola, a irmã de óculos vermelhos."},
+ {k:"mc",q:"Quem disse: “Eu vou criar novos planetas!”?",o:["Badu","Areta","Fayola","Vó Maria"],e:"Foi a Badu, a irmã de tranças compridas."},
+ {k:"mc",q:"“As irmãs não se desgrudam” quer dizer que elas...",o:["Estão sempre juntas","Estão sempre brigando","Usam cola para brincar","Moram em casas diferentes"],e:"Não se desgrudar é estar sempre junto. (No livro, a palavra aparece escrita “descrudam”.)"},
+ {k:"mc",q:"Como é a casa da Vó Maria?",o:["Cheira a canela, e a risada da vó faz todo mundo rir","É escura e silenciosa","Fica no meio de uma cidade grande, cheia de prédios","Tem cheiro de chuva e é muito fria"],e:"A casa cheira a canela, e a vó tem uma risada gostosa."},
+ {k:"open",q:"As irmãs inventam profissões ligadas ao céu: cuidadora de estrelas, guardiã da Lua, criadora de planetas. Do que elas gostam? E que profissão a sua equipe inventaria?",tip:"Ligue com Ciências (o céu e o Sistema Solar). Profissões de verdade parecidas: astrônoma, astronauta, cientista. Valorize a criatividade das invenções."}
+]},
+{ic:"🧶",nome:"Parte 2: O cesto e as princesas",sub:"Leitura das páginas 8 a 12",cor:"#F7B43A",steps:[
+ {k:"open",q:"Pare e pense antes de ler: a vó pegou um cesto com meias velhas e tecidos coloridos. O que vocês acham que ela vai fazer com eles?",pg:"Página 8",tip:"Leia só a página 8 e pare. Anote os palpites. A resposta aparece nas páginas seguintes."},
+ {k:"card",t:"Hora de ler! Parte 2",pg:"Páginas 8 a 12",txt:["Agora leiam as páginas 8 a 12.","Prestem atenção na história que a Vó Maria conta e no que ela faz com as mãos enquanto fala."]},
+ {k:"mc",q:"O que havia no cesto da Vó Maria?",o:["Meias velhas e tecidos coloridos","Frutas e verduras","Livros e cadernos","Brinquedos de plástico"],e:"O cesto tinha meias velhas e tecidos coloridos."},
+ {k:"mc",q:"A vó contou a história de três princesas de um reino encantado que precisava de...",o:["Salvação","Uma festa","Um castelo novo","Mais comida"],e:"O reino precisava de salvação."},
+ {k:"mc",q:"Como se chamavam as três princesas?",o:["Coragem, Audácia e Determinação","Areta, Badu e Fayola","Lua, Estrela e Planeta","Lu, Gui e Iara"],e:"As princesas se chamavam Coragem, Audácia e Determinação."},
+ {k:"mc",q:"Segundo a vó, onde estava a chave para salvar o reino?",o:["No nome de cada princesa","Debaixo da poltrona","Dentro do cesto","Com o gato"],e:"A chave estava no nome de cada uma: coragem, audácia e determinação."},
+ {k:"mc",q:"Enquanto contava a história, o que a vó fazia?",o:["Criava bonecas pretinhas com as peças do cesto","Cozinhava um bolo","Dormia na poltrona","Lia um livro"],e:"Ela tirava peças do cesto e criava bonecas."},
+ {k:"mc",q:"“Audácia” quer dizer...",o:["Ter ousadia para tentar coisas novas","Ter muito sono","Ter medo de tudo","Ficar sempre parado"],e:"Audácia é a ousadia, a vontade de tentar."},
+ {k:"mc",q:"“Determinação” quer dizer...",o:["Não desistir até conseguir","Desistir logo no começo","Esquecer o que ia fazer","Fazer tudo correndo"],e:"Quem tem determinação continua tentando até conseguir."},
+ {k:"mc",q:"As meninas “se viram nas próprias princesas”. Por que isso aconteceu?",o:["Porque as bonecas eram parecidas com elas","Porque olharam num espelho","Porque as princesas tinham os nomes delas","Porque estavam fantasiadas"],e:"As bonecas pretinhas eram parecidas com as meninas. Elas se reconheceram nas princesas."},
+ {k:"open",q:"Por que vocês acham que a vó deu às princesas os nomes Coragem, Audácia e Determinação? O que ela queria ensinar às netas?",tip:"Esperado: que as netas também podem ser corajosas, ousadas e persistentes, como as princesas. Ajude a turma a perceber que os nomes são qualidades."}
+]},
+{ic:"🏫",nome:"Parte 3: Da escola para a loja",sub:"Leitura das páginas 13 a 16",cor:"#3FAE73",steps:[
+ {k:"card",t:"Hora de ler! Parte 3",pg:"Páginas 13 a 16",txt:["Leiam as páginas 13 a 16 até o final.","Na página 14, observem bem os bilhetes de pedidos: eles têm pistas escondidas!"]},
+ {k:"mc",q:"O que aconteceu quando as irmãs levaram as bonecas para a escola?",o:["As outras crianças também quiseram bonecas assim","As crianças riram das bonecas","A professora proibiu as bonecas","As bonecas se perderam"],e:"As crianças perguntaram onde achar mais bonecas daquelas."},
+ {k:"mc",q:"Por que a família toda aprendeu a fazer bonecas?",o:["Porque eram muitos pedidos, e a vó sozinha não daria conta","Porque a vó ficou doente","Porque era dever de casa","Porque as bonecas estragaram"],e:"Eram tantos pedidos que a vó precisou ensinar a família."},
+ {k:"mc",q:"Nos bilhetes de pedidos, quem pediu uma boneca azul?",o:["Iara","Lu","Gui","Professora Rosa"],e:"Um bilhete diz: “Iara pediu uma azul”."},
+ {k:"mc",q:"Quantas bonecas a Professora Rosa pediu?",o:["2","1","3","4"],e:"O bilhete verde diz: “2 para Professora Rosa”."},
+ {k:"mc",q:"“Um aprendizado passado de geração pra geração” quer dizer que...",o:["Os mais velhos ensinam os mais novos, que depois ensinam outros","Só os avós sabem fazer bonecas","Ninguém pode aprender a fazer bonecas","As bonecas passam de mão em mão na escola"],e:"O saber da vó passa para os filhos, para as netas, e assim por diante."},
+ {k:"mc",q:"Como a história termina?",o:["As irmãs ajudam na loja de bonecas da família","As irmãs viram astronautas","A vó fecha a loja","As bonecas vão para o espaço"],e:"Hoje elas ajudam na loja que a família montou."},
+ {k:"mc",q:"No final, as bonecas Coragem, Audácia e Determinação...",o:["Continuam inseparáveis das irmãs","Foram vendidas na loja","Foram doadas para a escola","Voltaram para o cesto"],e:"Elas foram criadas especialmente para as irmãs e ficaram com elas."},
+ {k:"open",q:"Lembram dos palpites do começo, sobre o que a história ia contar? Quem chegou mais perto? O que surpreendeu vocês?",tip:"Retome as anotações do quadro feitas na estação “Abrindo o cesto”."}
+]},
+{ic:"🧵",nome:"Personagens, enredo e narrador",sub:"Como a história é construída",cor:"#4C8DE0",steps:[
+ {k:"card",t:"Os elementos da narrativa",txt:["<b>Personagens:</b> quem participa da história.","<b>Espaço:</b> onde a história acontece. <b>Tempo:</b> quando ela acontece.","<b>Enredo:</b> a sequência dos acontecimentos, com começo, problema e final.","<b>Narrador:</b> quem conta a história. Ele pode ser uma personagem, falando “eu” e “nós”, ou pode contar tudo “de fora”, falando “ela” e “elas”."]},
+ {k:"mc",q:"Quem são as personagens principais da história?",o:["Areta, Badu, Fayola e Vó Maria","Lu, Gui e Iara","O gato e o cesto","A Professora Rosa e os alunos"],e:"A história gira em torno das três irmãs e da avó."},
+ {k:"mc",q:"Quem conta a história (o narrador)?",o:["Um narrador que não participa e conta tudo “de fora”","A Areta","A Vó Maria","O gato"],e:"É um narrador em 3ª pessoa: ele observa e conta o que acontece."},
+ {k:"mc",q:"Como sabemos que o narrador NÃO é uma das irmãs?",o:["Ele fala “elas”, e não “nós”","Ele fala muito alto","Ele aparece nos desenhos","Ele é o dono da loja"],e:"O narrador diz: “Elas também adoram passar as férias...” Se fosse uma das irmãs, diria “nós”."},
+ {k:"mc",q:"Nesse livro há uma história dentro da história. Qual é?",o:["A das três princesas, contada pela vó","A do gato que fugiu","A de uma viagem à Lua","A da professora Rosa"],e:"A vó conta a história das princesas Coragem, Audácia e Determinação."},
+ {k:"mc",q:"Onde a história acontece (o espaço)?",o:["Na casa da vó, na escola e na loja de bonecas","Só na escola","Num castelo de verdade","No espaço sideral"],e:"A história passa pela casa da vó, pela escola e pela loja."},
+ {k:"mc",q:"Quando a história começa (o tempo)?",o:["Nas férias, na casa da vó","No primeiro dia de aula","No Natal","À meia-noite"],e:"Tudo começa nas férias na casa da Vó Maria."},
+ {k:"mc",q:"Qual é o “problema” que a família precisa resolver?",o:["Eram muitos pedidos de bonecas, e a vó sozinha não dava conta","O gato fugiu de casa","As irmãs brigaram","A escola fechou"],e:"Para resolver o problema, a vó ensinou a família toda."},
+ {k:"mc",q:"Que animal de estimação aparece nas ilustrações da casa da vó?",o:["Um gato","Um cachorro","Um papagaio","Um coelho"],e:"Um gatinho laranja e branco aparece em várias páginas!"},
+ {k:"order",q:"Coloquem os acontecimentos na ordem do enredo:",i:["As irmãs passam as férias na casa da vó","A vó pega um cesto com meias e tecidos","A vó conta a história das princesas e cria as bonecas","As irmãs levam as bonecas para a escola","A família aprende a fazer bonecas","As irmãs ajudam na loja da família"],e:"Começo (férias), meio (bonecas e pedidos) e final (a loja)."}
+]},
+{ic:"💭",nome:"Pensar além da página",sub:"Interpretação, senso crítico e a nossa realidade",cor:"#9B6BDF",steps:[
+ {k:"card",t:"Rodas de conversa",txt:["Agora vamos pensar além do que está escrito.","Em cada pergunta, as equipes conversam, escolhem um porta-voz e explicam a sua ideia.","<b>Não existe uma única resposta certa:</b> vale ponto quem explicar bem o que pensa e respeitar a opinião dos colegas."],tip:"<b>Sugestão de pontuação:</b> +1 para uma resposta bem explicada e +2 (⭐) para uma resposta que ligue a história com a vida real ou que traga um exemplo."},
+ {k:"mc",q:"Fato ou opinião? “As irmãs são três.”",o:["Fato","Opinião"],e:"É um fato: está no livro e pode ser comprovado."},
+ {k:"mc",q:"Fato ou opinião? “A Vó Maria tem a risada mais bonita do mundo.”",o:["Opinião","Fato"],e:"É uma opinião: cada pessoa pode achar uma coisa diferente."},
+ {k:"mc",q:"Fato ou opinião? “A vó fez bonecas com meias velhas e tecidos.”",o:["Fato","Opinião"],e:"É um fato: acontece na história."},
+ {k:"open",q:"Por que é importante que todas as crianças encontrem bonecas, desenhos e personagens parecidos com elas?",tip:"<b>Representatividade:</b> ver-se nos brinquedos e nos livros ajuda a gostar de si, da própria cor e do próprio cabelo. Relembre a pesquisa: só 6 de cada 100 bonecas eram negras."},
+ {k:"open",q:"A vó transformou meias velhas em bonecas. Que outros objetos velhos podem virar brinquedos? Isso ajuda o planeta?",tip:"Ligue com Geografia (consumo consciente e os Rs: reutilizar). Exemplos: garrafa PET virando vai e vem, caixa virando carrinho, retalhos virando bonecas."},
+ {k:"open",q:"Contem uma situação da vida de vocês em que precisaram de coragem, de audácia ou de determinação.",tip:"Exemplos: aprender a andar de bicicleta, apresentar um trabalho, fazer um amigo novo. Acolha os relatos com respeito."},
+ {k:"open",q:"O que vocês já aprenderam com avós, tios ou outras pessoas mais velhas da família? Esse saber pode passar de geração em geração?",tip:"Exemplos: receitas, brincadeiras antigas, cantigas, costura, plantar. Combine com a atividade de entrevista em casa."},
+ {k:"open",q:"Por que as bonecas da vó eram “únicas”? O que torna especial um presente feito à mão?",tip:"Esperado: cada boneca era feita com carinho, com tecidos diferentes. Não existem duas iguais."},
+ {k:"open",q:"No conto da vó, o reino precisava ser salvo. Se o “reino” fosse a nossa escola ou o nosso bairro, o que precisaria ser cuidado? Como coragem, audácia e determinação ajudariam?",tip:"<b>Abstração:</b> ajude a turma a transformar as qualidades em atitudes concretas, como cuidar da praça, ajudar um colega ou não desistir de aprender a ler."},
+ {k:"open",q:"A família transformou um talento da vó num negócio, a loja de bonecas. Que talento existe na família de vocês que poderia virar um trabalho?",tip:"Ligue com o empreendedorismo e com as mulheres empreendedoras que inspiraram o livro."}
+]},
+{ic:"🎨",nome:"Mãos à obra",sub:"Debate, produção de texto e dinâmicas",cor:"#E8692F",steps:[
+ {k:"act",t:"Debate: “Concordo ou discordo?”",txt:"A professora lê uma frase. Cada equipe decide se concorda ou discorda e tem 1 minuto para explicar por quê. Ganha ponto quem der o melhor argumento, e não quem grita mais!",steps:["“Um brinquedo feito à mão vale mais do que um brinquedo comprado.”","“Só os adultos podem ensinar alguma coisa.”","“Meninas e meninos podem escolher qualquer profissão.”","“Quem trabalha em família trabalha melhor.”"],tip:"Regras do debate: levantar a mão, esperar a vez, falar da ideia e não da pessoa."},
+ {k:"act",t:"Produção de texto: bilhete para a Vó Maria",txt:"Na história, as crianças fazem pedidos em bilhetes. Agora é a vez de vocês!",steps:["Escreva um bilhete para a Vó Maria pedindo uma boneca.","Descreva como ela deve ser: cor da pele, cabelo, roupa e tecidos.","Escolha um nome de qualidade para ela, como as princesas: Alegria, Gentileza, Sabedoria...","Não esqueça a saudação, a despedida e o seu nome!"],tip:"Gênero textual bilhete: destinatário, mensagem curta, despedida e assinatura. Os bilhetes podem formar um mural, como o da página 14."},
+ {k:"act",t:"Produção de texto: a quarta princesa",txt:"Invente uma quarta princesa para a história da Vó Maria.",steps:["Dê a ela o nome de uma qualidade.","Conte qual problema o reino encantado tem.","Explique como a qualidade dela ajuda a salvar o reino.","Faça um desenho da princesa com roupas de tecidos coloridos."],tip:"Trabalhe começo, problema e solução, os mesmos elementos do enredo estudados na estação 🧵."},
+ {k:"act",t:"Dinâmica: oficina de bonecas de retalhos",txt:"Vamos fazer bonecas no estilo Abayomi, só com nós, sem cola e sem costura.",steps:["Separe uma tira de tecido escuro (cerca de 30 cm) e alguns retalhos coloridos.","Dobre a tira ao meio e dê um nó perto da dobra para formar a cabeça.","Abra as pontas de baixo para formar o corpo e as pernas. Amarre outra tira atravessada para fazer os braços.","Vista a boneca com um retalho colorido amarrado na cintura e outro na cabeça, como um turbante.","Dê um nome de qualidade para a sua boneca!"],tip:"<b>Materiais:</b> retalhos de malha ou tecido (podem ser meias velhas, como na história!). A professora corta as tiras antes. Use tesoura sem ponta."},
+ {k:"act",t:"Dinâmica: o cesto das qualidades",txt:"Uma roda de elogios inspirada no cesto da vó.",steps:["A turma senta em roda, e no meio fica um cesto com retalhos.","Cada criança tira um retalho e entrega a um colega.","Ao entregar, diz uma qualidade dele: “Você tem coragem porque...”.","Quem recebe o retalho é o próximo a tirar outro do cesto."],tip:"Garanta que todas as crianças recebam um retalho. Os retalhos podem virar as roupas das bonecas da oficina."},
+ {k:"act",t:"Tarefa em casa: entrevista com a família",txt:"Que saber passou de geração em geração na sua família?",steps:["Escolha uma pessoa mais velha da família: avó, avô, tia, tio, mãe, pai...","Pergunte: “O que você aprendeu com os seus avós?”","Pergunte: “Do que você brincava quando era criança?”","Pergunte: “Que saber você gostaria de me ensinar?”","Traga as respostas e conte para a turma."],tip:"As respostas podem virar um livro coletivo da turma: “Saberes das nossas famílias”."}
+]}
+];
+
+/* =========================================================
+   utilidades, estado
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const strip=s=>String(s).replace(/<[^>]+>/g,"");
+const TEAM_DEF=[["Coragem","🦁","#F7B43A"],["Audácia","🚀","#E35D86"],["Determinação","⭐","#4C8DE0"],["Estrelas","🌙","#3FAE73"],["Planetas","🪐","#9B6BDF"],["Retalhos","🧵","#E8692F"]];
+const LS="cesto-vo-maria-3ano-v1";
+let S={cfg:{n:4,names:TEAM_DEF.map(t=>t[0]),voice:true,talk:60,mode:"sorteio"},game:null};
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem(LS)||"null");if(x&&x.cfg){S.cfg=Object.assign(S.cfg,x.cfg);S.game=x.game||null;}}catch(e){}}
+const KIND={card:"📖 Leitura e informação",mc:"🔤 Todas as equipes respondem",open:"💬 Roda de conversa",order:"🔢 Ordem do enredo",act:"🎨 Atividade"};
+
+/* som, voz, confete */
+let actx=null,soundOn=true;
+function tone(f,d,t,type,v){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.14,actx.currentTime+(t||0));g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(t||0)+d);o.connect(g).connect(actx.destination);o.start(actx.currentTime+(t||0));o.stop(actx.currentTime+(t||0)+d+.05);}catch(e){}}
+const sfx={ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.09,"triangle",.15)),step:()=>tone(660,.08,0,"triangle",.1),bell:()=>[1320,1568].forEach((f,i)=>tone(f,.3,i*.12,"sine",.13)),win:()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,i*.13,"triangle",.16))};
+function speak(parts){try{speechSynthesis.cancel();(Array.isArray(parts)?parts:[parts]).forEach(t=>{const tx=strip(t).replace(/\p{Extended_Pictographic}|️/gu,"").replace(/“|”/g,"").replace(/\s+/g," ").trim();if(!tx)return;const u=new SpeechSynthesisUtterance(tx);u.lang="pt-BR";u.rate=.9;speechSynthesis.speak(u);});}catch(e){}}
+const fx=$("#fx"),fxc=fx.getContext("2d");let parts=[];
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;fx.width=innerWidth;fx.height=innerHeight;const cs=["#F7B43A","#E35D86","#3FAE73","#4C8DE0","#9B6BDF","#E8692F"],st=!parts.length;
+  for(let i=0;i<130;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,c:pick(cs),s:6+Math.random()*8,r:Math.random()*6,life:120});if(st)requestAnimationFrame(tick);}
+function tick(){fxc.clearRect(0,0,fx.width,fx.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.2;p.life--;fxc.save();fxc.translate(p.x,p.y);fxc.rotate(p.r);fxc.fillStyle=p.c;fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fxc.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<fx.height+30);if(parts.length)requestAnimationFrame(tick);else fxc.clearRect(0,0,fx.width,fx.height);}
+
+/* boneca de retalhos: cada estação concluída pinta uma parte */
+function doll(done,size){
+  const C=ROTEIRO.map((s,i)=>done[i]?s.cor:"#4A3A78"),st='stroke="#1B0F33" stroke-width="3" stroke-linejoin="round"';
+  const s=`<svg viewBox="0 0 240 330" width="${size||240}" role="img" aria-label="Boneca de retalhos da turma" xmlns="http://www.w3.org/2000/svg">
+  <path d="M120 64 C70 62 60 30 82 18 C100 6 140 6 158 18 C180 30 170 62 120 64Z" fill="${C[0]}" ${st}/>
+  <circle cx="120" cy="66" r="30" fill="#5A3324" ${st}/>
+  <path d="M90 92 Q120 110 150 92 L150 104 Q120 122 90 104Z" fill="#FFF3DD" ${st}/>
+  <path d="M86 104 L40 170 L56 180 L96 128Z" fill="${C[1]}" ${st}/><path d="M154 104 L200 170 L184 180 L144 128Z" fill="${C[1]}" ${st}/>
+  <circle cx="46" cy="178" r="10" fill="#5A3324" ${st}/><circle cx="194" cy="178" r="10" fill="#5A3324" ${st}/>
+  <path d="M90 104 L150 104 L156 170 L84 170Z" fill="${C[2]}" ${st}/>
+  <path d="M84 168 L156 168 L162 186 L78 186Z" fill="${C[3]}" ${st}/>
+  <path d="M78 184 L162 184 L196 252 L44 252Z" fill="${C[4]}" ${st}/>
+  <path d="M44 250 L196 250 L214 306 L26 306Z" fill="${C[5]}" ${st}/>
+  <path d="M26 304 Q120 330 214 304" fill="none" stroke="${C[6]}" stroke-width="12" stroke-linecap="round"/>
+  ${done.every(Boolean)?'<text x="200" y="40" font-size="30">✨</text><text x="18" y="120" font-size="24">⭐</text>':''}</svg>`;
+  return s;
+}
+
+/* =========================================================
+   preparação
+   ========================================================= */
+function seg(el,opts,get,set){el.innerHTML="";opts.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",get()===v);b.onclick=()=>{set(v);renderSetup();};el.appendChild(b);});}
+function renderSetup(){
+  const c=S.cfg;
+  seg($("#nTeams"),[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],()=>c.n,v=>c.n=v);
+  const ti=$("#teamInputs");ti.innerHTML="";
+  for(let i=0;i<c.n;i++){const d=document.createElement("div");d.className="teamrow";d.innerHTML=`<div class="tok" style="background:${TEAM_DEF[i][2]}">${TEAM_DEF[i][1]}</div><input aria-label="Nome da equipe ${i+1}" value="${esc(c.names[i]||TEAM_DEF[i][0])}" maxlength="22">`;
+    d.querySelector("input").oninput=e=>{c.names[i]=e.target.value;save();};ti.appendChild(d);}
+  seg($("#segVoice"),[[true,"Ler cada etapa automaticamente"],[false,"Só quando tocar em 🔊"]],()=>c.voice,v=>c.voice=v);
+  seg($("#segTalk"),[[30,"30 s"],[60,"1 min"],[90,"1 min e meio"],[120,"2 min"]],()=>c.talk,v=>c.talk=v);
+  if(!c.mode)c.mode="sorteio";
+  seg($("#segMode"),[["sorteio","🎲 Sorteio automático de uma equipe"],["todas","Todas as equipes juntas"]],()=>c.mode,v=>c.mode=v);
+  $("#modeNote").textContent=c.mode==="sorteio"?"O jogo sorteia a equipe da vez (todas jogam antes de alguém repetir). Ela toca na resposta e, se acertar, ganha os pontos automaticamente: +1 nas alternativas e +2 na ordem do enredo.":"Todas as equipes respondem juntas, com os dedos (1 a 4) ou plaquinhas. A professora revela a resposta e marca quem acertou.";
+  $("#routeList").innerHTML=ROTEIRO.map((s,i)=>`<div style="border-color:${s.cor}"><b>${s.ic} ${i+1}. ${s.nome}</b><small>${s.sub} · ${s.steps.length} etapas</small></div>`).join("");
+  $("#heroDoll").innerHTML=doll(ROTEIRO.map(()=>true),230);
+  $("#resumeBtn").hidden=!S.game;save();
+}
+
+/* =========================================================
+   jogo
+   ========================================================= */
+let cur=null,tmr=null;
+function startGame(){
+  const c=S.cfg;
+  S.game={st:0,sp:0,turn:0,teams:Array.from({length:c.n},(_,i)=>({name:(c.names[i]||"").trim()||TEAM_DEF[i][0],emoji:TEAM_DEF[i][1],color:TEAM_DEF[i][2],pts:0})),bag:[],done:ROTEIRO.map(s=>s.steps.map(()=>false))};
+  toGame();
+}
+function toGame(){$("#setup").hidden=true;$("#game").hidden=false;$("#voiceBtn").textContent="Leitura automática: "+(S.cfg.voice?"ligada":"desligada");render();}
+function stationDone(i){return S.game.done[i].every(Boolean);}
+function renderSide(){
+  const G=S.game;
+  $("#stations").innerHTML=ROTEIRO.map((s,i)=>{const d=G.done[i].filter(Boolean).length,n=s.steps.length;return `<button type="button" class="st${i===G.st?" cur":""}" data-s="${i}"><span class="ic" style="background:${s.cor}">${stationDone(i)?"✅":s.ic}</span><span style="flex:1;min-width:0"><b>${i+1}. ${s.nome}</b><small>${d} de ${n} etapas</small><span class="bar" style="display:block"><i style="width:${100*d/n}%"></i></span></span></button>`;}).join("");
+  $("#stations").querySelectorAll(".st").forEach(b=>b.onclick=()=>{G.st=+b.dataset.s;G.sp=0;save();render();});
+  $("#score").innerHTML=G.teams.map((t,i)=>`<div class="t${cur&&cur.team===i?" turn":""}"><span class="tok" style="background:${t.color}">${t.emoji}</span>${esc(t.name)}<b>${t.pts}</b></div>`).join("");
+}
+function stopTimer(){if(tmr){clearInterval(tmr);tmr=null;}}
+function render(){
+  stopTimer();try{speechSynthesis.cancel();}catch(e){}
+  const G=S.game,st=ROTEIRO[G.st],step=st.steps[G.sp];cur={k:step.k,step,awarded:G.done[G.st][G.sp]};
+  cur.draw=S.cfg.mode==="sorteio"&&(step.k==="mc"||step.k==="order")&&!cur.awarded;if(step.k==="order"&&!cur.draw)cur.team=G.turn;
+  renderSide();
+  const head=`<div class="shead"><span class="chip" style="background:${st.cor};color:#1B0F33">${st.ic} ${G.st+1}. ${st.nome}</span>${step.pg?`<span class="chip pg">📖 ${esc(step.pg)}</span>`:""}<span class="sp"></span><span class="counter">Etapa ${G.sp+1} de ${st.steps.length}${cur.awarded?" · ✅ feita":""}</span></div><div class="kind">${cur.draw?(step.k==="mc"?"🎲 Pergunta da equipe sorteada (+1)":"🎲 Ordem do enredo: equipe sorteada (+2)"):KIND[step.k]}</div>`;
+  let body="",foot="";
+  const nav=`<button class="btn sm" id="prevB" type="button">← Voltar</button><button class="btn sm" id="sayB" type="button">🔊 Ouvir</button><span class="sp"></span>`;
+  if(step.k==="card"){
+    body=`<div class="stitle">${esc(step.t)}</div><div class="txt">${step.txt.map(p=>`<p>${p}</p>`).join("")}</div>${step.tip?`<div class="tip"><b>Para a professora:</b> ${step.tip}</div>`:""}`;
+    foot=nav+`<button class="btn sun" id="nextB" type="button">Próximo →</button>`;
+  }else if(step.k==="mc"){
+    if(!step._o){step._o=shuf(step.o);}const o=step._o,ai=o.indexOf(step.o[0]),LC=["#F7B43A","#E35D86","#3FAE73","#7FA8F0"];cur.ai=ai;
+    body=`${cur.draw?drawBox():""}<div class="stitle">${esc(step.q)}</div><div class="opts${o.length<=2?"":o.some(x=>x.length>34)?" one":""}">${o.map((x,k)=>`<button type="button" class="opt" data-o="${k}"><span class="L" style="background:${LC[k]}">${"ABCD"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div><div id="fb"></div>`;
+    foot=nav+(cur.draw?`<button class="btn sm" id="redrawB" type="button">🎲 Sortear outra equipe</button><button class="btn sm" id="revB" type="button">Mostrar a resposta (sem pontos)</button>`:`<button class="btn sun" id="revB" type="button">Revelar a resposta</button>`);
+  }else if(step.k==="open"){
+    body=`<div class="stitle">${esc(step.q)}</div><div class="timer"><button class="btn sm" id="tB" type="button">⏱️ Começar a conversa (${fmtT(S.cfg.talk)})</button><span class="tb"><i id="tbar"></i></span><b id="tlab"></b></div>${step.tip?`<div class="tip"><b>Para a professora:</b> ${step.tip}</div>`:""}<div id="fb"></div>`;
+    foot=nav+`<button class="btn sun" id="scoreB" type="button">Dar pontos às equipes</button>`;
+  }else if(step.k==="order"){
+    if(!step._o){step._o=shuf(step.i.map((_,k)=>k));if(step._o.every((v,k)=>v===k))step._o.reverse();}cur.picked=[];
+    const t=G.teams[G.turn];
+    body=`${cur.draw?drawBox():""}<div class="stitle">${esc(step.q)}</div><p class="note" style="margin:-6px 0 8px"><span id="ordWho">${cur.draw?"":`Vez da equipe <b style="color:${t.color}">${t.emoji} ${esc(t.name)}</b>.`}</span> Toquem nos acontecimentos na ordem certa (vale +2). Errou o toque? Use “Apagar”.</p><div class="opts one" id="ordBox"></div><div id="fb"></div>`;
+    foot=nav+(cur.draw?`<button class="btn sm" id="redrawB" type="button">🎲 Sortear outra equipe</button>`:"")+`<button class="btn sm" id="clrB" type="button">Apagar</button><button class="btn sun" id="chkB" type="button" disabled>Conferir a ordem</button>`;
+  }else{
+    body=`<div class="stitle">${esc(step.t)}</div><div class="txt"><p>${step.txt}</p></div><ol class="steps">${step.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${step.tip?`<div class="tip"><b>Para a professora:</b> ${step.tip}</div>`:""}<div id="fb"></div>`;
+    foot=nav+`<button class="btn sun" id="scoreB" type="button">Atividade feita: dar pontos</button>`;
+  }
+  $("#stage").innerHTML=head+body+`<div class="sfoot" id="sf">${foot}</div>`;
+  wire();
+  if(cur.draw)doDraw();else if(S.cfg.voice)setTimeout(readStep,300);
+}
+function drawBox(){return `<div class="drawbox"><span class="eyebrow">🎲 Sorteio da vez</span><div class="drawname spin" id="drawName">Sorteando...</div></div>`;}
+function nextTeam(){const G=S.game;if(!G.bag||!G.bag.length)G.bag=shuf(G.teams.map((_,i)=>i));return G.bag.pop();}
+async function doDraw(redo){
+  const G=S.game,me=cur;if(redo&&cur.team!=null){G.bag=(G.bag||[]).concat(cur.team);}
+  cur.locked=true;cur.team=null;renderSide();const el=()=>$("#drawName");
+  const show=i=>{const t=G.teams[i],e=el();if(e)e.innerHTML=`<span class="tok" style="background:${t.color}">${t.emoji}</span>${esc(t.name)}`;};
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for(let k=0;k<(reduce?1:14);k++){if(cur!==me)return;show(k%G.teams.length);tone(500+k*30,.05,0,"triangle",.08);await new Promise(r=>setTimeout(r,60+k*12));}
+  if(cur!==me)return;
+  const ti=nextTeam();cur.team=ti;cur.locked=false;save();show(ti);el()&&el().classList.remove("spin");sfx.bell();renderSide();
+  const t=G.teams[ti];if($("#ordWho"))$("#ordWho").innerHTML=`Vez da equipe <b style="color:${t.color}">${t.emoji} ${esc(t.name)}</b>.`;
+  if(S.cfg.voice)speak([`Vez da equipe ${t.name}!`].concat(stepParts()));
+}
+const fmtT=s=>s<60?s+" s":s%60?Math.floor(s/60)+" min e meio":(s/60)+" min";
+function readStep(){if(cur)speak(stepParts());}
+function stepParts(){
+  const s=cur.step,P=[];
+  if(s.k==="card"){P.push(s.t);s.txt.forEach(t=>P.push(t));}
+  else if(s.k==="mc"){P.push(s.q);s._o.forEach((o,k)=>P.push(`${"ABCD"[k]}: ${o}.`));}
+  else if(s.k==="open"){P.push("Roda de conversa. "+s.q);}
+  else if(s.k==="order"){P.push(s.q);s._o.forEach(k=>P.push(s.i[k]+"."));}
+  else{P.push(s.t,s.txt);s.steps.forEach((x,k)=>P.push(`Passo ${k+1}: ${x}`));}
+  return P;
+}
+function wire(){
+  const G=S.game;
+  $("#prevB").onclick=()=>go(-1);$("#sayB").onclick=readStep;
+  if($("#nextB"))$("#nextB").onclick=()=>{markDone();go(1);};
+  if(cur.k==="mc"){$("#revB").onclick=()=>reveal();document.querySelectorAll("#stage .opt").forEach(b=>b.onclick=()=>{if(cur.locked)return;reveal(+b.dataset.o);});if($("#redrawB"))$("#redrawB").onclick=()=>doDraw(true);}
+  if(cur.k==="open"){$("#tB").onclick=()=>startTalk();$("#scoreB").onclick=()=>awardPanel(2);}
+  if(cur.k==="act")$("#scoreB").onclick=()=>awardPanel(2,true);
+  if(cur.k==="order"){if($("#redrawB"))$("#redrawB").onclick=()=>doDraw(true);drawOrder();$("#clrB").onclick=()=>{cur.picked=[];drawOrder();};$("#chkB").onclick=checkOrder;}
+}
+function startTalk(){
+  stopTimer();const T=S.cfg.talk;let left=T;sfx.step();if(S.cfg.voice)speak(["Valendo! Conversem nas equipes."]);
+  $("#tlab").textContent=fmtT(left);$("#tbar").style.width="100%";
+  tmr=setInterval(()=>{left--;const b=$("#tbar"),l=$("#tlab");if(!b){stopTimer();return;}b.style.width=(100*left/T)+"%";l.textContent=left>0?left+" s":"Tempo!";if(left<=5&&left>0)tone(880,.06,0,"square",.05);if(left<=0){stopTimer();sfx.bell();if(S.cfg.voice)speak(["Tempo! Porta-vozes, preparem-se."]);}},1000);
+}
+function reveal(ch){
+  const s=cur.step,ai=cur.ai,picked=ch!==undefined,ok=ch===ai;
+  document.querySelectorAll("#stage .opt").forEach((b,k)=>{b.disabled=true;b.classList.add(k===ai?"ok":(picked&&k===ch)?"no":"dim");});
+  const title=!picked?`Resposta: ${"ABCD"[ai]}. ${esc(s._o[ai])}`:ok?`Acertou! 🎉 ${"ABCD"[ai]}. ${esc(s._o[ai])}`:`Não foi dessa vez. A resposta certa é ${"ABCD"[ai]}. ${esc(s._o[ai])}`;
+  $("#fb").innerHTML=`<div class="feedback${picked&&!ok?" no":""}"><strong>${title}</strong>${esc(s.e||"")}</div>`;
+  if(!picked||ok){sfx.ok();if(ok)confetti();}else{tone(220,.25,0,"sawtooth",.1);tone(165,.35,.18,"sawtooth",.1);}
+  if(S.cfg.voice)speak([!picked?`Resposta: ${"ABCD"[ai]}. ${s._o[ai]}.`:ok?`Acertou${cur.draw&&cur.team!=null?", "+S.game.teams[cur.team].name+"! Mais um ponto":""}! ${s._o[ai]}.`:`Não foi dessa vez. A resposta certa é ${"ABCD"[ai]}: ${s._o[ai]}.`,s.e||""]);
+  if(cur.draw)autoFinish(picked&&ok);else awardPanel(1);
+}
+/* sorteio: pontos automáticos para a equipe da vez */
+function autoFinish(ok){
+  const G=S.game,ti=cur.team;
+  if(ok&&ti!=null&&!cur.awarded){G.teams[ti].pts+=1;cur.awarded=true;markDone();renderSide();
+    const fb=$("#fb .feedback");if(fb)fb.insertAdjacentHTML("beforeend",`<div><span class="pts-win">+1 ponto para ${G.teams[ti].emoji} ${esc(G.teams[ti].name)}!</span></div>`);
+}
+  else if(ti!=null){const fb=$("#fb .feedback");if(fb)fb.insertAdjacentHTML("beforeend",`<div style="margin-top:6px;font-weight:700">${G.teams[ti].emoji} ${esc(G.teams[ti].name)} não ganhou ponto desta vez.</div>`);}
+  $("#sf").innerHTML=`<button class="btn sm" id="prevB" type="button">← Voltar</button><span class="sp"></span><button class="btn sun" id="confB" type="button">Avançar →</button>`;
+  $("#prevB").onclick=()=>go(-1);$("#confB").onclick=()=>{markDone();go(1);};$("#confB").focus();
+}
+/* painel de pontos: toque na equipe para alternar 0 → +1 (→ +2) */
+function awardPanel(max,all){
+  const G=S.game;stopTimer();
+  const vals=G.teams.map(()=>all?1:0);
+  const lab=max===1?"Toquem nas equipes que acertaram (+1 cada):":all?"Equipes que participaram ganham +1. Toque de novo para dar +2 ⭐ ao destaque, ou para tirar o ponto:":"Toque na equipe: 1 toque = +1 (resposta bem explicada) · 2 toques = +2 ⭐ (resposta brilhante):";
+  $("#fb").insertAdjacentHTML("beforeend",`<div class="award"><b>${lab}</b><div class="row">${G.teams.map((t,i)=>`<button type="button" data-t="${i}" data-v="${vals[i]}"><span class="tok" style="background:${t.color}">${t.emoji}</span>${esc(t.name)}<span class="pts">${vals[i]?"+"+vals[i]:"0"}</span></button>`).join("")}</div></div>`);
+  document.querySelectorAll(".award button").forEach(b=>b.onclick=()=>{const i=+b.dataset.t;vals[i]=(vals[i]+1)%(max+1);b.dataset.v=vals[i];b.querySelector(".pts").textContent=vals[i]?"+"+vals[i]:"0";});
+  $("#sf").innerHTML=`<button class="btn sm" id="prevB" type="button">← Voltar</button><span class="sp"></span><button class="btn sun" id="confB" type="button">${cur.awarded?"Avançar (pontos desta etapa já foram dados)":"Confirmar pontos e avançar →"}</button>`;
+  $("#prevB").onclick=()=>go(-1);
+  $("#confB").onclick=()=>{if(!cur.awarded){vals.forEach((v,i)=>G.teams[i].pts+=v);if(vals.some(v=>v))sfx.ok();}markDone();go(1);};
+}
+function drawOrder(){
+  const s=cur.step,box=$("#ordBox");
+  box.innerHTML=s._o.map(k=>{const p=cur.picked.indexOf(k);return `<button type="button" class="opt${p>=0?" picked":""}" data-k="${k}"><span class="L ordL"${p>=0?' style="background:var(--sun);color:var(--sun-ink);border:0"':""}>${p>=0?p+1:"?"}</span><span>${esc(s.i[k])}</span></button>`;}).join("");
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(cur.locked||cur.picked.includes(k))return;cur.picked.push(k);sfx.step();drawOrder();});
+  $("#chkB").disabled=cur.picked.length<s.i.length;
+}
+function checkOrder(){
+  const G=S.game,s=cur.step,ok=cur.picked.every((k,j)=>k===j),t=G.teams[cur.team!=null?cur.team:G.turn];
+  document.querySelectorAll("#ordBox .opt").forEach(b=>{const k=+b.dataset.k;b.disabled=true;const L=b.querySelector(".L");L.textContent=k+1;L.style.background="var(--good)";L.style.color="#0B2A1C";L.style.border="0";});
+  $("#fb").innerHTML=`<div class="feedback${ok?"":" no"}"><strong>${ok?`Perfeito! ${t.emoji} ${esc(t.name)} ganha +2!`:`Quase! Os números agora mostram a ordem certa.`}</strong>${esc(s.e)}</div>`;
+  if(ok){sfx.ok();confetti();}
+  if(S.cfg.voice)speak([ok?`Perfeito! ${t.name} ganha 2 pontos!`:"Quase! Vejam a ordem certa.",s.e]);
+  $("#sf").innerHTML=`<span class="sp"></span><button class="btn sun" id="confB" type="button">Avançar →</button>`;
+  $("#confB").onclick=()=>{if(!cur.awarded&&ok)t.pts+=2;if(!cur.draw)G.turn=(G.turn+1)%G.teams.length;markDone();go(1);};
+}
+function markDone(){const G=S.game,before=stationDone(G.st);G.done[G.st][G.sp]=true;save();if(!before&&stationDone(G.st))cur.newStation=true;}
+function go(d){
+  const G=S.game,st=ROTEIRO[G.st];const newSt=cur&&cur.newStation;
+  if(newSt){return celebrate(G.st);}
+  G.sp+=d;
+  if(G.sp>=st.steps.length){if(G.st<ROTEIRO.length-1){G.st++;G.sp=0;}else{G.sp=st.steps.length-1;save();return showFinal();}}
+  if(G.sp<0){if(G.st>0){G.st--;G.sp=ROTEIRO[G.st].steps.length-1;}else G.sp=0;}
+  save();render();
+}
+function celebrate(i){
+  const G=S.game,s=ROTEIRO[i];cur=null;stopTimer();sfx.win();confetti();renderSide();
+  $("#stage").innerHTML=`<div class="final"><div>${doll(ROTEIRO.map((_,k)=>stationDone(k)),260)}</div><div><div class="eyebrow">Estação concluída</div><div class="stitle">${s.ic} ${esc(s.nome)}: a turma ganhou um retalho para a boneca!</div><p class="note" style="font-size:20px">${ROTEIRO.filter((_,k)=>stationDone(k)).length} de ${ROTEIRO.length} retalhos conquistados.</p></div></div><div class="sfoot"><span class="sp"></span><button class="btn sun" id="goOn" type="button">${i<ROTEIRO.length-1?"Ir para a próxima estação →":"Ver a boneca da turma"}</button></div>`;
+  if(S.cfg.voice)speak([`Estação ${s.nome} concluída! A turma ganhou um retalho para a boneca.`]);
+  $("#goOn").onclick=()=>{if(i<ROTEIRO.length-1){G.st=i+1;G.sp=0;save();render();}else showFinal();};
+}
+function showFinal(){
+  const G=S.game;cur=null;stopTimer();sfx.win();confetti();renderSide();
+  const ord=G.teams.map((_,i)=>i).sort((a,b)=>G.teams[b].pts-G.teams[a].pts),done=ROTEIRO.map((_,k)=>stationDone(k)),n=done.filter(Boolean).length;
+  $("#stage").innerHTML=`<div class="final"><div>${doll(done,280)}</div><div><div class="eyebrow">A boneca da turma</div><div class="stitle">${n===ROTEIRO.length?"A boneca está completa! Que leitura incrível!":`A boneca tem ${n} de ${ROTEIRO.length} retalhos.`}</div>
+    <div class="rank">${ord.map((i,k)=>`<div><span>${["🥇","🥈","🥉"][k]||(k+1)+"º"}</span><span class="tok" style="background:${G.teams[i].color};width:36px;height:36px;font-size:20px">${G.teams[i].emoji}</span>${esc(G.teams[i].name)}<b>${G.teams[i].pts}</b></div>`).join("")}</div>
+    <p class="note" style="margin-top:12px">Assim como na loja da Vó Maria, cada equipe ajudou a montar a boneca da turma. Que nome de qualidade vocês dão a ela?</p></div></div>
+    <div class="sfoot"><button class="btn sm" id="backB" type="button">← Voltar ao roteiro</button></div>`;
+  if(S.cfg.voice)speak([n===ROTEIRO.length?"A boneca está completa! Que leitura incrível!":"Vejam a boneca da turma!",`${G.teams[ord[0]].name} fez mais pontos. Que nome de qualidade vocês dão para a boneca?`]);
+  $("#backB").onclick=()=>render();
+}
+/* botões gerais */
+$("#startBtn").onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}startGame();};
+$("#resumeBtn").onclick=toGame;
+$("#soundBtn").onclick=()=>{soundOn=!soundOn;$("#soundBtn").textContent="Som: "+(soundOn?"ligado":"desligado");};
+$("#voiceBtn").onclick=()=>{S.cfg.voice=!S.cfg.voice;save();$("#voiceBtn").textContent="Leitura automática: "+(S.cfg.voice?"ligada":"desligada");if(!S.cfg.voice)try{speechSynthesis.cancel();}catch(e){}};
+$("#finBtn").onclick=showFinal;
+$("#newBtn").onclick=()=>{
+  $("#stage").innerHTML=`<div class="stitle">Recomeçar do zero?</div><p class="note" style="font-size:20px">Os pontos e o progresso desta turma serão apagados.</p><div class="sfoot"><button class="btn" id="nNo" type="button">Continuar</button><button class="btn sun" id="nYes" type="button">Recomeçar</button></div>`;
+  $("#nNo").onclick=render;$("#nYes").onclick=()=>{S.game=null;save();$("#game").hidden=true;$("#setup").hidden=false;renderSetup();};
+};
+load();renderSetup();
+</script>
+
+</body>
+</html>

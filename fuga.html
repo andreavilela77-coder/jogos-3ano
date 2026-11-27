@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Fuga do Museu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: a museum at night for a classroom projector. Setup → map of 5 locked rooms + backpack of keys → each room (riddle door, then puzzle) → final padlock.
+   Single dark look on purpose (lantern light on a night museum); reads well on a projector in either host theme. */
+:root{
+  --night:#0F1A24; --night2:#16283A; --panel:#1C3247; --panel2:#24405A; --line:#35587A;
+  --ink:#F3F0E6; --muted:#A9BACB; --brass:#E8B04B; --brass2:#F5CF7E; --teal:#3CC4A8; --coral:#FF7B5C; --blue:#6C8BFF; --violet:#B76CF0;
+  --slate:#5B6478; --ok:#4BD08A; --ok-bg:#153A31; --bad:#FF6B6B; --bad-bg:#43202B; --dark-ink:#0F1A24;
+  --b-papel:#2F6FE0; --b-plastico:#E03B3B; --b-vidro:#2EA44F; --b-metal:#F2C230; --b-org:#3B3F46;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night)}
+body{color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px;
+  background:radial-gradient(900px 520px at 50% 18%, rgba(232,176,75,.13), transparent 70%),radial-gradient(1400px 700px at 50% 40%, var(--night2), var(--night)) fixed}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.btn{border:0;border-radius:999px;padding:12px 24px;font-weight:700;background:var(--brass);color:var(--dark-ink);font-size:1.05rem}
+.btn:hover{filter:brightness(1.07)}
+.btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:6px 14px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{color:var(--muted);font-size:.9rem;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:1.6rem;font-weight:800}
+.top h1 span{color:var(--brass)}
+.sp{flex:1}
+.clock{font-family:var(--display);font-weight:800;font-size:2rem;font-variant-numeric:tabular-nums;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:2px 14px;min-width:5ch;text-align:center}
+.clock.low{color:var(--bad);border-color:var(--bad)}
+.clock.paused{opacity:.55}
+
+/* backpack */
+.bag{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.bag .lbl{font-family:var(--display);font-weight:800;margin-right:4px}
+.key{width:62px;height:72px;border-radius:12px;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--muted);font-size:.7rem}
+.key b{font-family:var(--display);font-size:1.9rem;line-height:1;color:var(--brass2)}
+.key.got{border:2px solid var(--brass);background:#2A2A26}
+
+/* setup */
+.setup{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;min-height:70vh}
+.hero{display:flex;flex-direction:column;gap:16px}
+.hero h1{font-size:clamp(3rem,7vw,5.4rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{color:var(--brass)}
+.hero p{color:var(--muted);margin:0;max-width:56ch;font-size:1.1rem}
+.letter{background:#F1E6CC;color:#2B2418;border-radius:6px 6px 18px 6px;padding:22px 24px;transform:rotate(-1.2deg);box-shadow:0 18px 40px rgba(0,0,0,.45);font-size:1.12rem;max-width:58ch}
+.letter b{font-family:var(--display)}
+.form{display:flex;flex-direction:column;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}
+.form label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.form input,.form select{background:var(--night);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.saved{background:var(--ok-bg);border:1px solid var(--ok);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.saved p{margin:0;flex:1;min-width:200px}
+
+/* map */
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.door{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:90px 90px 18px 18px;padding:28px 14px 18px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;text-align:center}
+.door .ic{font-size:3.4rem;line-height:1}
+.door h3{font-size:1.25rem}
+.door .sub{font-size:.85rem;color:var(--muted)}
+.door .st{font-weight:800;font-family:var(--display);font-size:.95rem;border-radius:999px;padding:4px 12px;background:var(--night)}
+.door.now{border-color:var(--brass);box-shadow:0 0 0 5px rgba(232,176,75,.18),0 0 60px rgba(232,176,75,.18)}
+.door.now .st{background:var(--brass);color:var(--dark-ink)}
+.door.done{border-color:var(--ok)}
+.door.done .st{background:var(--ok);color:var(--dark-ink)}
+.door.lock{opacity:.5}
+.door button{margin-top:4px}
+.exitdoor{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px 22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.exitdoor.ready{border-color:var(--brass);box-shadow:0 0 50px rgba(232,176,75,.2)}
+.exitdoor .ic{font-size:2.6rem}
+.exitdoor p{margin:0;flex:1;min-width:220px}
+
+/* room */
+.room{display:flex;flex-direction:column;gap:16px}
+.rhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.rhead .ic{font-size:3rem;line-height:1}
+.rhead h2{font-size:clamp(1.8rem,3.4vw,2.6rem)}
+.tag{border-radius:999px;padding:5px 14px;font-weight:800;font-family:var(--display);color:var(--dark-ink)}
+.steps{display:flex;gap:8px;align-items:center}
+.steps span{font-size:.85rem;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.steps span.on{color:var(--dark-ink);background:var(--brass);border-color:var(--brass)}
+.steps span.ok{color:var(--dark-ink);background:var(--ok);border-color:var(--ok)}
+.story{background:var(--panel);border-left:6px solid var(--brass);border-radius:12px;padding:14px 18px;font-size:clamp(1.1rem,1.8vw,1.35rem);margin:0}
+.prompt{font-size:clamp(1.5rem,2.9vw,2.4rem);font-weight:700;line-height:1.25;margin:0}
+.say{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:16px 20px;text-align:left;display:flex;gap:14px;align-items:center;font-size:clamp(1.2rem,2.1vw,1.7rem);min-width:0}
+.opt:hover:not(:disabled){border-color:var(--brass)}
+.opt .k{flex:none;width:2em;height:2em;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--dark-ink);background:var(--brass2)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{border-radius:14px;padding:12px 18px;font-size:1.2rem;font-weight:700}
+.fb.ok{background:var(--ok-bg);border:1px solid var(--ok);color:var(--ok)}
+.fb.no{background:var(--bad-bg);border:1px solid var(--bad);color:var(--bad)}
+.fb.info{background:var(--panel);border:1px solid var(--brass);color:var(--brass2);font-weight:400}
+.fb.info b{font-family:var(--display)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+/* order puzzle */
+.slots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.slot{min-height:120px;border:3px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;background:rgba(0,0,0,.15);font-size:clamp(.95rem,1.5vw,1.2rem)}
+.slot .n{font-family:var(--display);font-weight:800;color:var(--brass);font-size:1.4rem}
+.slot.full{border-style:solid;border-color:var(--brass2);background:var(--panel);cursor:pointer}
+.slot.good{border-color:var(--ok);background:var(--ok-bg)}
+.slot.badpos{border-color:var(--bad);background:var(--bad-bg)}
+.slot .em{font-size:2rem;line-height:1}
+.slot .yr{font-family:var(--display);font-weight:800;color:var(--ok);font-size:1.2rem}
+.pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.card{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;text-align:left;font-size:clamp(1rem,1.6vw,1.25rem);min-width:0}
+.card .em{font-size:2rem;flex:none}
+.card:disabled{opacity:.25;cursor:default}
+.card:hover:not(:disabled){border-color:var(--brass)}
+
+/* sort puzzle */
+.items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.item{background:var(--panel2);border:3px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:clamp(.95rem,1.5vw,1.15rem);min-width:0}
+.item .em{font-size:2.4rem;line-height:1}
+.item.sel{border-color:var(--brass);box-shadow:0 0 0 4px rgba(232,176,75,.25)}
+.item.placed{opacity:.25;cursor:default}
+.bins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.binbtn{border:3px solid transparent;border-radius:14px 14px 20px 20px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--display);font-weight:800;color:#fff;font-size:clamp(1rem,1.7vw,1.3rem);min-height:120px;justify-content:flex-end}
+.binbtn.dark{color:var(--dark-ink)}
+.binbtn .cnt{font-size:.85rem;font-family:var(--body);font-weight:700;opacity:.9}
+.binbtn:hover{border-color:var(--ink)}
+
+/* verdadeiro ou falso */
+.vfrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:10px 14px}
+.vfrow.good{border-color:var(--ok);background:var(--ok-bg)}
+.vfrow.badpos{border-color:var(--bad);background:var(--bad-bg)}
+.vfn{font-family:var(--display);font-weight:800;color:var(--brass);font-size:1.4rem}
+.vft{font-size:clamp(1.15rem,2vw,1.6rem);font-weight:700}
+.vfb{width:64px;height:56px;border-radius:12px;border:2px solid var(--line);background:var(--night);font-family:var(--display);font-weight:800;font-size:1.6rem}
+.vfb[data-v="1"].on{background:var(--ok);color:var(--dark-ink);border-color:var(--ok)}
+.vfb[data-v="0"].on{background:var(--bad);color:var(--dark-ink);border-color:var(--bad)}
+.steps{flex-wrap:wrap}
+
+/* cipher */
+.alpha{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+.alpha div{background:var(--panel);border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 0;font-family:var(--display);font-weight:800;font-size:clamp(.8rem,1.5vw,1.2rem)}
+.alpha small{display:block;color:var(--brass2);font-family:var(--body);font-size:.8em}
+.code{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.code span{background:#F1E6CC;color:#2B2418;border-radius:10px;min-width:2.6em;padding:8px 10px;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3vw,2.4rem)}
+
+/* numpad */
+.padwrap{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.display{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,6vw,4rem);background:var(--night);border:3px solid var(--line);border-radius:16px;padding:4px 20px;min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+.pad button{height:64px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:1.6rem}
+.pad button:hover{border-color:var(--brass)}
+.dials{display:flex;gap:10px}
+.dial{width:74px;height:96px;border-radius:14px;background:var(--night);border:3px solid var(--brass);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:3rem;color:var(--brass2)}
+.dial.empty{border-color:var(--line);color:var(--line)}
+
+/* key reveal + overlays */
+.reveal{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:20px 0}
+.bigkey{width:180px;height:220px;border-radius:24px;background:linear-gradient(160deg,#3A3424,#232017);border:4px solid var(--brass);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 80px rgba(232,176,75,.35);animation:pop .6s ease-out}
+.bigkey .em{font-size:3rem}
+.bigkey b{font-family:var(--display);font-size:5rem;line-height:1;color:var(--brass2)}
+@keyframes pop{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(10,8,8,.94);display:grid;place-items:center;
+  padding:max(18px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ov.alarm{background:radial-gradient(circle at 50% 45%, #6B1A1A, #1A0707 75%);animation:flash 1s infinite}
+@keyframes flash{50%{filter:brightness(1.35)}}
+.ovbox{max-width:900px;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}
+.ovbox .em{font-size:clamp(4rem,10vw,7rem);line-height:1}
+.ovbox h2{font-size:clamp(2.2rem,5vw,3.6rem)}
+.ovbox p{font-size:clamp(1.3rem,2.6vw,2rem);margin:0}
+.count{font-family:var(--display);font-weight:800;font-size:clamp(4rem,10vw,7rem);color:var(--bad)}
+.end{max-width:820px;margin:4vh auto 0;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}
+.end h1{font-size:clamp(2.8rem,7vw,5rem);color:var(--brass)}
+.stats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 22px;min-width:160px}
+.stat b{display:block;font-family:var(--display);font-size:2.2rem;color:var(--brass2);font-variant-numeric:tabular-nums}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+.confirm{display:inline-flex;gap:8px;align-items:center;background:var(--bad-bg);border:1px solid var(--bad);border-radius:999px;padding:4px 6px 4px 14px;font-size:.9rem}
+
+@media (max-width:980px){ .map{grid-template-columns:repeat(3,minmax(0,1fr))} .items{grid-template-columns:repeat(2,minmax(0,1fr))} .bins{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:760px){ .setup{grid-template-columns:1fr} .map{grid-template-columns:repeat(2,minmax(0,1fr))} .opts{grid-template-columns:1fr} .slots{grid-template-columns:repeat(2,minmax(0,1fr))} .alpha{grid-template-columns:repeat(7,minmax(0,1fr))} }
+@media (max-width:460px){ .map{grid-template-columns:1fr} body{font-size:16px} .pad{grid-template-columns:repeat(3,60px)} .dial{width:52px;height:72px;font-size:2.2rem} .key{width:50px} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+<link rel="icon" href="icone.svg">
+</head>
+<body>
+
+
+<div class="wrap" id="app"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* ---------- salas (conteúdo do Livro do Estudante, 3º ano, Volume 4) ---------- */
+const BINS = [
+  {id:"papel", nome:"Papel", cor:"--b-papel"},
+  {id:"plastico", nome:"Plástico", cor:"--b-plastico"},
+  {id:"vidro", nome:"Vidro", cor:"--b-vidro"},
+  {id:"metal", nome:"Metal", cor:"--b-metal", dark:true},
+  {id:"organico", nome:"Orgânico", cor:"--b-org"}
+];
+const ROOMS = [
+  { nome:"Laboratório do Solo e do Céu", mat:"Ciências", cor:"--teal", ic:"🧪",
+    intro:"Vocês entram no laboratório. Há caixas de terra, um globo e um telescópio. No quadro está escrito: “Só sai daqui quem pensar como cientista.”",
+    doors:[
+      { q:"Sou a camada de terra onde as plantas crescem e muitos bichinhos vivem. Quem sou eu?", o:["O solo","A nuvem","O rio","O asfalto"], h1:"Pensem onde as minhocas moram.", h2:"A resposta é: o solo." },
+      { q:"Sou uma estrela, tenho luz e calor próprios e ilumino o dia. Quem sou eu?", o:["O Sol","A Lua","Marte","Um cometa"], h1:"A Lua só reflete a luz de outro astro.", h2:"A resposta é: o Sol." },
+      { q:"Sou o planeta onde a gente mora, o terceiro a partir do Sol. Quem sou eu?", o:["A Terra","Marte","Vênus","Júpiter"], h1:"Olhem pela janela!", h2:"A resposta é: a Terra." },
+      { q:"Sou um solo escuro, macio e cheio de restos de plantas e animais. Quem sou eu?", o:["O solo humoso","O solo arenoso","O solo calcário","O asfalto"], h1:"Sou o preferido das hortas.", h2:"A resposta é: o solo humoso." },
+      { q:"Moro no solo, não tenho pernas e deixo a terra fofinha. Quem sou eu?", o:["A minhoca","O peixe","O passarinho","A borboleta"], h1:"Eu cavo túneis por onde entram ar e água.", h2:"A resposta é: a minhoca." },
+      { q:"Sou uma camada de gases em volta da Terra e guardo o ar que vocês respiram. Quem sou eu?", o:["A atmosfera","A crosta","O núcleo","O oceano"], h1:"É lá em cima que se formam as nuvens.", h2:"A resposta é: a atmosfera." }
+    ],
+    puzzles:[
+      { type:"order", q:"Começou a chover! Coloquem os chãos na ordem: de onde a água passa MAIS RÁPIDO até onde ela NÃO passa.", digit:4, key:"4 tipos de chão: a chave tem o número 4.",
+        items:[{t:"Cascalho",sub:"pedrinhas com espaços grandes",em:"🪨"},{t:"Areia",sub:"grãos soltinhos",em:"🏖️"},{t:"Argila",sub:"barro bem juntinho",em:"🏺"},{t:"Asfalto",sub:"chão da rua",em:"🛣️"}],
+        h1:"Pensem nos espaços entre os grãos: espaço grande, a água passa rápido.", h2:"Ordem certa: cascalho, areia, argila e asfalto (que é impermeável)." },
+      { type:"order", q:"O globo do laboratório abriu ao meio! Coloquem as camadas da Terra na ordem: de FORA para DENTRO.", digit:3, key:"A Terra tem 3 camadas: a chave tem o número 3.",
+        items:[{t:"Crosta",sub:"onde a gente vive",em:"🏞️"},{t:"Manto",sub:"onde fica o magma",em:"🌋"},{t:"Núcleo",sub:"ferro e níquel, bem quente",em:"🔥"}],
+        h1:"Comecem pela camada onde estão as cidades e as plantações.", h2:"Ordem certa: crosta, manto e núcleo." },
+      { type:"order", q:"O modelo do Sistema Solar desmontou! Coloquem os planetas rochosos na ordem, do MAIS PERTO para o MAIS LONGE do Sol.", digit:8, key:"O Sistema Solar tem 8 planetas: a chave tem o número 8.",
+        items:[{t:"Mercúrio",sub:"pequeno e quente",em:"🟤"},{t:"Vênus",sub:"coberto de nuvens",em:"🟡"},{t:"Terra",sub:"o planeta azul",em:"🌍"},{t:"Marte",sub:"o planeta vermelho",em:"🔴"}],
+        h1:"A Terra é o terceiro planeta.", h2:"Ordem certa: Mercúrio, Vênus, Terra e Marte." },
+      { type:"order", q:"Montem a história do solo: da rocha inteira até o solo onde a planta cresce.", digit:9, key:"A chave da história do solo tem o número 9.",
+        items:[{t:"Rocha inteira",sub:"lá na montanha",em:"⛰️"},{t:"Rocha rachada",sub:"pela chuva, pelo sol e pelo frio",em:"🌧️"},{t:"Pedacinhos de rocha",sub:"depois de muitos anos",em:"🪨"},{t:"Solo com restos de plantas",sub:"pronto para a vida",em:"🌱"}],
+        h1:"O solo se forma bem devagar, com a rocha se quebrando aos poucos.", h2:"Ordem certa: rocha inteira, rocha rachada, pedacinhos de rocha e solo com restos de plantas." },
+      { type:"order", q:"O calendário do laboratório caiu! Coloquem as estações do ano na ordem, começando pelo verão.", digit:4, key:"O ano tem 4 estações: a chave tem o número 4.",
+        items:[{t:"Verão",sub:"dias longos e quentes",em:"🏖️"},{t:"Outono",sub:"folhas caindo",em:"🍂"},{t:"Inverno",sub:"dias frios",em:"❄️"},{t:"Primavera",sub:"flores por todo lado",em:"🌸"}],
+        h1:"Depois do calor vem a estação das folhas que caem.", h2:"Ordem certa: verão, outono, inverno e primavera." },
+      { type:"order", q:"Um balão vai subir! Coloquem as camadas da atmosfera na ordem: da mais BAIXA para a mais ALTA.", digit:5, key:"A atmosfera tem 5 camadas: a chave tem o número 5.",
+        items:[{t:"Troposfera",sub:"chuva e nuvens",em:"⛅"},{t:"Estratosfera",sub:"camada de ozônio",em:"🛡️"},{t:"Mesosfera",sub:"onde muitos meteoros queimam",em:"☄️"},{t:"Termosfera",sub:"muito alta",em:"🌡️"},{t:"Exosfera",sub:"vai virando espaço",em:"🚀"}],
+        h1:"A primeira é aquela onde acontece a chuva.", h2:"Ordem certa: troposfera, estratosfera, mesosfera, termosfera e exosfera." }
+    ] },
+  { nome:"Galpão da Reciclagem", mat:"Geografia", cor:"--blue", ic:"♻️",
+    intro:"O galpão está uma bagunça! Um robô de limpeza pisca: “Organizem tudo no lugar certo e eu entrego a chave.”",
+    doors:[
+      { q:"Tenho três setas que correm uma atrás da outra, em círculo. Que símbolo sou eu?", o:["O símbolo da reciclagem","Um semáforo","Um relógio","Uma bússola"], h1:"Apareço nas embalagens que podem virar coisa nova.", h2:"A resposta é: o símbolo da reciclagem." },
+      { q:"Sou a lixeira azul. Que material eu recebo?", o:["Papel","Vidro","Metal","Plástico"], h1:"Jornais e caixas de papelão moram em mim.", h2:"A resposta é: papel." },
+      { q:"Sou a lixeira verde. Que material eu recebo?", o:["Vidro","Papel","Metal","Orgânico"], h1:"Potes de geleia e garrafas que podem quebrar.", h2:"A resposta é: vidro." },
+      { q:"Sou o lugar onde o lixo fica a céu aberto, cheio de ratos e insetos. Quem sou eu?", o:["O lixão","O aterro sanitário","A praça","A estação de tratamento"], h1:"No meu primo, o lixo é coberto com terra. Eu não faço isso.", h2:"A resposta é: o lixão." },
+      { q:"Transformo cascas e restos de comida em adubo. Quem sou eu?", o:["A compostagem","A queimada","A erosão","A evaporação"], h1:"As minhocas me ajudam!", h2:"A resposta é: a compostagem." },
+      { q:"Sou o “R” que quer dizer consertar o que quebrou. Quem sou eu?", o:["Reparar","Recusar","Reduzir","Reciclar"], h1:"Pensem num brinquedo quebrado que volta a funcionar.", h2:"A resposta é: reparar." }
+    ],
+    puzzles:[
+      { type:"sort", q:"Toquem num objeto e depois na lixeira certa. Separem os 8 objetos!", digit:5, key:"5 cores de lixeira: a chave tem o número 5.",
+        items:[{t:"Jornal velho",em:"📰",b:"papel"},{t:"Caixa de papelão",em:"📦",b:"papel"},{t:"Garrafa PET",em:"🧴",b:"plastico"},{t:"Sacola plástica",em:"🛍️",b:"plastico"},{t:"Pote de geleia",em:"🫙",b:"vidro"},{t:"Latinha",em:"🥫",b:"metal"},{t:"Casca de banana",em:"🍌",b:"organico"},{t:"Borra de café",em:"☕",b:"organico"}],
+        h1:"Lembrem as cores: azul é papel, vermelho é plástico, verde é vidro, amarelo é metal.", h2:"Restos de comida vão no orgânico." },
+      { type:"sort", q:"Chegou mais lixo da escola! Toquem num objeto e depois na lixeira certa.", digit:2, key:"A chave do galpão tem o número 2.",
+        items:[{t:"Caderno velho",em:"📓",b:"papel"},{t:"Envelope",em:"✉️",b:"papel"},{t:"Copo plástico",em:"🥤",b:"plastico"},{t:"Pote de iogurte",em:"🥛",b:"plastico"},{t:"Garrafa de vidro",em:"🍾",b:"vidro"},{t:"Lata de milho",em:"🥫",b:"metal"},{t:"Tampinha de metal",em:"🔩",b:"metal"},{t:"Casca de ovo",em:"🥚",b:"organico"}],
+        h1:"Azul é papel, vermelho é plástico, verde é vidro, amarelo é metal.", h2:"A casca de ovo é orgânica e pode virar adubo." },
+      { type:"sort", q:"O caminhão da coleta despejou tudo misturado! Separem nas lixeiras certas.", digit:6, key:"A chave do galpão tem o número 6.",
+        items:[{t:"Revista",em:"📖",b:"papel"},{t:"Caixa de sapato",em:"👟",b:"papel"},{t:"Frasco de xampu",em:"🧴",b:"plastico"},{t:"Brinquedo de plástico quebrado",em:"🧸",b:"plastico"},{t:"Frasco de perfume de vidro",em:"🫙",b:"vidro"},{t:"Papel-alumínio limpo",em:"✨",b:"metal"},{t:"Resto de salada",em:"🥗",b:"organico"},{t:"Folhas secas",em:"🍂",b:"organico"}],
+        h1:"O papel-alumínio é metal!", h2:"Restos de salada e folhas secas vão no orgânico." },
+      { type:"sort", q:"O robô quer saber o destino de cada lixo. Separem em: reciclável, orgânico ou rejeito.", digit:3, key:"3 grupos de lixo: a chave tem o número 3.",
+        bins:[{id:"rec",nome:"Reciclável",cor:"--blue",em:"♻️"},{id:"org",nome:"Orgânico",cor:"--teal",em:"🪱",dark:true},{id:"rej",nome:"Rejeito",cor:"--slate",em:"🚫"}],
+        items:[{t:"Garrafa PET",em:"🧴",b:"rec"},{t:"Latinha",em:"🥫",b:"rec"},{t:"Jornal",em:"📰",b:"rec"},{t:"Casca de laranja",em:"🍊",b:"org"},{t:"Folha seca",em:"🍂",b:"org"},{t:"Fralda usada",em:"🧷",b:"rej"},{t:"Papel higiênico usado",em:"🧻",b:"rej"},{t:"Resto de pão",em:"🍞",b:"org"}],
+        h1:"Rejeito é o que não dá para reciclar nem virar adubo.", h2:"Fralda e papel higiênico usados são rejeitos e vão para o aterro sanitário." },
+      { type:"sort", q:"O robô está estudando consumo! Separem as atitudes em: consumo consciente ou desperdício.", digit:7, key:"A chave do galpão tem o número 7.",
+        bins:[{id:"ok",nome:"Consumo consciente",cor:"--teal",em:"💚",dark:true},{id:"no",nome:"Desperdício",cor:"--coral",em:"💸",dark:true}],
+        items:[{t:"Fechar a torneira ao escovar os dentes",em:"🪥",b:"ok"},{t:"Apagar a luz ao sair",em:"💡",b:"ok"},{t:"Levar sacola reutilizável",em:"🛍️",b:"ok"},{t:"Usar os dois lados da folha",em:"📄",b:"ok"},{t:"Mangueira aberta à toa",em:"🚿",b:"no"},{t:"TV ligada sem ninguém",em:"📺",b:"no"},{t:"Comprar sem precisar",em:"🛒",b:"no"},{t:"Jogar comida boa fora",em:"🍽️",b:"no"}],
+        h1:"Consciente é o que economiza água, energia e materiais.", h2:"Mangueira aberta, TV ligada à toa, comprar sem precisar e jogar comida fora são desperdício." },
+      { type:"sort", q:"O mapa do bairro rasgou! Separem os lugares em: residencial, comercial ou industrial.", digit:1, key:"A chave do galpão tem o número 1.",
+        bins:[{id:"res",nome:"Residencial",cor:"--teal",em:"🏘️",dark:true},{id:"com",nome:"Comercial",cor:"--brass",em:"🏪",dark:true},{id:"ind",nome:"Industrial",cor:"--slate",em:"🏭"}],
+        items:[{t:"Casas",em:"🏠",b:"res"},{t:"Condomínio",em:"🏘️",b:"res"},{t:"Prédio de apartamentos",em:"🏢",b:"res"},{t:"Padaria",em:"🥖",b:"com"},{t:"Loja de roupas",em:"👕",b:"com"},{t:"Restaurante",em:"🍝",b:"com"},{t:"Fábrica",em:"🏭",b:"ind"},{t:"Galpão de máquinas",em:"⚙️",b:"ind"}],
+        h1:"Residencial é onde as pessoas moram.", h2:"Padaria, loja e restaurante são comércio. Fábrica e galpão de máquinas são indústria." }
+    ] },
+  { nome:"Salão da História", mat:"História", cor:"--coral", ic:"🏛️",
+    intro:"No salão, os quadros caíram da parede e se misturaram. A guia do museu pede ajuda: “Coloquem cada quadro no seu lugar no tempo!”",
+    doors:[
+      { q:"Nasci em 25 de janeiro de 1554, num colégio construído por padres jesuítas e indígenas. Quem sou eu?", o:["A cidade de São Paulo","O MASP","O metrô","A Avenida Paulista"], h1:"Todo ano tem festa de aniversário em 25 de janeiro.", h2:"A resposta é: a cidade de São Paulo." },
+      { q:"Sou um museu que parece flutuar, apoiado em só quatro pilares. Quem sou eu?", o:["O MASP","O Museu do Ipiranga","O Pátio do Colégio","A biblioteca da escola"], h1:"Fico na Avenida Paulista.", h2:"A resposta é: o MASP." },
+      { q:"Fui o primeiro bonde da cidade, e quem me puxava não era um motor. Quem me puxava?", o:["Burros","Robôs","Bicicletas","Aviões"], h1:"Eram animais de carga.", h2:"A resposta é: burros." },
+      { q:"Sou uma avenida famosa que, aos domingos, fecha para os carros e vira espaço de lazer. Quem sou eu?", o:["A Avenida Paulista","A Rua da Escola","A Marginal","A Rodovia"], h1:"Fui inaugurada em 1891.", h2:"A resposta é: a Avenida Paulista." },
+      { q:"Sou o espaço que é de todos, como as praças, os parques e as calçadas. Quem sou eu?", o:["O espaço público","O espaço privado","O espaço doméstico","O shopping"], h1:"Quem cuida de mim é o poder público.", h2:"A resposta é: o espaço público." },
+      { q:"Sou o tempo de descansar e de se divertir, um direito de todas as pessoas. Quem sou eu?", o:["O lazer","O trabalho","A lição de casa","A faxina"], h1:"Pipa, bicicleta e cinema fazem parte de mim.", h2:"A resposta é: o lazer." }
+    ],
+    puzzles:[
+      { type:"order", q:"Coloquem os acontecimentos de São Paulo na ordem: do mais antigo para o mais recente.", digit:7, key:"A chave do salão tem o número 7.",
+        items:[{t:"Fundação de São Paulo",sub:"padres e indígenas no Pátio do Colégio",em:"⛪",yr:"1554"},{t:"Primeiro bonde",sub:"puxado por burros",em:"🐴",yr:"por volta de 1872"},{t:"Avenida Paulista",sub:"é inaugurada",em:"🛣️",yr:"1891"},{t:"MASP",sub:"o museu que parece flutuar",em:"🖼️",yr:"1947"},{t:"Metrô",sub:"primeiro teste em São Paulo",em:"🚇",yr:"1972"}],
+        h1:"Comecem pela fundação: a cidade precisa existir antes de tudo!", h2:"O bonde de burros veio antes do metrô. O MASP fica na Avenida Paulista, então a avenida veio antes." },
+      { type:"order", q:"Os serviços essenciais chegaram ao Brasil em épocas diferentes. Coloquem do mais antigo para o mais recente.", digit:1, key:"O hospital foi o 1º serviço: a chave tem o número 1.",
+        items:[{t:"Primeiro hospital",sub:"Santa Casa de Santos",em:"🏥",yr:"1543"},{t:"Primeira escola",sub:"em Salvador, na Bahia",em:"🏫",yr:"1550"},{t:"Iluminação elétrica",sub:"no Rio de Janeiro",em:"💡",yr:"1879"},{t:"Metrô",sub:"em São Paulo",em:"🚇",yr:"1972"}],
+        h1:"O hospital veio só 7 anos antes da escola.", h2:"Ordem certa: hospital, escola, iluminação elétrica e metrô." },
+      { type:"order", q:"Coloquem os jeitos de ver filmes na ordem em que surgiram.", digit:2, key:"A chave do cinema tem o número 2.",
+        items:[{t:"Cinema mudo",sub:"Chaplin e os irmãos Lumière",em:"🎩",yr:"1895"},{t:"Cinema com som",sub:"os atores começam a falar",em:"🔊",yr:"1927"},{t:"Fitas VHS",sub:"alugadas nas locadoras",em:"📼"},{t:"Streaming",sub:"filmes pela internet",em:"📱"}],
+        h1:"No começo, os filmes não tinham som.", h2:"Ordem certa: cinema mudo, cinema com som, fitas VHS e streaming." },
+      { type:"order", q:"Coloquem os meios de transporte na ordem em que apareceram nas cidades.", digit:4, key:"4 tipos de transporte: a chave tem o número 4.",
+        items:[{t:"Cavalos e charretes",sub:"puxados por animais",em:"🐎"},{t:"Bonde de burros",sub:"o primeiro transporte coletivo",em:"🐴"},{t:"Carros e ônibus a motor",sub:"ruas cheias",em:"🚌"},{t:"Metrô",sub:"debaixo da terra",em:"🚇"}],
+        h1:"Antes dos motores, os animais puxavam tudo.", h2:"Ordem certa: cavalos e charretes, bonde de burros, carros e ônibus, metrô." },
+      { type:"order", q:"Coloquem os jardins botânicos na ordem em que foram criados.", digit:3, key:"3 jardins botânicos: a chave tem o número 3.",
+        items:[{t:"Horto Botânico do Pará",sub:"em Belém",em:"🌺",yr:"1798"},{t:"Jardim Botânico do Rio de Janeiro",sub:"criado por D. João VI",em:"👑",yr:"1808"},{t:"Jardim Botânico de São Paulo",sub:"na Água Funda",em:"🌳",yr:"1928"}],
+        h1:"O primeiro oficial do Brasil ficava no Norte.", h2:"Ordem certa: Pará, Rio de Janeiro e São Paulo." },
+      { type:"order", q:"Montem o caminho do café no interior de São Paulo, da plantação até outros países.", digit:9, key:"A chave do café tem o número 9.",
+        items:[{t:"Plantar o café",sub:"nas fazendas",em:"🌱"},{t:"Colher os grãos",sub:"quando estão maduros",em:"☕"},{t:"Levar de trem",sub:"pelas ferrovias",em:"🚂"},{t:"Embarcar no porto",sub:"e vender para outros países",em:"🚢"}],
+        h1:"As ferrovias levavam o café até o porto.", h2:"Ordem certa: plantar, colher, levar de trem e embarcar no porto." }
+    ] },
+  { nome:"Sala dos Códigos Secretos", mat:"Códigos", cor:"--violet", ic:"🔐",
+    intro:"Uma sala escura, com uma lanterna e um bilhete escrito em números. No canto, uma tabela antiga mostra que cada letra vale um número.",
+    doors:[
+      { q:"No código secreto, A = 1, B = 2, C = 3... Qual número é a letra E?", o:["5","3","4","6"], h1:"Contem nos dedos: A, B, C, D, E...", h2:"A resposta é: 5." },
+      { q:"No código secreto, qual número é a letra A?", o:["1","0","2","26"], h1:"A é a primeira letra do alfabeto.", h2:"A resposta é: 1." },
+      { q:"No código secreto, qual letra é o número 3?", o:["C","B","D","E"], h1:"A = 1, B = 2...", h2:"A resposta é: C." },
+      { q:"No código secreto, qual número é a letra J?", o:["10","9","11","12"], h1:"Contem: A, B, C, D, E, F, G, H, I, J.", h2:"A resposta é: 10." },
+      { q:"Se A = 1 e B = 2, quanto vale A + B?", o:["3","2","12","4"], h1:"Somem os dois números.", h2:"1 + 2 = 3." },
+      { q:"No código secreto, qual número é a letra O?", o:["15","14","16","10"], h1:"Olhem a tabela da sala: a letra O está na segunda linha.", h2:"A resposta é: 15." }
+    ],
+    puzzles:[
+      { type:"cipher", q:"Decifrem a mensagem! É o nome de algo que leva o solo embora com o vento, a chuva e os rios.", code:[5,18,15,19,1,15], o:["EROSÃO","ESGOTO","ESTRELA","ESCOLA"], digit:6, key:"EROSÃO tem 6 letras: a chave tem o número 6.",
+        h1:"O primeiro número é 5, que é a letra E.", h2:"5 = E, 18 = R, 15 = O, 19 = S, 1 = A, 15 = O. A palavra é EROSÃO." },
+      { type:"cipher", q:"Decifrem a mensagem! É onde as plantas crescem e as minhocas moram.", code:[19,15,12,15], o:["SOLO","SOLA","SALA","SAPO"], digit:4, key:"SOLO tem 4 letras: a chave tem o número 4.",
+        h1:"O primeiro número é 19, que é a letra S.", h2:"19 = S, 15 = O, 12 = L, 15 = O. A palavra é SOLO." },
+      { type:"cipher", q:"Decifrem a mensagem! É o tempo de descansar e se divertir.", code:[12,1,26,5,18], o:["LAZER","LEITE","LIVRO","LAGOA"], digit:5, key:"LAZER tem 5 letras: a chave tem o número 5.",
+        h1:"O segundo número é 1, que é a letra A.", h2:"12 = L, 1 = A, 26 = Z, 5 = E, 18 = R. A palavra é LAZER." },
+      { type:"cipher", q:"Decifrem a mensagem! É o transporte que anda debaixo da terra.", code:[13,5,20,18,15], o:["METRÔ","MESAS","MOTOR","MALAS"], digit:5, key:"METRÔ tem 5 letras: a chave tem o número 5.",
+        h1:"O terceiro número é 20, que é a letra T.", h2:"13 = M, 5 = E, 20 = T, 18 = R, 15 = O. A palavra é METRÔ." },
+      { type:"cipher", q:"Decifrem a mensagem! É o satélite natural da Terra.", code:[12,21,1], o:["LUA","LUZ","LAR","LUVA"], digit:3, key:"LUA tem 3 letras: a chave tem o número 3.",
+        h1:"O último número é 1, que é a letra A.", h2:"12 = L, 21 = U, 1 = A. A palavra é LUA." },
+      { type:"cipher", q:"Decifrem a mensagem! É o “R” que transforma lixo em coisa nova.", code:[18,5,3,9,3,12,1,18], o:["RECICLAR","REDUZIR","REPARAR","RECUSAR"], digit:8, key:"RECICLAR tem 8 letras: a chave tem o número 8.",
+        h1:"O terceiro número é 3, que é a letra C.", h2:"18 = R, 5 = E, 3 = C, 9 = I, 3 = C, 12 = L, 1 = A, 18 = R. A palavra é RECICLAR." },
+      { type:"cipher", q:"Decifrem a mensagem! É a estrela que ilumina o nosso dia.", code:[19,15,12], o:["SOL","SAL","SUL","SOLO"], digit:3, key:"SOL tem 3 letras: a chave tem o número 3.",
+        h1:"O segundo número é 15, que é a letra O.", h2:"19 = S, 15 = O, 12 = L. A palavra é SOL." },
+      { type:"cipher", q:"Decifrem a mensagem! “Sabendo usar, não vai faltar.”", code:[1,7,21,1], o:["ÁGUA","AREIA","ARGILA","ATERRO"], digit:4, key:"ÁGUA tem 4 letras: a chave tem o número 4.",
+        h1:"O segundo número é 7, que é a letra G.", h2:"1 = A, 7 = G, 21 = U, 1 = A. A palavra é ÁGUA." }
+    ] },
+  { nome:"Cofre do Guarda", mat:"Matemática", cor:"--brass", ic:"🧮",
+    intro:"Atrás de um quadro há um cofre! O guarda deixou um bilhete: “Só abre quem souber fazer contas. A resposta é o último número do cadeado.”",
+    doors:[
+      { q:"Para destravar o cofre: 3 equipes com 5 alunos em cada uma. Quantos alunos ao todo?", o:["15","8","35","10"], h1:"5 + 5 + 5 ou 3 × 5.", h2:"A resposta é: 15." },
+      { q:"Há 4 caixas com 2 chaves em cada uma. Quantas chaves ao todo?", o:["8","6","42","10"], h1:"2 + 2 + 2 + 2.", h2:"A resposta é: 8." },
+      { q:"O guarda tinha 20 lanternas e emprestou 7. Quantas ficaram?", o:["13","27","12","14"], h1:"20 − 7.", h2:"A resposta é: 13." },
+      { q:"Qual é a metade de 18?", o:["9","8","36","6"], h1:"Dividam 18 em 2 partes iguais.", h2:"A resposta é: 9." },
+      { q:"Qual é o dobro de 7?", o:["14","9","72","12"], h1:"7 + 7.", h2:"A resposta é: 14." },
+      { q:"Quanto é 12 + 9?", o:["21","20","22","19"], h1:"12 + 8 = 20... e mais 1.", h2:"A resposta é: 21." }
+    ],
+    puzzles:[
+      { type:"num", q:"A turma juntou 20 latinhas. Depois chegaram mais 12. Elas foram divididas igualmente em 4 sacos. Quantas latinhas ficaram em cada saco?", ans:8, key:"8 latinhas em cada saco: a chave tem o número 8.", h1:"Primeiro somem: 20 + 12. Depois dividam por 4.", h2:"20 + 12 = 32. 32 ÷ 4 = 8." },
+      { type:"num", q:"A horta da escola tem 3 canteiros com 6 pés de alface em cada um. A turma colheu 11. Quantos pés ficaram na horta?", ans:7, key:"Ficaram 7 pés de alface: a chave tem o número 7.", h1:"Primeiro: 3 × 6. Depois tirem os 11 colhidos.", h2:"3 × 6 = 18. 18 − 11 = 7." },
+      { type:"num", q:"O ônibus saiu com 25 passageiros. No primeiro ponto, desceram 8 e subiram 2. No segundo ponto, desceram 10. Quantos passageiros ficaram?", ans:9, key:"Ficaram 9 passageiros: a chave tem o número 9.", h1:"Façam uma conta de cada vez: 25 − 8, depois + 2, depois − 10.", h2:"25 − 8 = 17. 17 + 2 = 19. 19 − 10 = 9." },
+      { type:"num", q:"A Terra leva 24 horas para dar uma volta em torno de si mesma, e isso é um dia. Quantos dias são 72 horas?", ans:3, key:"72 horas são 3 dias: a chave tem o número 3.", h1:"Quantas vezes o 24 cabe no 72? Tentem 24 + 24 + ...", h2:"24 + 24 + 24 = 72. São 3 dias." },
+      { type:"num", q:"Na feira de trocas, 4 alunos trouxeram 5 brinquedos cada um. Os brinquedos foram divididos igualmente entre 10 crianças. Quantos brinquedos cada criança recebeu?", ans:2, key:"Cada criança recebeu 2 brinquedos: a chave tem o número 2.", h1:"Primeiro: 4 × 5. Depois dividam por 10.", h2:"4 × 5 = 20. 20 ÷ 10 = 2." },
+      { type:"num", q:"Uma torneira pingando enche 2 copos de água por hora. Em quantas horas ela enche 12 copos?", ans:6, key:"Em 6 horas: a chave tem o número 6.", h1:"Contem de 2 em 2 até chegar a 12.", h2:"12 ÷ 2 = 6 horas. Fechem bem a torneira!" },
+      { type:"num", q:"O cinema da escola tem 4 fileiras com 9 cadeiras. Já há 30 crianças sentadas. Quantas cadeiras estão livres?", ans:6, key:"6 cadeiras livres: a chave tem o número 6.", h1:"Primeiro: 4 × 9. Depois tirem as 30 ocupadas.", h2:"4 × 9 = 36. 36 − 30 = 6." },
+      { type:"num", q:"Na segunda, a turma separou 7 latinhas. Na terça, separou o dobro. Na quarta, dividiu tudo igualmente em 3 sacos. Quantas latinhas em cada saco?", ans:7, key:"7 latinhas em cada saco: a chave tem o número 7.", h1:"O dobro de 7 é 14. Somem 7 + 14 e dividam por 3.", h2:"7 + 14 = 21. 21 ÷ 3 = 7." },
+      { type:"num", q:"A Avenida Paulista vira espaço de lazer todo domingo. Quantos domingos de lazer há em 4 semanas?", ans:4, key:"4 domingos de lazer: a chave tem o número 4.", h1:"Cada semana tem 1 domingo.", h2:"4 semanas, 4 domingos." },
+      { type:"num", q:"Uma escola plantou 3 fileiras de árvores, com 3 árvores em cada fileira. Quantas árvores foram plantadas?", ans:9, key:"9 árvores novas: a chave tem o número 9.", h1:"3 + 3 + 3.", h2:"3 × 3 = 9." }
+    ] }
+];
+ROOMS.forEach(r=>r.puzzles.forEach(p=>{ if(p.type==="num") p.digit=p.ans; }));
+const ALARMS = { 1:"O guarda está passando no corredor!", 3:"As câmeras do museu ligaram!" };
+const COMBOS = ROOMS.reduce((n,r)=>n*r.doors.length*r.puzzles.length,1);
+const VF = [
+  [ {t:"O solo se forma bem rápido, em poucos dias.",v:false},{t:"As raízes das árvores ajudam a segurar o solo.",v:true},{t:"O asfalto deixa a água da chuva passar.",v:false},{t:"O solo humoso é bom para plantar.",v:true} ],
+  [ {t:"O Sol é uma estrela.",v:true},{t:"A Lua tem luz própria.",v:false},{t:"A Terra gira em torno do Sol.",v:true},{t:"Saturno tem anéis.",v:true} ],
+  [ {t:"O núcleo é a camada mais quente da Terra.",v:true},{t:"O gás que usamos para respirar é o oxigênio.",v:true},{t:"Erosão é o desgaste e o transporte do solo.",v:true},{t:"Pilhas podem ser jogadas no quintal sem problema.",v:false} ],
+  [ {t:"Quando é dia no Brasil, é dia no mundo inteiro.",v:false},{t:"O Sol aparece no Leste.",v:true},{t:"No outono, as folhas das árvores caem.",v:true},{t:"O telescópio Hubble fica no espaço.",v:true} ]
+];
+const VF2 = [
+  [ {t:"Papel vai na lixeira azul.",v:true},{t:"Vidro vai na lixeira amarela.",v:false},{t:"Casca de fruta pode virar adubo.",v:true},{t:"Lixão e aterro sanitário são a mesma coisa.",v:false} ],
+  [ {t:"Fechar a torneira ao escovar os dentes economiza água.",v:true},{t:"Comprar tudo o que aparece na propaganda é consumo consciente.",v:false},{t:"Levar sacola reutilizável diminui o plástico.",v:true},{t:"Lixo na rua pode entupir os bueiros.",v:true} ],
+  [ {t:"Fralda usada é um rejeito.",v:true},{t:"Latinhas podem ser recicladas.",v:true},{t:"Bairro industrial é onde ficam as fábricas.",v:true},{t:"Reparar quer dizer jogar fora.",v:false} ],
+  [ {t:"Só 3% da água do planeta é doce.",v:true},{t:"Mata ciliar é a vegetação na beira dos rios.",v:true},{t:"Deixar a luz acesa num cômodo vazio economiza energia.",v:false},{t:"No Brasil, a maior parte da energia vem das hidrelétricas.",v:true} ]
+];
+const VF3 = [
+  [ {t:"São Paulo faz aniversário em 25 de janeiro.",v:true},{t:"O metrô chegou antes do bonde de burros.",v:false},{t:"O MASP fica na Avenida Paulista.",v:true},{t:"A primeira escola do Brasil foi em Salvador.",v:true} ],
+  [ {t:"Os primeiros filmes não tinham som.",v:true},{t:"Praças e parques são espaços privados.",v:false},{t:"O lazer é um direito de todas as pessoas.",v:true},{t:"Charlie Chaplin era famoso no cinema mudo.",v:true} ],
+  [ {t:"Plantas nativas nasceram naturalmente no lugar.",v:true},{t:"O primeiro hospital do Brasil foi a Santa Casa de Santos.",v:true},{t:"Antigamente, as pessoas andavam de metrô em vez de cavalo.",v:false},{t:"Saneamento básico é ter água limpa e esgoto tratado.",v:true} ],
+  [ {t:"Todos os povos indígenas falam a mesma língua.",v:false},{t:"A África é um continente com muitos países.",v:true},{t:"O café ajudou cidades do interior paulista a crescer.",v:true},{t:"A agricultura familiar é feita em pequenas propriedades.",v:true} ]
+];
+const VF4 = [
+  [ {t:"No código, A = 1.",v:true},{t:"A letra Z é o número 26.",v:true},{t:"A letra C é o número 4.",v:false},{t:"O número 5 é a letra E.",v:true} ],
+  [ {t:"O número 1 é a letra B.",v:false},{t:"A letra J é o número 10.",v:true},{t:"O número 13 é a letra M.",v:true},{t:"A letra O é o número 16.",v:false} ],
+  [ {t:"SOL, em código, é 19, 15, 12.",v:true},{t:"LUA, em código, é 12, 21, 1.",v:true},{t:"O número 20 é a letra T.",v:true},{t:"A letra D é o número 3.",v:false} ]
+];
+const VF5 = [
+  [ {t:"3 × 4 = 12",v:true},{t:"15 − 7 = 9",v:false},{t:"20 ÷ 4 = 5",v:true},{t:"O dobro de 6 é 12.",v:true} ],
+  [ {t:"9 + 8 = 17",v:true},{t:"A metade de 14 é 8.",v:false},{t:"5 × 5 = 25",v:true},{t:"30 − 12 = 18",v:true} ],
+  [ {t:"2 × 9 = 18",v:true},{t:"16 ÷ 2 = 9",v:false},{t:"7 + 7 + 7 = 21",v:true},{t:"40 − 15 = 35",v:false} ],
+  [ {t:"6 × 3 = 18",v:true},{t:"25 + 25 = 50",v:true},{t:"36 ÷ 6 = 5",v:false},{t:"O triplo de 4 é 12.",v:true} ]
+];
+[VF,VF2,VF3,VF4,VF5].forEach((sets,i)=>{ ROOMS[i].vf = sets.map(items=>({type:"vf", q:"Verdadeiro ou falso relâmpago! Marquem V ou F em cada frase e confiram.", items,
+  h1:"Leiam uma frase de cada vez e votem com o polegar: para cima é V, para baixo é F.", h2:"Respostas: "+items.map((it,k)=>(k+1)+") "+(it.v?"V":"F")).join("   ")})); });
+const MAINS = n => n<=2?2:n===3?2:3;
+
+/* ---------- banco ampliado ---------- */
+const mkVF = items => ({type:"vf", q:"Verdadeiro ou falso relâmpago! Marquem V ou F em cada frase e confiram.", items,
+  h1:"Leiam uma frase de cada vez e votem com o polegar: para cima é V, para baixo é F.", h2:"Respostas: "+items.map((it,k)=>(k+1)+") "+(it.v?"V":"F")).join("   ")});
+const V=(t,v)=>({t,v});
+const D=(q,o,h1,h2)=>({q,o,h1,h2});
+/* Sala 1 – Ciências */
+ROOMS[0].doors.push(
+  D("Sou um solo cheio de areia, comum na praia, e a água passa direto por mim. Quem sou eu?",["O solo arenoso","O solo humoso","O solo argiloso","O solo calcário"],"Pensem na praia.","A resposta é: o solo arenoso."),
+  D("Sou o satélite natural da Terra e não tenho luz própria. Quem sou eu?",["A Lua","O Sol","Marte","Um cometa"],"Eu reflito a luz do Sol.","A resposta é: a Lua."),
+  D("Sou o giro da Terra em torno de si mesma, que faz o dia e a noite. Quem sou eu?",["A rotação","A translação","A erosão","A evaporação"],"Eu duro cerca de 24 horas.","A resposta é: a rotação."),
+  D("Sou um astro que ganha uma cauda brilhante quando chego perto do Sol. Quem sou eu?",["Um cometa","Um planeta","A Lua","Um satélite"],"Sou feito de gelo e poeira.","A resposta é: um cometa."),
+  D("Sou o desgaste e o transporte do solo pela chuva, pelo vento e pelos rios. Quem sou eu?",["A erosão","A reciclagem","A compostagem","A irrigação"],"As raízes das árvores me atrapalham.","A resposta é: a erosão."),
+  D("Sou o aparelho que mede e registra os tremores da Terra. Quem sou eu?",["O sismógrafo","O termômetro","O telescópio","O microscópio"],"Eu desenho ondas quando a terra treme.","A resposta é: o sismógrafo.")
+);
+ROOMS[0].puzzles.push(
+  { type:"sort", q:"Cada tipo de solo perdeu a sua etiqueta! Toquem numa característica e depois no solo certo.", digit:2, key:"A chave do laboratório tem o número 2.",
+    bins:[{id:"are",nome:"Arenoso",cor:"--brass",em:"🏖️",dark:true},{id:"arg",nome:"Argiloso",cor:"--coral",em:"🏺",dark:true},{id:"hum",nome:"Humoso",cor:"--slate",em:"🪱"},{id:"cal",nome:"Calcário",cor:"--blue",em:"🪨"}],
+    items:[{t:"Muita areia, comum na praia",em:"🏝️",b:"are"},{t:"A água passa direto",em:"💧",b:"are"},{t:"Barro que dá para moldar",em:"🧱",b:"arg"},{t:"Terra roxa do café",em:"☕",b:"arg"},{t:"Escuro e cheio de restos de plantas",em:"🍂",b:"hum"},{t:"O melhor para a horta",em:"🥕",b:"hum"},{t:"Cheio de pedras",em:"🪨",b:"cal"},{t:"Corrige a acidez do solo",em:"⚗️",b:"cal"}],
+    h1:"O humoso é o solo da horta. O arenoso é o solo da praia.", h2:"Barro e terra roxa são argilosos. Pedras e correção da acidez são do calcário." },
+  { type:"sort", q:"Qual é o tipo de erosão? Toquem em cada cena e depois no tipo certo.", digit:6, key:"A chave do laboratório tem o número 6.",
+    bins:[{id:"eol",nome:"Eólica (vento)",cor:"--blue",em:"🌬️"},{id:"plu",nome:"Pluvial (chuva)",cor:"--teal",em:"🌧️",dark:true},{id:"flu",nome:"Fluvial (rio)",cor:"--brass",em:"🏞️",dark:true},{id:"mar",nome:"Marinha (mar)",cor:"--slate",em:"🌊"}],
+    items:[{t:"As dunas mudam de formato",em:"🏜️",b:"eol"},{t:"A poeira é levada pelo ar",em:"💨",b:"eol"},{t:"A chuva forte abre um buraco no morro",em:"⛈️",b:"plu"},{t:"A enxurrada leva a terra do terreno sem plantas",em:"🌧️",b:"plu"},{t:"O rio arrasta areia e pedras",em:"🪨",b:"flu"},{t:"O rio muda de caminho",em:"〰️",b:"flu"},{t:"As ondas desgastam as rochas da praia",em:"🌊",b:"mar"},{t:"O mar avança sobre a areia",em:"🏖️",b:"mar"}],
+    h1:"Olhem quem está agindo em cada cena: vento, chuva, rio ou mar.", h2:"Dunas e poeira: eólica. Chuva e enxurrada: pluvial. Rio: fluvial. Ondas e mar: marinha." },
+  { type:"sort", q:"O modelo do Sistema Solar desmontou! Separem os planetas em rochosos e gasosos.", digit:1, key:"A chave do laboratório tem o número 1.",
+    bins:[{id:"roc",nome:"Rochosos",cor:"--coral",em:"🪨",dark:true},{id:"gas",nome:"Gasosos",cor:"--blue",em:"🌀"}],
+    items:[{t:"Mercúrio",em:"🟤",b:"roc"},{t:"Vênus",em:"🟡",b:"roc"},{t:"Terra",em:"🌍",b:"roc"},{t:"Marte",em:"🔴",b:"roc"},{t:"Júpiter",em:"🟠",b:"gas"},{t:"Saturno",em:"🪐",b:"gas"},{t:"Urano",em:"🔵",b:"gas"},{t:"Netuno",em:"🫧",b:"gas"}],
+    h1:"Os rochosos são os quatro mais perto do Sol.", h2:"Mercúrio, Vênus, Terra e Marte são rochosos. Júpiter, Saturno, Urano e Netuno são gasosos." },
+  { type:"sort", q:"Quem tem luz própria? Separem os astros.", digit:7, key:"A chave do laboratório tem o número 7.",
+    bins:[{id:"luz",nome:"Tem luz própria",cor:"--brass",em:"✨",dark:true},{id:"sem",nome:"Não tem luz própria",cor:"--slate",em:"🌑"}],
+    items:[{t:"Sol",em:"☀️",b:"luz"},{t:"Estrelas do Cruzeiro do Sul",em:"⭐",b:"luz"},{t:"Estrelas da Ursa Maior",em:"🌟",b:"luz"},{t:"Lua",em:"🌙",b:"sem"},{t:"Terra",em:"🌍",b:"sem"},{t:"Júpiter",em:"🪐",b:"sem"}],
+    h1:"Só as estrelas têm luz e calor próprios.", h2:"O Sol e as estrelas têm luz própria. Lua e planetas refletem a luz do Sol." },
+  { type:"order", q:"Montem o caminho do Sol durante um dia, da manhã até a noite.", digit:5, key:"A chave do laboratório tem o número 5.",
+    items:[{t:"O Sol aparece",sub:"no Leste, de manhã",em:"🌅"},{t:"O Sol bem alto",sub:"perto do meio-dia",em:"☀️"},{t:"O Sol se põe",sub:"no Oeste, à tarde",em:"🌇"},{t:"Noite",sub:"Lua e estrelas no céu",em:"🌙"}],
+    h1:"O Sol aparece no Leste.", h2:"Ordem certa: o Sol aparece, fica alto, se põe e chega a noite." },
+  { type:"order", q:"Coloquem os astros do MAIOR para o MENOR.", digit:0, key:"A chave do laboratório tem o número 0.",
+    items:[{t:"Sol",sub:"mais de 1 milhão de vezes maior que a Terra",em:"☀️"},{t:"Júpiter",sub:"o maior planeta",em:"🪐"},{t:"Terra",sub:"o nosso planeta",em:"🌍"},{t:"Lua",sub:"satélite da Terra",em:"🌙"}],
+    h1:"O Sol é o maior de todos.", h2:"Ordem certa: Sol, Júpiter, Terra e Lua." },
+  { type:"order", q:"Coloquem os jeitos de observar o céu na ordem em que surgiram.", digit:3, key:"A chave do laboratório tem o número 3.",
+    items:[{t:"Olho nu",sub:"só olhando com atenção",em:"👀"},{t:"Luneta de Galileu",sub:"por volta de 1609",em:"🔭"},{t:"Telescópio de espelhos",sub:"criado por Isaac Newton",em:"🪞"},{t:"Telescópio espacial Hubble",sub:"lá no espaço",em:"🛰️"}],
+    h1:"Antes de qualquer instrumento, as pessoas só tinham os olhos.", h2:"Ordem certa: olho nu, luneta de Galileu, telescópio de Newton e Hubble." }
+);
+ROOMS[0].vf.push(...[
+  [V("Mercúrio é o planeta mais perto do Sol.",true),V("Júpiter é o menor planeta.",false),V("A Terra é o terceiro planeta a partir do Sol.",true),V("Hoje, Plutão é chamado de planeta anão.",true)],
+  [V("O solo arenoso segura muita água.",false),V("A argila é usada para fazer tijolos.",true),V("O calcário ajuda a corrigir a acidez do solo.",true),V("A terra roxa é boa para o café.",true)],
+  [V("A erosão eólica é causada pelo vento.",true),V("Plantar árvores ajuda a diminuir a erosão.",true),V("A erosão marinha é causada pelos rios.",false),V("Desmatar deixa o solo mais protegido.",false)],
+  [V("A atmosfera tem 5 camadas.",true),V("As nuvens de chuva ficam na troposfera.",true),V("O ar não ocupa espaço.",false),V("O nitrogênio é o gás em maior quantidade no ar.",true)],
+  [V("No verão, os dias são mais longos.",true),V("A translação da Terra dura um ano.",true),V("O Sol se põe no Leste.",false),V("Na primavera, muitas plantas florescem.",true)],
+  [V("A estrela cadente, na verdade, é um meteoro.",true),V("Constelações são estrelas ligadas por linhas imaginárias.",true),V("O Cruzeiro do Sul aparece na bandeira do Brasil.",true),V("A Lua é uma estrela.",false)]
+].map(mkVF));
+/* Sala 2 – Geografia */
+ROOMS[1].doors.push(
+  D("Sou a lixeira vermelha. Que material eu recebo?",["Plástico","Papel","Vidro","Metal"],"Garrafas PET moram em mim.","A resposta é: plástico."),
+  D("Sou a lixeira amarela. Que material eu recebo?",["Metal","Papel","Vidro","Orgânico"],"Latinhas moram em mim.","A resposta é: metal."),
+  D("Sou o lugar preparado onde o lixo é coberto com camadas de terra. Quem sou eu?",["O aterro sanitário","O lixão","O rio","A praça"],"Eu protejo o solo e a água.","A resposta é: o aterro sanitário."),
+  D("Sou a água que desce pelo ralo da pia e do chuveiro. Quem sou eu?",["O esgoto","A água mineral","A chuva","O mar"],"Preciso ser tratado antes de voltar ao rio.","A resposta é: o esgoto."),
+  D("Sou o “R” de dizer “não, obrigado” ao canudinho de plástico. Quem sou eu?",["Recusar","Reparar","Reciclar","Reutilizar"],"Começo com R-E-C-U...","A resposta é: recusar."),
+  D("Sou a vegetação que protege a beira dos rios, como os cílios protegem os olhos. Quem sou eu?",["A mata ciliar","O pasto","O deserto","O asfalto"],"Meu nome lembra os cílios.","A resposta é: a mata ciliar.")
+);
+ROOMS[1].puzzles.push(
+  { type:"sort", q:"Chegou o lixo da festa da escola! Separem nas lixeiras certas.", digit:4, key:"A chave do galpão tem o número 4.",
+    items:[{t:"Cartolina velha",em:"🗒️",b:"papel"},{t:"Caixa de ovos de papelão",em:"🥚",b:"papel"},{t:"Garrafa de refrigerante PET",em:"🧴",b:"plastico"},{t:"Tampa de plástico",em:"🔘",b:"plastico"},{t:"Vidro de azeitona",em:"🫒",b:"vidro"},{t:"Lata de atum",em:"🐟",b:"metal"},{t:"Lata de suco",em:"🥫",b:"metal"},{t:"Restos de legumes",em:"🥕",b:"organico"}],
+    h1:"Azul é papel, vermelho é plástico, verde é vidro, amarelo é metal.", h2:"Caixa de ovos de papelão é papel. Restos de legumes são orgânicos." },
+  { type:"sort", q:"O robô quer aprender os “Rs”! Separem cada atitude no “R” certo.", digit:7, key:"Aprendemos 7 “Rs”: a chave tem o número 7.",
+    bins:[{id:"rec",nome:"Recusar",cor:"--coral",em:"🙅",dark:true},{id:"reu",nome:"Reutilizar",cor:"--teal",em:"🔁",dark:true},{id:"cic",nome:"Reciclar",cor:"--blue",em:"♻️"},{id:"rep",nome:"Reparar",cor:"--brass",em:"🔧",dark:true}],
+    items:[{t:"Não aceitar a sacolinha",em:"🛍️",b:"rec"},{t:"Dizer não ao canudinho",em:"🥤",b:"rec"},{t:"Garrafa PET vira vaso",em:"🪴",b:"reu"},{t:"Pote vira porta-lápis",em:"✏️",b:"reu"},{t:"A fábrica transforma latinhas em latas novas",em:"🏭",b:"cic"},{t:"Papel velho vira papel novo",em:"📄",b:"cic"},{t:"Colar o brinquedo quebrado",em:"🧸",b:"rep"},{t:"Costurar a roupa rasgada",em:"🧵",b:"rep"}],
+    h1:"Reutilizar é dar um novo uso. Reciclar é transformar na fábrica.", h2:"Sacolinha e canudinho: recusar. Vaso e porta-lápis: reutilizar. Fábrica e papel novo: reciclar. Colar e costurar: reparar." },
+  { type:"sort", q:"De onde vem? Separem os produtos que vêm do campo e os que são feitos na indústria.", digit:9, key:"A chave do galpão tem o número 9.",
+    bins:[{id:"cam",nome:"Campo",cor:"--teal",em:"🚜",dark:true},{id:"ind",nome:"Indústria",cor:"--slate",em:"🏭"}],
+    items:[{t:"Banana",em:"🍌",b:"cam"},{t:"Ovos",em:"🥚",b:"cam"},{t:"Alface",em:"🥬",b:"cam"},{t:"Milho",em:"🌽",b:"cam"},{t:"Refrigerante",em:"🥤",b:"ind"},{t:"Copo descartável",em:"🥛",b:"ind"},{t:"Caderno",em:"📓",b:"ind"},{t:"Bicicleta",em:"🚲",b:"ind"}],
+    h1:"Do campo vem o que se planta e se cria.", h2:"Banana, ovos, alface e milho vêm do campo. Refrigerante, copo, caderno e bicicleta são feitos na indústria." },
+  { type:"order", q:"Montem o caminho de uma latinha reciclada.", digit:5, key:"A chave do galpão tem o número 5.",
+    items:[{t:"Tomar o suco",sub:"a lata fica vazia",em:"🥤"},{t:"Lixeira amarela",sub:"separar o metal",em:"🗑️"},{t:"Caminhão da coleta",sub:"coleta seletiva",em:"🚛"},{t:"Fábrica",sub:"derrete o metal",em:"🏭"},{t:"Lata nova",sub:"de volta ao mercado",em:"🛒"}],
+    h1:"Primeiro a lata fica vazia, depois vai para a lixeira certa.", h2:"Ordem certa: tomar o suco, lixeira amarela, caminhão, fábrica e lata nova." },
+  { type:"order", q:"Montem o caminho da água até a torneira de casa.", digit:6, key:"A chave do galpão tem o número 6.",
+    items:[{t:"Manancial",sub:"rio, lago ou represa",em:"🏞️"},{t:"Estação de tratamento",sub:"a água é limpa",em:"🏭"},{t:"Canos da cidade",sub:"debaixo das ruas",em:"🚰"},{t:"Torneira de casa",sub:"pronta para usar",em:"🏠"}],
+    h1:"A água começa num rio ou numa represa.", h2:"Ordem certa: manancial, estação de tratamento, canos e torneira." },
+  { type:"order", q:"Montem o caminho da roupa de algodão, do campo até a sua casa.", digit:8, key:"A chave do galpão tem o número 8.",
+    items:[{t:"Plantação de algodão",sub:"no campo",em:"🌱"},{t:"Colheita",sub:"as fibras brancas",em:"🧺"},{t:"Fábrica de tecido",sub:"na indústria",em:"🏭"},{t:"Loja",sub:"no comércio",em:"🏪"},{t:"Sua casa",sub:"a roupa nova",em:"👕"}],
+    h1:"Tudo começa numa planta.", h2:"Ordem certa: plantação, colheita, fábrica, loja e casa." }
+);
+ROOMS[1].vf.push(...[
+  [V("Metal vai na lixeira amarela.",true),V("Plástico vai na lixeira verde.",false),V("Restos de comida são orgânicos.",true),V("O símbolo da reciclagem tem 3 setas.",true)],
+  [V("O esgoto deve ser tratado antes de voltar ao rio.",true),V("No lixão, o lixo é coberto com terra.",false),V("A compostagem transforma restos em adubo.",true),V("Pilhas devem ir para pontos de coleta.",true)],
+  [V("Bairro residencial tem muitas casas.",true),V("Bairro comercial é cheio de fábricas.",false),V("Quadra é uma área cercada por ruas.",true),V("Maquete é uma representação em tamanho reduzido.",true)],
+  [V("Ir a pé até a padaria perto de casa polui menos.",true),V("Usar os dois lados da folha economiza papel.",true),V("Produto com muitas embalagens gera menos lixo.",false),V("Comprar de produtores locais ajuda a comunidade.",true)],
+  [V("A agricultura é o setor que mais usa água no Brasil.",true),V("Água de reúso é água tratada e usada de novo.",true),V("A água do mar é boa para beber.",false),V("A usina de Itaipu fica entre o Brasil e o Paraguai.",true)],
+  [V("Imagens de satélite mostram o desmatamento.",true),V("Queimadas deixam o solo mais rico.",false),V("Sem mata ciliar, o rio pode ficar raso.",true),V("A bicicleta polui menos que o carro.",true)]
+].map(mkVF));
+/* Sala 3 – História */
+ROOMS[2].doors.push(
+  D("Sou o lugar onde São Paulo começou, com padres jesuítas e indígenas. Quem sou eu?",["O Pátio do Colégio","Um shopping","Um estádio","Um aeroporto"],"Fico no centro da cidade.","A resposta é: o Pátio do Colégio."),
+  D("Fico na Praça da Sé e é de mim que se medem as distâncias das rodovias. Quem sou eu?",["O marco zero","Um semáforo","Um relógio","Uma placa de rua"],"Meu nome tem um número.","A resposta é: o marco zero."),
+  D("Inventamos o cinematógrafo e mostramos o primeiro filme ao público, em Paris. Quem somos nós?",["Os irmãos Lumière","Os irmãos Wright","Charlie Chaplin","Galileu Galilei"],"Somos dois irmãos franceses.","A resposta é: os irmãos Lumière."),
+  D("Levo água para cerca de 8 milhões de pessoas em São Paulo. Quem sou eu?",["O Sistema Cantareira","A usina de Itaipu","O metrô","O MASP"],"Meu nome começa com C.","A resposta é: o Sistema Cantareira."),
+  D("Sou uma planta que nasceu naturalmente no lugar, sem ninguém me trazer de fora. Como me chamam?",["Nativa","Exótica","De plástico","Extinta"],"A Mata Atlântica está cheia de plantas como eu.","A resposta é: nativa."),
+  D("Sou o espaço onde quem decide as regras são os moradores. Quem sou eu?",["A casa (espaço doméstico)","A praça","O shopping","A rua"],"É onde vocês dormem.","A resposta é: a casa.")
+);
+ROOMS[2].puzzles.push(
+  { type:"sort", q:"Que tipo de espaço é esse? Separem em público, privado ou doméstico.", digit:3, key:"3 tipos de espaço: a chave tem o número 3.",
+    bins:[{id:"pub",nome:"Público",cor:"--teal",em:"🛝",dark:true},{id:"pri",nome:"Privado",cor:"--brass",em:"🏪",dark:true},{id:"dom",nome:"Doméstico",cor:"--coral",em:"🏠",dark:true}],
+    items:[{t:"Praça",em:"⛲",b:"pub"},{t:"Parque",em:"🌳",b:"pub"},{t:"Calçada",em:"🚶",b:"pub"},{t:"Shopping",em:"🛍️",b:"pri"},{t:"Padaria",em:"🥖",b:"pri"},{t:"Restaurante",em:"🍝",b:"pri"},{t:"Quarto da casa",em:"🛏️",b:"dom"},{t:"Cozinha da casa",em:"🍳",b:"dom"}],
+    h1:"Público é de todos. Privado é de uma pessoa ou empresa.", h2:"Praça, parque e calçada são públicos. Shopping, padaria e restaurante são privados. Quarto e cozinha são domésticos." },
+  { type:"sort", q:"A cidade precisa de serviços essenciais! Separem cada lugar no serviço certo.", digit:5, key:"A chave do salão tem o número 5.",
+    bins:[{id:"sau",nome:"Saúde",cor:"--coral",em:"🏥",dark:true},{id:"edu",nome:"Educação",cor:"--blue",em:"📚"},{id:"tra",nome:"Transporte",cor:"--brass",em:"🚌",dark:true},{id:"agu",nome:"Água e energia",cor:"--teal",em:"⚡",dark:true}],
+    items:[{t:"Hospital",em:"🏥",b:"sau"},{t:"Posto de saúde",em:"💉",b:"sau"},{t:"Escola",em:"🏫",b:"edu"},{t:"Biblioteca",em:"📚",b:"edu"},{t:"Ônibus",em:"🚌",b:"tra"},{t:"Metrô",em:"🚇",b:"tra"},{t:"Usina de Itaipu",em:"⚡",b:"agu"},{t:"Sistema Cantareira",em:"🚰",b:"agu"}],
+    h1:"Pensem para que serve cada lugar.", h2:"Hospital e posto: saúde. Escola e biblioteca: educação. Ônibus e metrô: transporte. Itaipu e Cantareira: água e energia." },
+  { type:"sort", q:"Lazer de antigamente ou de hoje? Separem!", digit:8, key:"A chave do salão tem o número 8.",
+    bins:[{id:"ant",nome:"Antigamente",cor:"--brass",em:"🕰️",dark:true},{id:"hoj",nome:"Hoje",cor:"--blue",em:"📱"}],
+    items:[{t:"Baile de gala",em:"🎩",b:"ant"},{t:"Cinema mudo",em:"🎞️",b:"ant"},{t:"Fita VHS da locadora",em:"📼",b:"ant"},{t:"Rodas de música dos trabalhadores",em:"🥁",b:"ant"},{t:"Filme por streaming",em:"📺",b:"hoj"},{t:"Filme em 3D",em:"🕶️",b:"hoj"},{t:"Jogo pela internet",em:"🎮",b:"hoj"},{t:"Avenida Paulista fechada para lazer aos domingos",em:"🚲",b:"hoj"}],
+    h1:"O que precisa de internet é de hoje.", h2:"Baile, cinema mudo, VHS e rodas de música: antigamente. Streaming, 3D, jogo online e Paulista aberta: hoje." },
+  { type:"order", q:"Montem a história de uma cidade que cresceu.", digit:4, key:"A chave do salão tem o número 4.",
+    items:[{t:"Uma vila pequena",sub:"poucas casas",em:"🏡"},{t:"Chegam as fábricas",sub:"e o trabalho",em:"🏭"},{t:"Muita gente vem morar",sub:"a cidade cresce",em:"👨‍👩‍👧"},{t:"Prédios, avenidas e metrô",sub:"a cidade grande",em:"🏙️"}],
+    h1:"As fábricas atraíram muita gente.", h2:"Ordem certa: vila, fábricas, muita gente e cidade grande." },
+  { type:"order", q:"Como as pessoas faziam compras? Coloquem do mais antigo para o mais recente.", digit:6, key:"A chave do salão tem o número 6.",
+    items:[{t:"Armazém do bairro e feira",sub:"o dono anotava na caderneta",em:"🧺"},{t:"Supermercado",sub:"muitas prateleiras",em:"🛒"},{t:"Shopping",sub:"muitas lojas juntas",em:"🏬"},{t:"Compras pela internet",sub:"entrega em casa",em:"💻"}],
+    h1:"A internet é a novidade mais recente.", h2:"Ordem certa: armazém e feira, supermercado, shopping e internet." },
+  { type:"order", q:"Como as pessoas iluminavam a noite? Coloquem do mais antigo para o mais recente.", digit:9, key:"A chave do salão tem o número 9.",
+    items:[{t:"Fogueira",sub:"fogo para iluminar",em:"🔥"},{t:"Velas e lampiões",sub:"com cera ou óleo",em:"🕯️"},{t:"Luz elétrica",sub:"no Brasil, a partir de 1879",em:"💡"},{t:"Lâmpadas que gastam pouca energia",sub:"as de hoje",em:"🔆"}],
+    h1:"A luz elétrica veio depois das velas.", h2:"Ordem certa: fogueira, velas e lampiões, luz elétrica e lâmpadas econômicas." }
+);
+ROOMS[2].vf.push(...[
+  [V("O primeiro bonde era puxado por burros.",true),V("A Avenida Paulista foi inaugurada em 1891.",true),V("O MASP fica no Rio de Janeiro.",false),V("Piratininga quer dizer “peixe seco”.",true)],
+  [V("O shopping é um espaço público.",false),V("A nossa casa é um espaço doméstico.",true),V("Quem cuida das praças é o poder público.",true),V("Museus públicos têm regras e horários.",true)],
+  [V("A usina de Itaipu produz energia elétrica.",true),V("A iluminação elétrica no Brasil começou no Rio de Janeiro.",true),V("O Sistema Cantareira produz petróleo.",false),V("Antes dos carros, usavam-se cavalos e charretes.",true)],
+  [V("O cinema com som ficou popular em 1927.",true),V("As fitas VHS eram alugadas em locadoras.",true),V("O cinema começou com filmes em 3D.",false),V("Os irmãos Lumière inventaram o cinematógrafo.",true)],
+  [V("O capim-braquiária veio da África.",true),V("O Jardim Botânico do Rio foi criado por D. João VI.",true),V("Jardins botânicos servem para estacionar carros.",false),V("Plantas exóticas vieram de outros lugares.",true)],
+  [V("Os Yanomami vivem na Floresta Amazônica.",true),V("O tipiti serve para espremer a mandioca brava.",true),V("O deserto do Saara fica na América.",false),V("Os Maasai têm a dança do salto, o adumu.",true)]
+].map(mkVF));
+/* Sala 4 – Códigos */
+ROOMS[3].doors.push(
+  D("No código secreto, qual número é a letra Z?",["26","24","25","20"],"Z é a última letra do alfabeto.","A resposta é: 26."),
+  D("No código secreto, qual letra é o número 2?",["B","A","C","D"],"A = 1...","A resposta é: B."),
+  D("No código secreto, quanto vale B + C?",["5","6","4","23"],"B = 2 e C = 3.","2 + 3 = 5."),
+  D("No código secreto, qual número é a letra L?",["12","11","13","10"],"Olhem a tabela da sala: L está logo antes do M.","A resposta é: 12."),
+  D("No código secreto, qual letra é o número 19?",["S","R","T","Q"],"Ela vem logo depois do R.","A resposta é: S."),
+  D("No código secreto, quanto vale E + E?",["10","5","55","8"],"E = 5.","5 + 5 = 10.")
+);
+const C=(q,code,o,digit,h1)=>{ const w=o[0]; return {type:"cipher",q,code,o,digit,key:`${w} tem ${code.length} letras: a chave tem o número ${digit}.`,h1,h2:code.map(n=>n+" = "+String.fromCharCode(64+n)).join(", ")+". A palavra é "+w+"."}; };
+ROOMS[3].puzzles.push(
+  C("Decifrem a mensagem! É tudo aquilo que jogamos fora.",[12,9,24,15],["LIXO","LIVRO","LISO","LUXO"],4,"O terceiro número é 24, que é a letra X."),
+  C("Decifrem a mensagem! É o lugar onde vocês estão presos agora!",[13,21,19,5,21],["MUSEU","MUSGO","MÚSICA","MUROS"],5,"O primeiro número é 13, que é a letra M."),
+  C("Decifrem a mensagem! A Terra é um...",[16,12,1,14,5,20,1],["PLANETA","PLANTAS","PALETA","PLACA"],7,"O segundo número é 12, que é a letra L."),
+  C("Decifrem a mensagem! É o lugar de ver filmes na tela grande.",[3,9,14,5,13,1],["CINEMA","CIDADE","CIMENTO","CINZAS"],6,"O primeiro número é 3, que é a letra C."),
+  C("Decifrem a mensagem! O Sol é uma...",[5,19,20,18,5,12,1],["ESTRELA","ESTRADA","ESCOLA","ESPELHO"],7,"O terceiro número é 20, que é a letra T."),
+  C("Decifrem a mensagem! É o que a compostagem produz para a horta.",[1,4,21,2,15],["ADUBO","AÇÚCAR","ANZOL","ARROZ"],5,"O segundo número é 4, que é a letra D."),
+  C("Decifrem a mensagem! Ela cai das nuvens e molha o solo.",[3,8,21,22,1],["CHUVA","CHAVE","CHAPA","CHUTE"],5,"O quarto número é 22, que é a letra V."),
+  C("Decifrem a mensagem! Espaço público com bancos, árvores e brinquedos.",[16,18,1,3,1],["PRAÇA","PRAIA","PRATO","PRETA"],5,"O quarto número é 3, que é a letra C.")
+);
+ROOMS[3].vf.push(...[
+  [V("A letra B é o número 2.",true),V("O número 26 é a letra Y.",false),V("A letra K é o número 11.",true),V("O número 18 é a letra R.",true)],
+  [V("SOLO, em código, é 19, 15, 12, 15.",true),V("O número 21 é a letra U.",true),V("A letra G é o número 8.",false),V("O número 9 é a letra I.",true)],
+  [V("LIXO começa com o número 12.",true),V("A letra X é o número 24.",true),V("O número 3 é a letra C.",true),V("A letra P é o número 15.",false)],
+  [V("A + A = B, porque 1 + 1 = 2.",true),V("A letra F é o número 6.",true),V("O número 14 é a letra M.",false),V("A letra V é o número 22.",true)],
+  [V("MUSEU começa com o número 13.",true),V("A letra H é o número 8.",true),V("O número 25 é a letra Z.",false),V("A letra N é o número 14.",true)],
+  [V("O número 7 é a letra G.",true),V("A letra Q é o número 17.",true),V("O número 23 é a letra W.",true),V("A letra I é o número 10.",false)]
+].map(mkVF));
+/* Sala 5 – Matemática */
+ROOMS[4].doors.push(
+  D("Quanto é 6 + 7?",["13","12","14","67"],"6 + 6 = 12... e mais 1.","A resposta é: 13."),
+  D("Quanto é 4 × 3?",["12","7","43","15"],"3 + 3 + 3 + 3.","A resposta é: 12."),
+  D("Quanto é 15 − 8?",["7","8","23","6"],"Contem de 8 até 15.","A resposta é: 7."),
+  D("Qual é o triplo de 3?",["9","6","33","12"],"3 + 3 + 3.","A resposta é: 9."),
+  D("Quanto é 20 ÷ 2?",["10","18","22","5"],"A metade de 20.","A resposta é: 10."),
+  D("Quanto é 10 + 10 + 10?",["30","20","101","40"],"Contem de 10 em 10.","A resposta é: 30.")
+);
+const N=(q,ans,key,h1,h2)=>({type:"num",q,ans,digit:ans,key,h1,h2});
+ROOMS[4].puzzles.push(
+  N("O museu tem 5 salas, com 2 guardas em cada uma. Depois, 3 guardas foram embora. Quantos guardas ficaram?",7,"Ficaram 7 guardas: a chave tem o número 7.","Primeiro: 5 × 2. Depois tirem 3.","5 × 2 = 10. 10 − 3 = 7."),
+  N("Cada lanterna usa 2 pilhas. Com 18 pilhas, quantas lanternas dá para montar?",9,"9 lanternas: a chave tem o número 9.","Quantas vezes o 2 cabe no 18?","18 ÷ 2 = 9."),
+  N("Pedro tinha 15 figurinhas e ganhou mais 5. Deu metade para a irmã e depois perdeu 4. Com quantas ficou?",6,"Pedro ficou com 6 figurinhas: a chave tem o número 6.","Façam uma conta de cada vez: 15 + 5, depois a metade, depois − 4.","15 + 5 = 20. Metade de 20 = 10. 10 − 4 = 6."),
+  N("Na feira, cada maçã custa 2 reais. Ana tinha 10 reais e já comprou 2 maçãs. Quantas maçãs ela ainda pode comprar?",3,"Ana pode comprar mais 3 maçãs: a chave tem o número 3.","Quanto Ana gastou? Quanto sobrou?","2 maçãs = 4 reais. 10 − 4 = 6 reais. 6 ÷ 2 = 3 maçãs."),
+  N("A turma tem 28 alunos e vai formar equipes de 4. Quantas equipes serão formadas?",7,"7 equipes: a chave tem o número 7.","Quantas vezes o 4 cabe no 28?","28 ÷ 4 = 7."),
+  N("Um bonde saiu com 2 passageiros. Em cada parada, subiam 3 e descia 1. Quantos passageiros havia depois de 2 paradas?",6,"6 passageiros: a chave tem o número 6.","Em cada parada, o bonde ganha 2 passageiros (3 − 1).","2 + 2 + 2 = 6."),
+  N("A turma contou 15 estrelas no céu, divididas em 3 grupos iguais. Quantas estrelas há em cada grupo?",5,"5 estrelas em cada grupo: a chave tem o número 5.","Dividam 15 em 3 partes iguais.","15 ÷ 3 = 5."),
+  N("São 3 horas da tarde. A aula de Ciências começa daqui a 2 horas e dura 1 hora. A que horas a aula termina?",6,"A aula termina às 6 horas: a chave tem o número 6.","Somem: 3 + 2, depois + 1.","3 + 2 = 5. 5 + 1 = 6 horas."),
+  N("Num bairro, há 4 ruas com 2 lixeiras de reciclagem em cada uma. O caminhão já esvaziou 5. Quantas faltam?",3,"Faltam 3 lixeiras: a chave tem o número 3.","Primeiro: 4 × 2. Depois tirem 5.","4 × 2 = 8. 8 − 5 = 3."),
+  N("A Terra dá uma volta em torno de si mesma a cada dia. Quantas voltas ela dá em uma semana?",7,"7 voltas: a chave tem o número 7.","Quantos dias tem uma semana?","Uma semana tem 7 dias: 7 voltas.")
+);
+ROOMS[4].vf.push(...[
+  [V("7 × 2 = 14",true),V("18 − 9 = 8",false),V("24 ÷ 3 = 8",true),V("O dobro de 9 é 18.",true)],
+  [V("4 × 4 = 16",true),V("50 − 25 = 25",true),V("A metade de 30 é 15.",true),V("8 + 9 = 18",false)],
+  [V("5 × 6 = 30",true),V("45 ÷ 5 = 8",false),V("13 + 13 = 26",true),V("100 − 1 = 99",true)],
+  [V("3 × 7 = 21",true),V("O triplo de 5 é 15.",true),V("28 ÷ 4 = 6",false),V("60 − 20 = 40",true)],
+  [V("9 × 2 = 18",true),V("12 ÷ 3 = 4",true),V("35 + 15 = 40",false),V("O dobro de 25 é 50.",true)],
+  [V("6 × 6 = 36",true),V("40 ÷ 8 = 5",true),V("70 − 35 = 45",false),V("11 + 12 = 23",true)]
+].map(mkVF));
+
+/* sorteio que evita repetir o que já saiu nas partidas anteriores */
+const LSU = "fuga-do-museu-usados";
+function loadUsed(){ try{ return JSON.parse(localStorage.getItem(LSU))||{}; }catch(e){ return {}; } }
+function saveUsed(u){ try{ localStorage.setItem(LSU, JSON.stringify(u)); }catch(e){} }
+function fresh(total, count, used){
+  const all=[...Array(total).keys()], sh=a=>{ a=a.slice(); for(let k=a.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [a[k],a[j]]=[a[j],a[k]]; } return a; };
+  let free=sh(all.filter(x=>!used.includes(x)));
+  if(free.length<count){ const old=used.filter(x=>!free.includes(x)); used.length=0; free=free.concat(old); }
+  const pick=free.slice(0,count); used.push(...pick); return pick;
+}
+function newVariant(n){
+  const u=loadUsed();
+  const v = ROOMS.map((r,i)=>{
+    const key=k=>{ u[k]=u[k]||{}; u[k][i]=u[k][i]||[]; return u[k][i]; };
+    return { d:fresh(r.doors.length,1,key("d"))[0], ps:fresh(r.puzzles.length,MAINS(n),key("p")), vf:fresh(r.vf.length,1,key("v"))[0] };
+  });
+  saveUsed(u); return v;
+}
+
+const rDoor = i => ROOMS[i].doors[G.v[i].d];
+const chain = i => { const r=ROOMS[i], v=G.v[i], m=v.ps.map(k=>r.puzzles[k]);
+  return G.n<=2 ? m : [m[0], r.vf[v.vf], ...m.slice(1)]; };
+const rPuz = i => { const v=G.v[i]; return ROOMS[i].puzzles[v.ps[v.ps.length-1]]; };
+const codeOf = () => ROOMS.map((r,i)=>rPuz(i).digit).join("");
+
+
+/* ---------- estado ---------- */
+const LS = "fuga-do-museu-v1";
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+let G = null, ui = {}, ticker = null, muted = false;
+let setup = { turma:"3º ano B", min:50, n:3 };
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(G)); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(LS)); }catch(e){ return null; } }
+function clear(){ try{ localStorage.removeItem(LS); }catch(e){} }
+
+/* ---------- som e voz ---------- */
+let ac=null;
+function audio(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac&&ac.state==="suspended") ac.resume(); }
+function beep(f=880,d=.06,type="square",vol=.05,delay=0){ if(muted||!ac) return; const o=ac.createOscillator(),g=ac.createGain(); o.type=type; o.frequency.value=f; o.connect(g); g.connect(ac.destination); const t=ac.currentTime+delay; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.start(t); o.stop(t+d); }
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.18,"triangle",.08,i*.11));
+const sBad=()=>{ beep(330,.25,"sawtooth",.05); beep(247,.3,"sawtooth",.05,.18); };
+const sClick=()=>beep(700,.04,"triangle",.05);
+const sKey=()=>[392,523,659,784,1047,1319].forEach((f,i)=>beep(f,.22,"triangle",.07,i*.09));
+const sAlarm=()=>{ for(let i=0;i<6;i++){ beep(880,.18,"square",.04,i*.4); beep(660,.18,"square",.04,i*.4+.2); } };
+const canSpeak=()=>{ try{ return "speechSynthesis" in window; }catch(e){ return false; } };
+function speak(t){ if(!canSpeak()||muted) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[“”]/g,"")); u.lang="pt-BR"; u.rate=.92; const v=speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
+function hush(){ try{ if(canSpeak()) speechSynthesis.cancel(); }catch(e){} }
+
+/* ---------- cronômetro ---------- */
+const fmt = s => { s=Math.max(0,Math.round(s)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+function startTicker(){
+  if(ticker) return;
+  ticker = setInterval(()=>{
+    if(!G || G.paused || G.done || document.getElementById("alarmov")) return;
+    G.used++;
+    if(G.limit && G.used===G.limit) timeUp();
+    if(G.used%5===0) save();
+    paintClock();
+  },1000);
+}
+function paintClock(){
+  const c=document.getElementById("clock"); if(!c||!G) return;
+  if(G.limit){ const left=G.limit-G.used; c.textContent=fmt(left); c.classList.toggle("low", left<=120); }
+  else c.textContent=fmt(G.used);
+  c.classList.toggle("paused", !!G.paused);
+}
+function timeUp(){
+  sAlarm();
+  const ov=document.createElement("div"); ov.className="ov"; ov.id="tov";
+  ov.innerHTML=`<div class="ovbox"><div class="em" aria-hidden="true">⏰</div><h2>O tempo acabou!</h2><p>Mas exploradores não desistem. Continuem até encontrar a saída!</p><button class="btn" id="tok" style="font-size:1.3rem">Continuar</button></div>`;
+  document.body.appendChild(ov); document.getElementById("tok").onclick=()=>ov.remove();
+}
+
+/* ---------- barra de cima e mochila ---------- */
+function topbar(){
+  return `<div class="top">
+    <h1>Fuga do <span>Museu</span></h1>
+    <span class="hint">${esc(G.turma)}</span>
+    <span class="sp"></span>
+    <span class="clock" id="clock" aria-label="Cronômetro">00:00</span>
+    <button class="btn sec small" id="pause">${G.paused?"Continuar":"Pausar"}</button>
+    <button class="btn sec small" id="mute">${muted?"Som: desligado":"Som: ligado"}</button>
+    <span id="rwrap"><button class="btn sec small" id="restart">Recomeçar</button></span>
+  </div>`;
+}
+function bag(){
+  return `<div class="bag"><span class="lbl">🎒 Mochila</span>${ROOMS.map((r,i)=>`<div class="key ${G.solved[i]?"got":""}" title="${esc(r.nome)}"><b>${G.solved[i]?rPuz(i).digit:"?"}</b>${r.ic}</div>`).join("")}
+    <span class="hint" style="margin-left:6px">Pistas usadas: <b style="color:var(--ink)">${G.hints}</b></span></div>`;
+}
+function wireTop(){
+  paintClock();
+  document.getElementById("pause").onclick=e=>{ G.paused=!G.paused; save(); e.target.textContent=G.paused?"Continuar":"Pausar"; paintClock(); };
+  document.getElementById("mute").onclick=e=>{ muted=!muted; if(muted) hush(); e.target.textContent=muted?"Som: desligado":"Som: ligado"; };
+  document.getElementById("restart").onclick=()=>{
+    const w=document.getElementById("rwrap");
+    w.innerHTML=`<span class="confirm">Apagar o progresso? <button class="btn small" id="ry">Sim</button><button class="btn sec small" id="rn">Não</button></span>`;
+    document.getElementById("ry").onclick=()=>{ clear(); G=null; renderSetup(); };
+    document.getElementById("rn").onclick=()=>{ (G.room===null?renderMap:renderRoom)(); };
+  };
+}
+
+/* ---------- tela inicial ---------- */
+function renderSetup(){
+  hush(); const saved=load();
+  app.innerHTML=`<div class="setup">
+    <div class="hero">
+      <div class="eyebrow">Escape room · 3º ano · Ciências, Geografia, História e Matemática</div>
+      <h1>Fuga do <span>Museu</span></h1>
+      <div class="letter"><b>Atenção, exploradores!</b><br>A turma ficou presa no Museu dos Exploradores depois que ele fechou. A porta de saída tem um cadeado com <b>5 números</b>. Cada número está escondido numa sala. Resolvam os desafios, juntem as chaves na mochila e escapem antes de o guarda voltar!<br><span style="float:right">— O guarda 🔦</span><br></div>
+    </div>
+    <div class="form">
+      ${saved&&saved.turma&&!saved.done?`<div class="saved"><p><strong>Tem um jogo em andamento</strong><br><span class="hint">${esc(saved.turma)} · ${saved.solved.filter(Boolean).length} de 5 chaves</span></p><button class="btn" id="resume">Continuar</button></div>`:""}
+      <h2 style="font-size:1.3rem">Preparar a fuga</h2>
+      <label for="turma">Nome da turma<input id="turma" value="${esc(setup.turma)}" maxlength="30"></label>
+      <label for="nd">Desafios em cada sala<select id="nd">${[[2,"2 desafios (partida mais curta)"],[3,"3 desafios"],[4,"4 desafios (partida mais longa)"]].map(([v,l])=>`<option value="${v}" ${v===setup.n?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label for="min">Tempo para escapar<select id="min">${[[30,"30 minutos"],[40,"40 minutos"],[50,"50 minutos"],[60,"60 minutos"],[0,"Sem cronômetro"]].map(([v,l])=>`<option value="${v}" ${v===setup.min?"selected":""}>${l}</option>`).join("")}</select></label>
+      <p class="hint">Cada partida sorteia charadas, desafios e um código diferentes. Em cada sala, a turma abre a porta e vence vários desafios antes de ganhar o número da chave. A turma toda joga junta. O botão “Pista” ajuda quando a turma travar; a segunda pista dá a resposta.</p>
+      <button class="btn" id="go" style="align-self:flex-start;font-size:1.2rem;padding:14px 32px">Entrar no museu</button>
+    </div></div>`;
+  document.getElementById("turma").oninput=e=>setup.turma=e.target.value;
+  document.getElementById("min").onchange=e=>setup.min=+e.target.value;
+  document.getElementById("nd").onchange=e=>setup.n=+e.target.value;
+  document.getElementById("go").onclick=()=>{
+    audio();
+    G={n:setup.n, v:newVariant(setup.n), prog:ROOMS.map(()=>({open:false,k:0})), k:0, turma:(setup.turma||"").trim()||"A turma", limit:setup.min*60, used:0, paused:false, solved:[false,false,false,false,false], room:null, step:"door", hints:0, done:false, alarms:{}};
+    save(); startTicker(); renderMap();
+  };
+  const r=document.getElementById("resume");
+  if(r) r.onclick=()=>{ audio(); G=saved; if(!G.n||!G.v||!G.v[0].ps){ G.n=3; G.v=newVariant(3); G.prog=ROOMS.map((_,i)=>({open:!!G.solved[i],k:0})); G.k=0; } startTicker(); G.room===null?renderMap():renderRoom(); };
+}
+
+/* ---------- mapa ---------- */
+function renderMap(){
+  hush(); G.room=null; save();
+  const next=G.solved.indexOf(false);
+  const all=next===-1;
+  app.innerHTML=`${topbar()}${bag()}
+    <div class="map">${ROOMS.map((r,i)=>{
+      const st = G.solved[i]?"done": i===next?"now":"lock";
+      return `<div class="door ${st}">
+        <div class="ic" aria-hidden="true">${st==="lock"?"🔒":r.ic}</div>
+        <h3>${esc(r.nome)}</h3>
+        <span class="tag" style="background:var(${r.cor})">${r.mat}</span>
+        <span class="st">${st==="done"?"Chave encontrada":st==="now"?"Próxima sala":"Trancada"}</span>
+        ${st==="now"?`<button class="btn" data-r="${i}">Entrar</button>`:st==="done"?`<button class="btn sec small" data-r="${i}">Rever</button>`:""}
+      </div>`; }).join("")}</div>
+    <div class="exitdoor ${all?"ready":""}">
+      <div class="ic" aria-hidden="true">🚪</div>
+      <p><b style="font-family:var(--display);font-size:1.3rem">Porta de saída</b><br><span class="hint">${all?"Vocês têm as 5 chaves. Hora de abrir o cadeado!":"O cadeado precisa dos 5 números da mochila, na ordem das salas."}</span></p>
+      <button class="btn" id="exit" ${all?"":"disabled"}>Abrir o cadeado</button>
+    </div>`;
+  wireTop();
+  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ sClick(); G.room=+b.dataset.r; const pr=G.prog[G.room]; G.step=G.solved[G.room]?"key":pr.open?"puzzle":"door"; G.k=pr.k; ui={}; save(); renderRoom(); });
+  document.getElementById("exit").onclick=()=>{ sClick(); renderFinal(); };
+  if(G.pendingAlarm!==undefined){ const a=G.pendingAlarm; delete G.pendingAlarm; save(); alarm(ALARMS[a]); }
+}
+
+/* ---------- sala ---------- */
+function renderRoom(){
+  hush();
+  const i=G.room, r=ROOMS[i];
+  const ch=chain(i), labels=["Porta",...ch.map((_,k)=>"Desafio "+(k+1)),"Chave"];
+  const stepIdx=G.step==="door"?0:G.step==="puzzle"?1+G.k:labels.length-1;
+  app.innerHTML=`${topbar()}${bag()}
+    <div class="room">
+      <div class="rhead"><div class="ic" aria-hidden="true">${r.ic}</div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><div class="eyebrow">Sala ${i+1} de 5</div><h2>${esc(r.nome)}</h2></div>
+        <span class="tag" style="background:var(${r.cor})">${r.mat}</span>
+        <span class="sp"></span>
+        <div class="steps">${labels.map((s,k)=>`<span class="${k<stepIdx?"ok":k===stepIdx?"on":""}">${s}</span>`).join("")}</div>
+      </div>
+      <div id="stage" class="room"></div>
+    </div>`;
+  wireTop();
+  ({door:stageDoor, puzzle:stagePuzzle, key:stageKey})[G.step]();
+}
+function tools(h1,h2,readTxt){
+  return `<div class="tools">
+    ${canSpeak()?`<button class="say" id="say">🔊 Ouvir</button>`:""}
+    <button class="btn sec small" id="hint">💡 Pista</button>
+    <button class="btn sec small" id="back">Voltar ao mapa</button>
+  </div><div id="hintbox"></div>`;
+}
+function wireTools(h1,h2,readTxt){
+  let level=0;
+  const sy=document.getElementById("say"); if(sy) sy.onclick=()=>speak(readTxt);
+  document.getElementById("back").onclick=()=>{ sClick(); renderMap(); };
+  document.getElementById("hint").onclick=e=>{
+    level++; G.hints++; save();
+    const hb=document.getElementById("hintbox");
+    hb.innerHTML=`<div class="fb info"><b>Pista ${Math.min(level,2)}:</b> ${esc(level===1?h1:h2)}</div>`;
+    if(level>=2) e.target.disabled=true;
+    const b=app.querySelector(".bag"); if(b) b.outerHTML=bag();
+  };
+}
+function stageDoor(){
+  const r=ROOMS[G.room], d=rDoor(G.room), st=document.getElementById("stage");
+  const opts=shuffle(d.o.map((t,j)=>({t,ok:j===0})));
+  st.innerHTML=`<p class="story">${esc(r.intro)}</p>
+    <div class="eyebrow">🚪 A porta está trancada. Resolvam a charada!</div>
+    <p class="prompt">${esc(d.q)}</p>
+    <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>
+    <div id="fb"></div>${tools()}`;
+  wireTools(d.h1,d.h2, r.intro+" "+d.q+" "+opts.map((o,k)=>"ABCD"[k]+": "+o.t+".").join(" "));
+  st.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.k];
+    if(o.ok){ b.classList.add("right"); sWin(); st.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      document.getElementById("fb").innerHTML=`<div class="fb ok">A porta abriu! 🔓</div>`;
+      setTimeout(()=>{ G.step="puzzle"; G.k=0; G.prog[G.room]={open:true,k:0}; ui={}; save(); renderRoom(); },1100);
+    } else { b.classList.add("wrong","shake"); b.disabled=true; sBad(); document.getElementById("fb").innerHTML=`<div class="fb no">Não foi essa. Tentem de novo!</div>`; }
+  });
+}
+function solved(){
+  const n=chain(G.room).length;
+  if(G.k<n-1){ G.k++; G.prog[G.room].k=G.k; ui={}; save();
+    setTimeout(()=>{ renderRoom(); const s=document.getElementById("stage"); if(s) s.insertAdjacentHTML("afterbegin",`<div class="fb ok">Desafio superado! Agora o desafio ${G.k+1} de ${n}. 💪</div>`); },900); return; }
+  G.solved[G.room]=true; G.step="key";
+  if(ALARMS[G.room]&&!G.alarms[G.room]){ G.alarms[G.room]=true; G.pendingAlarm=G.room; }
+  save(); setTimeout(renderRoom,900);
+}
+function stagePuzzle(){
+  const r=ROOMS[G.room], ch=chain(G.room), p=ch[G.k], st=document.getElementById("stage");
+  st.innerHTML=`<div class="eyebrow">🧩 Desafio ${G.k+1} de ${ch.length}${G.k===ch.length-1?" · o último antes da chave!":""}</div><p class="prompt">${esc(p.q)}</p><div id="pz" class="room"></div><div id="fb"></div>${tools()}`;
+  let read=p.q;
+  if(p.type==="order") puzOrder(p); else if(p.type==="sort") puzSort(p); else if(p.type==="vf"){ puzVF(p); read+=" "+p.items.map((it,k)=>"Frase "+(k+1)+": "+it.t).join(" "); } else if(p.type==="cipher"){ puzCipher(p); read+=" Os números são: "+p.code.join(", ")+"."; } else puzNum(p);
+  wireTools(p.h1,p.h2,read);
+}
+function fb(ok,msg){ const f=document.getElementById("fb"); if(f) f.innerHTML=`<div class="fb ${ok?"ok":"no"}">${esc(msg)}</div>`; }
+
+/* ordenar */
+function puzOrder(p){
+  if(!ui.pool){ ui.pool=shuffle(p.items.map((_,j)=>j)); ui.seq=[]; ui.checked=false; }
+  const pz=document.getElementById("pz"), n=p.items.length;
+  const draw=()=>{
+    pz.innerHTML=`<div class="slots" style="--n:${n}">${Array.from({length:n},(_,k)=>{
+        const j=ui.seq[k]; if(j===undefined) return `<div class="slot"><span class="n">${k+1}º</span><span class="hint">vazio</span></div>`;
+        const it=p.items[j], cls=ui.checked?(j===k?"good":"badpos"):"";
+        return `<button class="slot full ${cls}" data-s="${k}" title="Tirar daqui"><span class="n">${k+1}º</span><span class="em">${it.em}</span><b>${esc(it.t)}</b>${ui.win&&it.yr?`<span class="yr">${esc(it.yr)}</span>`:""}</button>`; }).join("")}</div>
+      <div class="pool">${ui.pool.map(j=>{ const it=p.items[j]; return `<button class="card" data-j="${j}" ${ui.seq.includes(j)||ui.win?"disabled":""}><span class="em">${it.em}</span><span><b>${esc(it.t)}</b><br><span class="hint">${esc(it.sub||"")}</span></span></button>`; }).join("")}</div>
+      ${ui.win?"":`<div class="row"><button class="btn" id="chk" ${ui.seq.length<n?"disabled":""}>Conferir a ordem</button><button class="btn sec" id="clr">Limpar</button></div>`}`;
+    pz.querySelectorAll(".card").forEach(b=>b.onclick=()=>{ sClick(); ui.seq.push(+b.dataset.j); ui.checked=false; draw(); });
+    pz.querySelectorAll(".slot.full").forEach(b=>b.onclick=()=>{ if(ui.win) return; ui.seq.splice(+b.dataset.s,1); ui.checked=false; draw(); });
+    const c=document.getElementById("chk");
+    if(c) c.onclick=()=>{
+      ui.checked=true;
+      if(ui.seq.every((j,k)=>j===k)){ ui.win=true; draw(); sWin(); confetti(); fb(true,"Ordem certa! 🎉"); setTimeout(solved,1600); }
+      else { const ok=ui.seq.filter((j,k)=>j===k).length; draw(); sBad(); pz.querySelector(".slots").classList.add("shake"); fb(false,`${ok} de ${n} estão no lugar certo (verde). Troquem os vermelhos!`); }
+    };
+    const l=document.getElementById("clr"); if(l) l.onclick=()=>{ ui.seq=[]; ui.checked=false; draw(); fb(true,""); document.getElementById("fb").innerHTML=""; };
+  };
+  draw();
+}
+/* verdadeiro ou falso */
+function puzVF(p){
+  if(!ui.vf) ui.vf={};
+  const pz=document.getElementById("pz");
+  const draw=(check)=>{
+    pz.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">${p.items.map((it,k)=>{ const a=ui.vf[k]; const st=check&&a!==undefined?(a===it.v?"good":"badpos"):"";
+      return `<div class="vfrow ${st}"><span class="vfn">${k+1}</span><span class="vft">${esc(it.t)}</span>
+        <button class="vfb ${a===true?"on":""}" data-k="${k}" data-v="1" aria-label="Verdadeiro">V</button><button class="vfb ${a===false?"on":""}" data-k="${k}" data-v="0" aria-label="Falso">F</button></div>`; }).join("")}</div>
+      <div class="row"><button class="btn" id="chk" ${Object.keys(ui.vf).length<p.items.length?"disabled":""}>Conferir</button></div>`;
+    pz.querySelectorAll(".vfb").forEach(b=>b.onclick=()=>{ sClick(); ui.vf[+b.dataset.k]=b.dataset.v==="1"; draw(false); });
+    document.getElementById("chk").onclick=()=>{
+      const ok=p.items.filter((it,k)=>ui.vf[k]===it.v).length;
+      if(ok===p.items.length){ draw(true); pz.querySelectorAll("button").forEach(b=>b.disabled=true); sWin(); confetti(); fb(true,"Todas certas! 🎉"); setTimeout(solved,1600); }
+      else { draw(true); sBad(); fb(false,`${ok} de ${p.items.length} certas. Mudem as vermelhas e confiram de novo!`); }
+    };
+  };
+  draw(false);
+}
+/* separar */
+function puzSort(p){
+  if(!ui.placed){ ui.order=shuffle(p.items.map((_,j)=>j)); ui.placed={}; ui.sel=null; }
+  const pz=document.getElementById("pz");
+  const draw=()=>{
+    pz.innerHTML=`<div class="items">${ui.order.map(j=>{ const it=p.items[j]; const pl=ui.placed[j]; return `<button class="item ${pl?"placed":""} ${ui.sel===j?"sel":""}" data-j="${j}" ${pl?"disabled":""}><span class="em">${it.em}</span><b>${esc(it.t)}</b></button>`; }).join("")}</div>
+      <div class="bins" style="grid-template-columns:repeat(${(p.bins||BINS).length},minmax(0,1fr))">${(p.bins||BINS).map(b=>`<button class="binbtn ${b.dark?"dark":""}" data-b="${b.id}" style="background:var(${b.cor})"><span style="font-size:2rem">${b.em||"🗑️"}</span>${b.nome}<span class="cnt">${Object.keys(ui.placed).filter(j=>p.items[j].b===b.id).length} objeto(s)</span></button>`).join("")}</div>`;
+    pz.querySelectorAll(".item").forEach(b=>b.onclick=()=>{ sClick(); ui.sel=+b.dataset.j; draw(); });
+    pz.querySelectorAll(".binbtn").forEach(b=>b.onclick=()=>{
+      if(ui.sel===null){ fb(false,"Primeiro toquem num objeto, depois na lixeira."); return; }
+      const it=p.items[ui.sel];
+      if(it.b===b.dataset.b){ ui.placed[ui.sel]=true; ui.sel=null; beep(880,.1,"triangle",.07); draw();
+        const left=p.items.length-Object.keys(ui.placed).length;
+        if(!left){ sWin(); confetti(); fb(true,"Tudo certo! 🎉"); setTimeout(solved,1600); }
+        else fb(true,`Isso! Faltam ${left}.`);
+      } else { sBad(); b.classList.add("shake"); setTimeout(()=>b.classList.remove("shake"),450); fb(false,`${it.t} não vai aí. Tentem outro lugar!`); }
+    });
+  };
+  draw();
+}
+/* código */
+function puzCipher(p){
+  const pz=document.getElementById("pz");
+  const opts=shuffle(p.o.map((t,j)=>({t,ok:j===0})));
+  pz.innerHTML=`<div class="alpha">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((c,k)=>`<div>${c}<small>${k+1}</small></div>`).join("")}</div>
+    <div class="eyebrow" style="text-align:center">Mensagem secreta</div>
+    <div class="code">${p.code.map(n=>`<span>${n}</span>`).join("")}</div>
+    <p class="hint" style="text-align:center">Letra com acento vale como a letra sem acento (Ã = A, Ô = O, Ú = U, Ç = C).</p>
+    <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o.t)}</span></button>`).join("")}</div>`;
+  pz.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.k];
+    if(o.ok){ b.classList.add("right"); pz.querySelectorAll(".opt").forEach(x=>x.disabled=true); sWin(); confetti(); fb(true,"Mensagem decifrada! 🎉"); setTimeout(solved,1600); }
+    else { b.classList.add("wrong","shake"); b.disabled=true; sBad(); fb(false,"Essa palavra não combina com os números. Confiram letra por letra!"); }
+  });
+}
+/* número */
+function puzNum(p){
+  if(ui.val===undefined) ui.val="";
+  const pz=document.getElementById("pz");
+  const draw=()=>{
+    pz.innerHTML=`<div class="padwrap"><div style="display:flex;flex-direction:column;gap:10px;align-items:center"><div class="eyebrow">Resposta</div><div class="display" id="disp">${ui.val||"–"}</div></div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button data-x="del" aria-label="Apagar">⌫</button><button data-n="0">0</button><button data-x="ok" style="background:var(--brass);color:var(--dark-ink)">OK</button></div></div>`;
+    pz.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ if(ui.val.length<3){ ui.val+=b.dataset.n; sClick(); draw(); } });
+    pz.querySelector('[data-x="del"]').onclick=()=>{ ui.val=ui.val.slice(0,-1); draw(); };
+    pz.querySelector('[data-x="ok"]').onclick=()=>{
+      if(!ui.val) return;
+      if(+ui.val===p.ans){ sWin(); confetti(); fb(true,"Resposta certa! 🎉"); setTimeout(solved,1600); }
+      else { sBad(); document.getElementById("disp").classList.add("shake"); fb(false,`${ui.val} não abriu o cofre. Façam a conta de novo!`); ui.val=""; setTimeout(draw,500); }
+    };
+  };
+  draw();
+}
+function stageKey(){
+  const r=ROOMS[G.room], st=document.getElementById("stage");
+  st.innerHTML=`<div class="reveal"><div class="bigkey"><span class="em">🗝️</span><b>${rPuz(G.room).digit}</b></div>
+    <p class="prompt" style="text-align:center">${esc(rPuz(G.room).key)}</p>
+    <p class="hint" style="font-size:1.05rem">A chave foi para a mochila.</p>
+    <button class="btn" id="tomap" style="font-size:1.2rem">Voltar ao mapa</button></div>`;
+  sKey(); confetti();
+  document.getElementById("tomap").onclick=()=>{ sClick(); renderMap(); };
+  document.getElementById("tomap").focus({preventScroll:true});
+}
+
+/* ---------- alarme (pausa de movimento) ---------- */
+function alarm(msg){
+  sAlarm();
+  const ov=document.createElement("div"); ov.className="ov alarm"; ov.id="alarmov";
+  let n=10;
+  ov.innerHTML=`<div class="ovbox"><div class="em" aria-hidden="true">🚨</div><h2>Alarme!</h2><p>${esc(msg)} Todo mundo vira estátua até o tempo acabar. Quem se mexer, ri ou fala chama o guarda!</p><div class="count" id="acount">${n}</div><button class="btn sec small" id="askip">Pular</button></div>`;
+  document.body.appendChild(ov); speak("Alarme! "+msg+" Todo mundo vira estátua!");
+  const end=()=>{ clearInterval(t); ov.remove(); };
+  const t=setInterval(()=>{ n--; const c=document.getElementById("acount"); if(c) c.textContent=n; beep(500,.05,"square",.03); if(n<=0){ end(); sWin(); } },1000);
+  document.getElementById("askip").onclick=end;
+}
+
+/* ---------- cadeado final ---------- */
+function renderFinal(){
+  hush(); G.room=null; save();
+  let val="";
+  app.innerHTML=`${topbar()}${bag()}
+    <div class="room">
+      <div class="rhead"><div class="ic" aria-hidden="true">🚪</div><div style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">Última porta</div><h2>O cadeado da saída</h2></div></div>
+      <p class="story">A porta da saída tem um cadeado de 5 números. Usem as chaves da mochila, na ordem das salas: Laboratório, Galpão, Salão, Códigos e Cofre.</p>
+      <div class="padwrap">
+        <div style="display:flex;flex-direction:column;gap:14px"><div class="dials" id="dials"></div><div id="fb"></div></div>
+        <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button data-x="del" aria-label="Apagar">⌫</button><button data-n="0">0</button><button data-x="ok" style="background:var(--brass);color:var(--dark-ink)">Abrir</button></div>
+      </div>
+      <div class="tools"><button class="btn sec small" id="back">Voltar ao mapa</button></div>
+    </div>`;
+  wireTop();
+  const draw=()=>{ document.getElementById("dials").innerHTML=Array.from({length:5},(_,k)=>`<div class="dial ${val[k]===undefined?"empty":""}">${val[k]??"•"}</div>`).join(""); };
+  draw();
+  app.querySelectorAll(".pad [data-n]").forEach(b=>b.onclick=()=>{ if(val.length<5){ val+=b.dataset.n; sClick(); draw(); } });
+  app.querySelector('.pad [data-x="del"]').onclick=()=>{ val=val.slice(0,-1); draw(); };
+  app.querySelector('.pad [data-x="ok"]').onclick=()=>{
+    if(val.length<5){ fb(false,"O cadeado tem 5 números."); return; }
+    if(val===codeOf()){ G.done=true; save(); sKey(); setTimeout(renderEnd,700); }
+    else { sBad(); document.getElementById("dials").classList.add("shake"); fb(false,"O cadeado não abriu. Confiram a ordem das chaves!"); val=""; setTimeout(()=>{ document.getElementById("dials").classList.remove("shake"); draw(); },500); }
+  };
+  document.getElementById("back").onclick=()=>{ sClick(); renderMap(); };
+}
+function renderEnd(){
+  hush();
+  const inTime = !G.limit || G.used<=G.limit;
+  app.innerHTML=`<div class="end">
+    <div class="eyebrow">${esc(G.turma)}</div>
+    <h1>Vocês escaparam!</h1>
+    <p style="font-size:1.4rem;margin:0">${inTime?"A porta abriu antes de o guarda voltar. Que equipe de exploradores!":"Passou do tempo, mas ninguém desistiu, e a porta abriu!"}</p>
+    <div class="stats">
+      <div class="stat"><b>${fmt(G.used)}</b>tempo de fuga</div>
+      <div class="stat"><b>${G.hints}</b>pistas usadas</div>
+      <div class="stat"><b>5/5</b>chaves</div>
+    </div>
+    <div class="dials">${codeOf().split("").map(d=>`<div class="dial">${d}</div>`).join("")}</div>
+    <button class="btn" id="again" style="font-size:1.2rem">Jogar de novo</button>
+  </div>`;
+  confetti(true); setTimeout(()=>confetti(true),900); sWin();
+  speak("Vocês escaparam! Parabéns, exploradores!");
+  document.getElementById("again").onclick=()=>{ clear(); G=null; renderSetup(); };
+}
+
+/* ---------- confete ---------- */
+function confetti(big){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv=document.getElementById("confetti"), ctx=cv.getContext("2d"); cv.width=innerWidth; cv.height=innerHeight;
+  const cols=["#E8B04B","#F5CF7E","#3CC4A8","#FF7B5C","#6C8BFF","#B76CF0"];
+  const ps=Array.from({length:big?220:100},()=>({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,s:6+Math.random()*7,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6}));
+  const t0=performance.now();
+  (function f(t){ ctx.clearRect(0,0,cv.width,cv.height); ps.forEach(p=>{ p.vy+=.45; p.x+=p.vx; p.y+=p.vy; p.r+=.2; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if(t-t0<(big?3000:1600)) requestAnimationFrame(f); else ctx.clearRect(0,0,cv.width,cv.height); })(t0);
+}
+
+try{ if(canSpeak()) speechSynthesis.getVoices(); }catch(e){}
+renderSetup();
+</script>
+
+</body>
+</html>

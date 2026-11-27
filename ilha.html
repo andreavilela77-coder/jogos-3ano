@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Ilha dos Saberes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Jogo de conquista de território para projetar: mapa de hexágonos (ilha) + painel de equipes; desafios abrem em tela cheia. */
+:root{
+  color-scheme: dark;
+  --sea:#0A2238; --sea2:#0E2E4B; --panel:#123553; --panel2:#18436A; --line:#2B5A84;
+  --ink:#F7F3E8; --mut:#A9C0D6; --sand:#F3E3BF; --sand2:#E5CF9F; --gold:#FFC93C; --gold-ink:#2A1F05;
+  --good:#3DD68C; --bad:#FF6B6B;
+  --r-c:#2FA36B; --r-g:#2D8FD5; --r-h:#E0784A; --r-m:#8D5BD6;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.4;
+  background:radial-gradient(ellipse at 50% 0%,#14456E 0%,var(--sea) 60%) fixed,var(--sea);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+.wrap{max-width:1560px;margin:0 auto;padding-block:16px}
+.btn{border-radius:14px;padding:11px 18px;font-weight:700;background:var(--panel2);border:2px solid var(--line)}
+.btn:hover{border-color:var(--mut)}
+.btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.btn.sm{padding:7px 12px;font-size:15px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--mut);font-weight:700}
+.note{color:var(--mut);font-size:15px}
+
+/* ---------- preparação ---------- */
+.hero{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.hero h1{font-size:clamp(44px,6.5vw,86px);font-weight:800}
+.hero h1 span{color:var(--gold)}
+.lede{max-width:62ch;color:var(--mut);margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.card h2{font-size:26px;margin-bottom:10px}
+.teamrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.teamrow input{flex:1;min-width:0;background:var(--sea);border:2px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font:inherit}
+.tok{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none;border:3px solid #fff8}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:2px solid var(--line);background:var(--sea);border-radius:12px;padding:8px 14px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.field{margin-bottom:14px}
+.lbl{display:block;font-weight:700;margin-bottom:6px}
+.regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.region{border-radius:14px;padding:12px;border:2px solid;background:#0A2238AA}
+.region b{font-family:var(--display);font-size:20px;display:block}
+.region small{color:var(--mut);font-size:14px;line-height:1.3;display:block;margin-top:4px}
+.formats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:6px}
+.fmt{background:var(--sea);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fmt b{display:block}
+.fmt small{color:var(--mut)}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+
+/* ---------- jogo ---------- */
+#game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:1000px){#game{grid-template-columns:1fr}}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.topbar h1{font-size:32px}
+.topbar h1 span{color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+#mapWrap{background:linear-gradient(180deg,#0E3557,#0A2640);border:2px solid var(--line);border-radius:22px;padding:8px;overflow:hidden}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 120px)}
+.hex{cursor:pointer}
+.hex polygon{transition:fill .25s}
+.hex.can polygon.edge{stroke:var(--gold);stroke-width:6;stroke-dasharray:14 8;animation:march 1s linear infinite}
+.hex.atk polygon.edge{stroke:#FF6B6B;stroke-width:5;stroke-dasharray:6 6;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-44}}
+@media (prefers-reduced-motion:reduce){.hex.can polygon.edge,.hex.atk polygon.edge{animation:none}}
+.hex.flash polygon.fill{animation:pop .7s ease 2}
+@keyframes pop{50%{filter:brightness(1.6)}}
+
+.side{display:flex;flex-direction:column;gap:12px}
+.turn{border-radius:18px;padding:14px;background:var(--panel);border:3px solid var(--line)}
+.turn .who{display:flex;align-items:center;gap:12px}
+.turn .who .tok{width:58px;height:58px;font-size:32px}
+.turn h2{font-size:30px}
+.msg{margin-top:10px;min-height:3em;color:var(--ink);font-size:17px}
+.teams{display:flex;flex-direction:column;gap:6px}
+.trow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.trow.cur{border-color:var(--gold)}
+.trow .tok{width:36px;height:36px;font-size:20px;grid-row:span 2}
+.trow .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.trow .tot{font-family:var(--display);font-weight:800;font-size:30px;grid-row:span 2;font-variant-numeric:tabular-nums}
+.trow .det{font-size:13px;color:var(--mut)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px;min-width:0}
+.legend i{width:16px;height:16px;border-radius:5px;flex:none}
+
+/* ---------- desafio ---------- */
+#ov{position:fixed;inset:0;background:#04101CE6;z-index:50;display:grid;place-items:center;overflow:auto;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.modal{width:min(1180px,100%);background:var(--panel);border:3px solid var(--line);border-radius:26px;padding:22px 26px;box-shadow:0 20px 60px #000c;max-height:100%;overflow:auto}
+.mhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.mhead .sp{flex:1}
+.fmtTitle{font-family:var(--display);font-weight:800;font-size:clamp(22px,2.4vw,30px);color:var(--gold);margin:2px 0}
+.qtext{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.2vw,44px);line-height:1.12;margin:4px 0 14px}
+.clues{display:grid;gap:10px;margin:6px 0 16px}
+.clue{display:flex;gap:14px;align-items:center;border-radius:16px;padding:12px 16px;background:var(--sea);border:2px solid var(--line);font-size:clamp(22px,2.4vw,32px);font-weight:700}
+.clue .n{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--gold);color:var(--gold-ink);font-family:var(--display);font-weight:800}
+.clue.hid{color:var(--mut);font-weight:400;font-style:italic;border-style:dashed}
+.clue.hid .n{background:var(--line);color:var(--mut)}
+.qbody{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:22px;align-items:center}
+.qbody.novis{grid-template-columns:1fr}
+@media (max-width:860px){.qbody{grid-template-columns:1fr}}
+.vis{display:flex;justify-content:center;min-width:0}
+.vis svg{max-width:100%;height:auto;max-height:44vh}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.one{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;border:3px solid var(--line);background:var(--panel2);border-radius:16px;padding:12px 16px;font-size:clamp(20px,2.2vw,30px);font-weight:700;min-height:72px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt .L{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#10202F;flex:none;font-size:22px}
+.opt.ok{border-color:var(--good);background:#13402F}
+.opt.no{border-color:var(--bad);background:#4A1C24;opacity:.75}
+.opt:disabled{cursor:default}
+.vm{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vm .opt{justify-content:center;font-size:clamp(28px,3.4vw,46px);min-height:110px;font-family:var(--display)}
+.ord .opt .L{background:var(--sea);color:var(--ink);border:2px dashed var(--mut)}
+.ord .opt.picked .L{background:var(--gold);color:var(--gold-ink);border:0}
+.feedback{margin-top:16px;border-radius:16px;padding:14px 18px;font-size:20px}
+.feedback.ok{background:#13402F;border:2px solid var(--good)}
+.feedback.no{background:#4A1C24;border:2px solid var(--bad)}
+.feedback.st{background:#3A3010;border:2px solid var(--gold)}
+.feedback strong{font-family:var(--display);font-size:28px;display:block;line-height:1.1;margin-bottom:4px}
+.stealTeams{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.stealTeams button{display:flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--panel2);font-weight:700;font-size:20px}
+.mfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px;align-items:center}
+.mfoot .sp{flex:1}
+.timer{height:10px;border-radius:99px;background:var(--sea);overflow:hidden;margin-bottom:10px}
+.timer i{display:block;height:100%;background:var(--gold);width:100%;transition:width 1s linear}
+.big{font-size:clamp(60px,9vw,120px);text-align:center;line-height:1}
+.center{text-align:center}
+table.final{width:100%;border-collapse:collapse;font-size:20px;margin:14px 0}
+table.final th,table.final td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+table.final th{color:var(--mut);font-size:15px;font-weight:700}
+table.final td:first-child,table.final th:first-child{text-align:left}
+.rules li{margin-bottom:8px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+</style>
+<link rel="icon" href="icone.svg">
+</head>
+<body>
+
+
+<div class="wrap">
+  <!-- ======= PREPARAÇÃO ======= -->
+  <section id="setup">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">3º ano · Ciências, Geografia, História e Matemática · Disputa em equipes</div>
+        <h1>Ilha dos <span>Saberes</span></h1>
+        <p class="lede">Cada equipe escolhe um território vizinho da ilha e enfrenta um desafio surpresa para conquistá-lo. Ganha quem tiver mais pontos quando a ilha estiver toda conquistada. Cada território vale 1 ponto. Liderar uma região vale +3, e acertar o “Quem sou eu?” logo nas primeiras pistas dá bônus.</p>
+      </div>
+      <div class="go" style="margin:0">
+        <button class="btn" id="rulesBtn0" type="button">Como jogar</button>
+        <button class="btn gold" id="resumeBtn" type="button" hidden>Continuar partida salva</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Equipes</h2>
+        <div class="field"><span class="lbl">Quantas equipes?</span><div class="seg" id="nTeams"></div></div>
+        <div id="teamInputs"></div>
+      </div>
+      <div class="card">
+        <h2>Partida</h2>
+        <div class="field"><span class="lbl">Tamanho da ilha</span><div class="seg" id="segSize"></div></div>
+        <div class="field"><span class="lbl">Regra de vizinhança</span><div class="seg" id="segAdj"></div></div>
+        <div class="field"><span class="lbl">Tempo para pensar</span><div class="seg" id="segTime"></div></div>
+        <div class="field"><span class="lbl">Leitura em voz alta</span><div class="seg" id="segVoice"></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>As quatro regiões da ilha</h2>
+      <div class="regions">
+        <div class="region" style="border-color:var(--r-c)"><b>🌳 Floresta · Ciências</b><small>Sistema Solar, Terra e atmosfera, astros, dia e noite, estações, instrumentos do céu; formação, tipos, usos, permeabilidade, contaminação e erosão do solo.</small></div>
+        <div class="region" style="border-color:var(--r-g)"><b>⛰️ Rios e Montanhas · Geografia</b><small>Água e energia, economia de água, impactos ambientais, imagens de satélite; lixo e resíduos, os Rs, reciclagem, consumo consciente, tipos de bairro e maquete.</small></div>
+        <div class="region" style="border-color:var(--r-h)"><b>🏛️ Vila Histórica · História</b><small>Povos indígenas e africanos, campo e cidade, trabalho e tecnologia; a cidade de São Paulo, espaços públicos e privados, serviços essenciais, lazer, cinema e jardins botânicos.</small></div>
+        <div class="region" style="border-color:var(--r-m)"><b>🔢 Cidade dos Números · Matemática</b><small>Números até 999 e além, par e ímpar, comparação e ordem, multiplicação, metade e terça parte, figuras planas e espaciais, medidas, horas e dinheiro.</small></div>
+      </div>
+      <div class="lbl" style="margin-top:14px">Desafios surpresa</div>
+      <div class="formats">
+        <div class="fmt"><b>🕵️ Quem sou eu?</b><small>Até 3 pistas. Acertou na 1ª pista: +2 pontos de bônus. Na 2ª: +1.</small></div>
+        <div class="fmt"><b>⚖️ Verdade ou mentira?</b><small>Uma frase. A equipe decide.</small></div>
+        <div class="fmt"><b>🔍 Qual é o intruso?</b><small>Quatro itens: um não combina com os outros.</small></div>
+        <div class="fmt"><b>🔢 Ordem certa</b><small>Toque nos itens na ordem correta.</small></div>
+      </div>
+    </div>
+
+    <div class="go">
+      <button class="btn gold" id="startBtn" type="button" style="font-size:22px;padding:16px 28px">Começar a conquista</button>
+      <span class="note">Dica: em cada rodada, um porta-voz diferente responde pela equipe.</span>
+    </div>
+  </section>
+
+  <!-- ======= JOGO ======= -->
+  <section id="game" hidden>
+    <div>
+      <div class="topbar">
+        <h1>Ilha dos <span>Saberes</span></h1>
+        <div class="tools">
+          <button class="btn sm" id="rulesBtn" type="button">Como jogar</button>
+          <button class="btn sm" id="passBtn" type="button">Passar a vez</button>
+          <button class="btn sm" id="undoBtn" type="button">Desfazer</button>
+          <button class="btn sm" id="soundBtn" type="button">Som: ligado</button>
+          <button class="btn sm" id="endBtn" type="button">Encerrar e contar pontos</button>
+          <button class="btn sm" id="newBtn" type="button">Nova partida</button>
+        </div>
+      </div>
+      <div id="mapWrap"><svg id="map" role="img" aria-label="Mapa da Ilha dos Saberes"></svg></div>
+    </div>
+    <aside class="side">
+      <div class="turn" id="turnCard">
+        <div class="who"><div class="tok" id="curTok"></div><div><div class="eyebrow">Vez da equipe</div><h2 id="curName"></h2></div></div>
+        <div class="msg" id="msg" aria-live="polite"></div>
+      </div>
+      <div class="teams" id="teamList"></div>
+      <div class="card" style="padding:12px"><div class="legend" id="legend"></div></div>
+    </aside>
+  </section>
+</div>
+
+<div id="ov" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+/* =========================================================
+   utilidades
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const brl=c=>"R$ "+fmt(Math.floor(c/100))+","+String(c%100).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const svg=(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label||"Ilustração")}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+/* =========================================================
+   conteúdo: Livro do Estudante, 3º ano (Ciências, Geografia e História, Vol. 3 e 4; Matemática, Vol. 1 a 4)
+   QS = quem sou eu (p: pistas, r: resposta, o: outras alternativas)
+   VM = verdade ou mentira · IN = intruso (i[0] é o intruso) · OR = ordem (i já em ordem)
+   ========================================================= */
+const C={
+c:{
+QS:[
+ {p:["Sou um astro que não tem luz própria.","Giro em volta da Terra.","Às vezes apareço cheia, às vezes minguante."],r:"Lua",o:["Sol","Cometa","Marte"],e:"A Lua é o satélite natural da Terra. Ela brilha porque reflete a luz do Sol."},
+ {p:["Tenho luz e calor próprios.","Sou uma estrela.","Os oito planetas giram em volta de mim."],r:"Sol",o:["Lua","Júpiter","Via Láctea"],e:"O Sol é a única estrela do Sistema Solar."},
+ {p:["Sou um planeta gasoso.","Fico logo depois de Júpiter.","Tenho anéis feitos de pedaços de gelo e rocha."],r:"Saturno",o:["Marte","Mercúrio","Terra"],e:"Saturno é famoso pelos seus anéis."},
+ {p:["Sou o maior de todos.","Sou um planeta gasoso.","Nenhum planeta do Sistema Solar é maior do que eu."],r:"Júpiter",o:["Saturno","Terra","Mercúrio"],e:"Júpiter é o maior planeta do Sistema Solar."},
+ {p:["Viajo pelo Sistema Solar.","Sou feito de gelo e poeira.","Quando chego perto do Sol, ganho uma cauda brilhante."],r:"Cometa",o:["Meteorito","Planeta anão","Lua"],e:"O cometa ganha uma cauda brilhante perto do Sol."},
+ {p:["Comecei como um pedaço de rocha no espaço.","Ao entrar na atmosfera, brilhei como uma “estrela cadente”.","Consegui chegar até o chão."],r:"Meteorito",o:["Meteoro","Cometa","Estrela"],e:"O meteoro é o brilho no céu. O pedaço que chega ao chão é o meteorito."},
+ {p:["Sou uma camada da Terra.","Sou feito principalmente de ferro e níquel.","Fico bem no centro, como o caroço de um pêssego."],r:"Núcleo",o:["Crosta","Manto","Atmosfera"],e:"O núcleo é a camada mais de dentro da Terra."},
+ {p:["Sou uma camada da Terra.","Sou a camada de fora.","É em cima de mim que nós vivemos."],r:"Crosta",o:["Núcleo","Manto","Troposfera"],e:"A crosta é a camada mais de fora da Terra."},
+ {p:["Sou invisível, mas envolvo toda a Terra.","Tenho cinco camadas.","Muitos meteoros queimam em mim antes de chegar ao chão."],r:"Atmosfera",o:["Crosta","Núcleo","Oceano"],e:"A atmosfera é uma camada de gases que protege a Terra."},
+ {p:["Sou um instrumento.","Ajudo a ver de perto o que está muito longe.","O Hubble é um de nós e fica no espaço."],r:"Telescópio",o:["Sismógrafo","Termômetro","Régua"],e:"O telescópio ajuda a observar os astros."},
+ {p:["Sou um aparelho.","Fico atento aos tremores da Terra.","Registro os terremotos."],r:"Sismógrafo",o:["Telescópio","Luneta","Relógio"],e:"O sismógrafo mede e registra os tremores da Terra."},
+ {p:["Sou um movimento da Terra.","Duro cerca de 24 horas.","Por minha causa existem o dia e a noite."],r:"Rotação",o:["Translação","Erosão","Eclipse"],e:"Rotação é o giro da Terra em torno de si mesma."},
+ {p:["Sou um movimento da Terra.","Duro um ano inteiro.","Sou a volta da Terra em torno do Sol."],r:"Translação",o:["Rotação","Erosão","Intemperismo"],e:"Translação é a volta da Terra em torno do Sol."},
+ {p:["Sou um grupo de estrelas.","Apareço na bandeira do Brasil.","Ajudo a encontrar o Sul."],r:"Cruzeiro do Sul",o:["Ursa Maior","Via Láctea","Sistema Solar"],e:"O Cruzeiro do Sul é uma constelação que ajuda a achar o Sul."},
+ {p:["Sou um tipo de solo.","Sou escuro e macio.","Tenho muitos restos de plantas e animais e sou muito fértil."],r:"Humoso",o:["Arenoso","Argiloso","Calcário"],e:"O solo humoso é fértil por causa dos restos de seres vivos."},
+ {p:["Sou um tipo de solo.","Apareço na praia e no deserto.","A água passa por mim bem depressa, e eu seco rápido."],r:"Arenoso",o:["Humoso","Argiloso","Calcário"],e:"O solo arenoso tem muita areia e segura pouca água."},
+ {p:["Sou um tipo de solo.","Seguro muita água.","A terra roxa, boa para plantar café, é do meu tipo."],r:"Argiloso",o:["Arenoso","Humoso","Calcário"],e:"O solo argiloso segura muita água. A terra roxa é argilosa."},
+ {p:["Sou um processo que acontece no solo.","A chuva, o vento e os rios podem me causar.","Desgasto o solo e levo pedaços dele embora."],r:"Erosão",o:["Permeabilidade","Compostagem","Rotação"],e:"Erosão é o desgaste e o transporte do solo."},
+ {p:["Vivi há muito tempo e estudei o céu.","Por volta de 1609, aperfeiçoei a luneta.","Vi crateras e montanhas na Lua."],r:"Galileu Galilei",o:["Yuri Gagarin","Isaac Newton","Eratóstenes"],e:"Galileu usou a luneta para observar os astros."},
+ {p:["Fui ao espaço numa nave.","Olhei pela janela e vi o nosso planeta.","Eu disse: “Vejo a Terra. Ela é azul”."],r:"Yuri Gagarin",o:["Galileu Galilei","Aristarco de Samos","Isaac Newton"],e:"Yuri Gagarin viu a Terra azul do espaço."}
+],
+VM:[
+ {t:"A Terra é o terceiro planeta a partir do Sol.",v:true,e:"Mercúrio, Vênus e depois a Terra."},
+ {t:"Mercúrio é o maior planeta do Sistema Solar.",v:false,e:"Mercúrio é o mais perto do Sol. O maior é Júpiter."},
+ {t:"A Lua tem luz própria.",v:false,e:"A Lua reflete a luz do Sol."},
+ {t:"Hoje, Plutão é chamado de planeta anão.",v:true,e:"Plutão é um planeta anão."},
+ {t:"O núcleo é a camada mais de fora da Terra.",v:false,e:"A camada de fora é a crosta. O núcleo fica no centro."},
+ {t:"No ar, existe mais nitrogênio do que oxigênio.",v:true,e:"O nitrogênio é o gás em maior quantidade no ar."},
+ {t:"A chuva acontece na troposfera, a camada mais baixa da atmosfera.",v:true,e:"É na troposfera que acontecem a chuva e os fenômenos do clima."},
+ {t:"O Sol aparece de manhã do lado oeste.",v:false,e:"O Sol aparece do lado leste e se põe do lado oeste."},
+ {t:"No outono, muitas árvores perdem as folhas.",v:true,e:"O outono é a estação em que as folhas caem."},
+ {t:"Quando é verão no Brasil, também é verão na Espanha.",v:false,e:"A Espanha fica no hemisfério Norte: lá é inverno."},
+ {t:"As estrelas de uma constelação estão grudadinhas umas nas outras.",v:false,e:"Elas só parecem perto. As linhas que as ligam são imaginárias."},
+ {t:"Um centímetro de solo pode levar centenas de anos para se formar.",v:true,e:"Pode levar até 400 anos!"},
+ {t:"O asfalto deixa a água da chuva entrar no solo.",v:false,e:"O asfalto é impermeável: a água não passa."},
+ {t:"Minhocas ajudam a deixar o solo fofo.",v:true,e:"As minhocas cavam túneis e deixam o solo fofo."},
+ {t:"Pilhas usadas podem ser jogadas no quintal sem problema.",v:false,e:"Pilhas contaminam o solo. Devem ir para um posto de coleta."},
+ {t:"As raízes das árvores ajudam a segurar o solo no lugar.",v:true,e:"Sem árvores, a chuva e o vento levam o solo embora."},
+ {t:"O solo arenoso segura muita água.",v:false,e:"No solo arenoso, a água escorre depressa."},
+ {t:"A Lua pode ser vista durante o dia.",v:true,e:"Às vezes, vemos a Lua no céu de dia."}
+],
+IN:[
+ {t:"Qual NÃO é um planeta?",i:["Sol","Marte","Júpiter","Vênus"],e:"O Sol é uma estrela."},
+ {t:"Qual NÃO é uma camada da Terra?",i:["Troposfera","Crosta","Manto","Núcleo"],e:"A troposfera é uma camada da atmosfera."},
+ {t:"Qual NÃO é um planeta rochoso?",i:["Saturno","Mercúrio","Vênus","Marte"],e:"Saturno é um planeta gasoso."},
+ {t:"Qual NÃO é um tipo de solo que estudamos?",i:["Asfalto","Arenoso","Humoso","Argiloso"],e:"Asfalto é uma cobertura feita pelo ser humano, não um tipo de solo."},
+ {t:"Qual NÃO serve para observar o céu?",i:["Sismógrafo","Luneta","Telescópio","Radiotelescópio"],e:"O sismógrafo registra tremores da Terra."},
+ {t:"Qual NÃO é uma estação do ano?",i:["Translação","Verão","Outono","Primavera"],e:"Translação é o movimento da Terra em volta do Sol."},
+ {t:"Qual NÃO causa erosão?",i:["Plantar árvores","Chuva forte","Vento","Desmatamento"],e:"Plantar árvores protege o solo contra a erosão."},
+ {t:"Qual NÃO contamina o solo?",i:["Folhas secas","Pilhas","Óleo de cozinha","Agrotóxico em excesso"],e:"Folhas secas se decompõem e viram adubo."},
+ {t:"Qual NÃO é um astro?",i:["Nuvem","Estrela","Cometa","Planeta"],e:"A nuvem fica na atmosfera da Terra. Ela não é um astro."}
+],
+OR:[
+ {t:"Do MAIS PERTO para o MAIS LONGE do Sol:",i:["Mercúrio","Vênus","Terra","Marte"],e:"Mercúrio, Vênus, Terra e Marte."},
+ {t:"Camadas da Terra, de FORA para DENTRO:",i:["Crosta","Manto","Núcleo"],e:"Crosta, manto e núcleo."},
+ {t:"Como observamos o céu ao longo do tempo:",i:["A olho nu","Luneta de Galileu","Telescópio espacial Hubble"],e:"Primeiro a olho nu, depois a luneta e, hoje, telescópios no espaço."},
+ {t:"Como uma rocha vira solo:",i:["Rocha grande","Rocha rachada pelo sol, pela chuva e pelo frio","Pedacinhos de rocha","Solo"],e:"O intemperismo quebra a rocha em pedacinhos, que formam o solo."},
+ {t:"O caminho da contaminação do solo:",i:["Pilha jogada no chão","Chuva","Substâncias entram no solo","Chegam ao rio"],e:"A chuva leva as substâncias para dentro do solo e até os rios."},
+ {t:"Estações do ano, começando pelo verão:",i:["Verão","Outono","Inverno","Primavera"],e:"Verão, outono, inverno e primavera."}
+]},
+g:{
+QS:[
+ {p:["Sou uma enorme reserva de água doce.","Fico escondido debaixo da terra.","Meu nome lembra um povo indígena."],r:"Aquífero Guarani",o:["Rio Tietê","Usina de Itaipu","Sistema Cantareira"],e:"O Aquífero Guarani é uma enorme reserva de água debaixo da terra."},
+ {p:["Sou uma usina hidrelétrica.","Fico na fronteira entre o Brasil e o Paraguai.","Meu nome quer dizer “pedra na qual a água faz barulho”."],r:"Itaipu",o:["Ilha Solteira","Aquífero Guarani","Rio Doce"],e:"Itaipu é uma usina entre o Brasil e o Paraguai."},
+ {p:["Sou uma vegetação.","Fico na beira dos rios.","Protejo o rio como os cílios protegem os olhos."],r:"Mata ciliar",o:["Pasto","Horta","Deserto"],e:"Sem mata ciliar, a terra cai no rio e ele fica raso."},
+ {p:["Sou um rio do estado de São Paulo.","Atravesso a capital paulista.","Já apareci nas notícias por causa da mancha de poluição."],r:"Rio Tietê",o:["Rio Doce","Aquífero Guarani","Rio Paraná"],e:"O Rio Tietê sofre com a poluição."},
+ {p:["Sou um lugar para onde vai o lixo.","Fico a céu aberto, sem nenhum cuidado.","Atraio ratos e insetos e contamino a água."],r:"Lixão",o:["Aterro sanitário","Usina de reciclagem","Composteira"],e:"O lixão é perigoso para a saúde e para o ambiente."},
+ {p:["Também recebo lixo.","Sou preparado com cuidado.","Cubro o lixo com camadas de terra."],r:"Aterro sanitário",o:["Lixão","Estação de esgoto","Feira"],e:"No aterro sanitário, o lixo é coberto com camadas de terra."},
+ {p:["Sou um jeito de cuidar dos restos orgânicos.","Cascas de frutas e folhas secas entram em mim.","No final, viro adubo para a horta."],r:"Compostagem",o:["Reciclagem","Queimada","Lixão"],e:"A compostagem transforma restos orgânicos em adubo."},
+ {p:["Sou um tipo de bairro.","Tenho fábricas e grandes galpões.","Posso ter barulho e poluição do ar."],r:"Bairro industrial",o:["Bairro residencial","Bairro comercial","Zona rural"],e:"No bairro industrial ficam as fábricas."},
+ {p:["Sou um tipo de bairro.","Tenho muitas lojas, padarias e restaurantes.","Tenho mais movimento de dia, quando as lojas estão abertas."],r:"Bairro comercial",o:["Bairro industrial","Bairro residencial","Zona rural"],e:"O bairro comercial é cheio de lojas."},
+ {p:["Sou uma representação.","Mostro um lugar em tamanho bem pequeno.","Posso ser feita com caixinhas, rolinhos e palitos."],r:"Maquete",o:["Mapa-múndi","Imagem de satélite","Globo terrestre"],e:"A maquete representa um lugar em tamanho pequeno."},
+ {p:["Sou uma foto.","Sou tirada lá do alto, do espaço.","Mostro onde as florestas foram desmatadas."],r:"Imagem de satélite",o:["Maquete","Desenho","Globo terrestre"],e:"As imagens de satélite ajudam a proteger as florestas."},
+ {p:["Sou um dos Rs.","Dou um novo uso para um objeto.","Uma garrafa PET que vira vaso de planta sou eu!"],r:"Reutilizar",o:["Reciclar","Recusar","Reduzir"],e:"Reutilizar é usar de novo, de outro jeito."},
+ {p:["Sou um dos Rs.","Sou o primeiro da lista para evitar lixo.","Quem diz “não, obrigado” para um canudinho de plástico está me praticando."],r:"Recusar",o:["Reciclar","Reutilizar","Reparar"],e:"Recusar evita que o lixo seja produzido."},
+ {p:["Sou uma atitude.","Antes de comprar, pergunto: “Eu preciso mesmo disto?”.","Penso no planeta e evito o desperdício."],r:"Consumo consciente",o:["Propaganda","Desperdício","Promoção"],e:"Consumo consciente é comprar só o que precisa."},
+ {p:["Sou uma estrutura de concreto.","Seguro a água de uma usina hidrelétrica.","Em 2015, uma de mineração se rompeu em Mariana."],r:"Barragem",o:["Turbina","Aterro","Ponte"],e:"A barragem segura a água. Em Mariana, a lama atingiu o Rio Doce."}
+],
+VM:[
+ {t:"A maior parte da água do planeta é salgada.",v:true,e:"Cerca de 97% da água do planeta é salgada."},
+ {t:"No Brasil, a maior parte da energia elétrica vem das usinas hidrelétricas.",v:true,e:"As hidrelétricas usam a força da água."},
+ {t:"Todas as pessoas do mundo têm água tratada em casa.",v:false,e:"Muitas pessoas ainda não têm acesso à água tratada."},
+ {t:"A agricultura é o setor que mais usa água no Brasil.",v:true,e:"A agricultura usa muita água para irrigar."},
+ {t:"Economizar energia também ajuda a economizar água.",v:true,e:"As usinas hidrelétricas precisam de água nas barragens."},
+ {t:"Lixão e aterro sanitário são a mesma coisa.",v:false,e:"No aterro, o lixo é coberto com terra. No lixão, fica a céu aberto."},
+ {t:"Papel higiênico usado pode ir para a reciclagem.",v:false,e:"Ele é um rejeito e não pode ser reciclado."},
+ {t:"A garrafa de vidro vai na lixeira verde.",v:true,e:"Verde é a cor do vidro."},
+ {t:"A latinha de refrigerante vai na lixeira azul.",v:false,e:"Metal vai na lixeira amarela. A azul é do papel."},
+ {t:"O símbolo da reciclagem tem 3 setas.",v:true,e:"São 3 setas formando um triângulo."},
+ {t:"Trocar de celular toda vez que sai um modelo novo é consumo consciente.",v:false,e:"Isso é consumo inconsciente."},
+ {t:"O lixo jogado na rua pode entupir os bueiros e causar enchentes.",v:true,e:"Por isso, lixo vai sempre na lixeira."},
+ {t:"Só o ser humano causa impactos ambientais.",v:false,e:"Fenômenos naturais, como secas e chuvas fortes, também causam."},
+ {t:"A bicicleta polui menos do que o carro.",v:true,e:"A bicicleta não solta fumaça."},
+ {t:"Um mesmo bairro pode ter casas e lojas.",v:true,e:"Muitos bairros misturam casas e comércio."},
+ {t:"As queimadas são permitidas no Brasil.",v:false,e:"As queimadas são proibidas."},
+ {t:"A água da torneira já passou por uma estação de tratamento.",v:true,e:"Na estação, a água é limpa para poder ser bebida."}
+],
+IN:[
+ {t:"Qual NÃO vai para a reciclagem?",i:["Papel higiênico usado","Latinha","Garrafa PET","Caixa de papelão"],e:"Papel higiênico usado é rejeito."},
+ {t:"Qual NÃO é um dos Rs?",i:["Rasgar","Reduzir","Reutilizar","Reciclar"],e:"Rasgar não evita lixo!"},
+ {t:"Qual NÃO é um resíduo orgânico?",i:["Garrafa PET","Casca de banana","Borra de café","Folhas secas"],e:"A garrafa PET é de plástico."},
+ {t:"Qual atitude NÃO economiza água?",i:["Lavar a calçada com a mangueira","Fechar a torneira ao escovar os dentes","Tomar banho rápido","Usar a água da máquina para lavar o quintal"],e:"Lavar a calçada com mangueira desperdiça muita água."},
+ {t:"Qual NÃO produz energia elétrica nas usinas?",i:["Plástico","Água","Vento","Sol"],e:"Água, vento e Sol são fontes de energia."},
+ {t:"Qual NÃO é um impacto ambiental ruim?",i:["Plantar mudas na beira do rio","Desmatamento","Rio poluído","Queimada"],e:"Plantar mudas protege o rio."},
+ {t:"Qual NÃO é consumo consciente?",i:["Comprar só porque o amigo comprou","Fazer lista antes do mercado","Levar sacola reutilizável","Doar roupas que não servem"],e:"Comprar sem precisar não é consumo consciente."},
+ {t:"Qual NÃO é uma representação cartográfica?",i:["Selfie","Mapa","Globo terrestre","Imagem de satélite"],e:"Mapas, globos e imagens de satélite representam lugares."}
+],
+OR:[
+ {t:"O caminho da água até a torneira:",i:["Manancial (rio ou represa)","Estação de tratamento","Canos","Torneira de casa"],e:"A água sai do manancial, é tratada e chega pelos canos."},
+ {t:"Os Rs: do que evita MAIS lixo para o que evita MENOS:",i:["Recusar","Reduzir","Reutilizar","Reciclar"],e:"Recusar, reduzir, reutilizar e reciclar."},
+ {t:"O problema do desmatamento perto do rio:",i:["Corte das árvores da beira do rio","A terra cai dentro do rio","O rio fica raso"],e:"Sem mata ciliar, o rio fica raso e pode secar."},
+ {t:"O caminho de uma toalha de algodão:",i:["Plantação de algodão","Indústria","Loja","Nossa casa"],e:"Do campo, para a indústria, para a loja e para casa."},
+ {t:"Do MAIOR para o MENOR:",i:["Cidade","Bairro","Quarteirão","Casa"],e:"A cidade tem bairros, o bairro tem quarteirões e o quarteirão tem casas."}
+]},
+h:{
+QS:[
+ {p:["Sou um lugar no centro de São Paulo.","Guardo a memória do começo da cidade.","Foi aqui que os padres jesuítas fundaram São Paulo, em 1554."],r:"Pátio do Colégio",o:["MASP","Avenida Paulista","Museu do Ipiranga"],e:"O Pátio do Colégio guarda a memória da fundação de São Paulo."},
+ {p:["Sou um museu de São Paulo.","Fico na Avenida Paulista.","Pareço flutuar, apoiado em apenas quatro pilares."],r:"MASP",o:["Pátio do Colégio","Museu do Ipiranga","Jardim Botânico"],e:"O MASP foi inaugurado em 1947."},
+ {p:["Sou uma avenida de São Paulo.","Fui inaugurada em 1891.","Aos domingos, uma parte de mim vira espaço de lazer."],r:"Avenida Paulista",o:["Praça da Sé","Pátio do Colégio","Marco zero"],e:"A Avenida Paulista fecha para carros aos domingos."},
+ {p:["Sou um meio de transporte.","Ando sobre trilhos, quase sempre debaixo da terra.","No Brasil, cheguei primeiro em São Paulo."],r:"Metrô",o:["Bonde","Ônibus","Carroça"],e:"O primeiro teste do metrô em São Paulo foi em 1972."},
+ {p:["Sou um meio de transporte antigo.","Andava sobre trilhos pelas ruas da cidade.","No começo, eu era puxado por burros."],r:"Bonde",o:["Metrô","Ônibus","Avião"],e:"O bonde puxado por burros chegou por volta de 1872."},
+ {p:["Sou um objeto feito de palha.","Fui criado pelos povos indígenas.","Espremo o líquido venenoso da mandioca brava."],r:"Tipiti",o:["Maraca","Berimbau","Kente"],e:"O tipiti tira o líquido venenoso da mandioca brava."},
+ {p:["Sou um instrumento musical.","Tenho origem africana.","Sou muito usado na capoeira."],r:"Berimbau",o:["Maraca","Piano","Violino"],e:"O berimbau é de origem africana."},
+ {p:["Sou um instrumento musical.","Faço barulho quando me chacoalham.","Sou o chocalho dos povos Guarani."],r:"Maraca",o:["Berimbau","Tipiti","Flauta"],e:"As maracas são chocalhos."},
+ {p:["Sou um tecido muito colorido.","Tenho desenhos geométricos.","Sou feito pelos povos Ewe e Ashanti, na África."],r:"Kente",o:["Tipiti","Kraal","Adumu"],e:"Kente quer dizer “cesta”, por causa da trama."},
+ {p:["Sou um lugar da África.","Sou um deserto enorme.","Divido a África em duas partes."],r:"Saara",o:["Amazônia","Mata Atlântica","Kraal"],e:"O deserto do Saara divide a África em duas partes."},
+ {p:["Sou uma planta cultivada no campo.","Fiz muitas cidades do interior paulista crescerem.","Para me levar até os portos, construíram ferrovias."],r:"Café",o:["Cana-de-açúcar","Laranja","Mandioca"],e:"O café trouxe ferrovias e fez as cidades crescerem."},
+ {p:["Sou uma máquina do campo.","Fui um dos primeiros equipamentos tecnológicos da agricultura.","Ajudo a preparar a terra para plantar."],r:"Trator",o:["Drone","Metrô","Bonde"],e:"O trator mudou o trabalho no campo."},
+ {p:["Sou uma profissão antiga.","Eu entregava leite de casa em casa.","Hoje, quase desapareci."],r:"Leiteiro",o:["Entregador por aplicativo","Desenvolvedor de aplicativos","Agricultor"],e:"A profissão de leiteiro quase desapareceu."},
+ {p:["Somos dois irmãos franceses.","Inventamos o cinematógrafo.","Fizemos a primeira exibição pública de um filme, em Paris, em 1895."],r:"Irmãos Lumière",o:["Charlie Chaplin","Galileu Galilei","D. João VI"],e:"Os irmãos Lumière deram origem ao cinema."},
+ {p:["Sou um ator.","Fiquei famoso no cinema mudo.","Fazia todos rirem só com gestos e expressões."],r:"Charlie Chaplin",o:["Irmãos Lumière","Yuri Gagarin","D. João VI"],e:"Chaplin é um dos atores mais famosos do cinema mudo."},
+ {p:["Sou um serviço essencial.","Sou o primeiro hospital do Brasil.","Fui construído em Santos, em 1543."],r:"Santa Casa",o:["Sistema Cantareira","Usina de Itaipu","Pátio do Colégio"],e:"A Santa Casa de Santos é de 1543."},
+ {p:["Fui criado em São Paulo.","Sou um grande sistema de represas e canos.","Levo água para cerca de 8 milhões de pessoas."],r:"Sistema Cantareira",o:["Usina de Itaipu","Aquífero Guarani","Rio Tietê"],e:"O Sistema Cantareira abastece milhões de pessoas."},
+ {p:["Sou um lugar cheio de plantas.","Fui fundado por D. João VI, em 1808.","Ajudo a pesquisar e proteger as plantas."],r:"Jardim Botânico do Rio de Janeiro",o:["MASP","Pátio do Colégio","Museu do Ipiranga"],e:"Jardins botânicos pesquisam e protegem as plantas."}
+],
+VM:[
+ {t:"São Paulo faz aniversário em 25 de janeiro.",v:true,e:"A cidade foi fundada em 25 de janeiro de 1554."},
+ {t:"Todos os povos indígenas do Brasil falam a mesma língua.",v:false,e:"Existem 274 línguas indígenas no Brasil (Censo de 2022)."},
+ {t:"O Dia dos Povos Indígenas é 19 de abril.",v:true,e:"19 de abril é o Dia dos Povos Indígenas."},
+ {t:"A África é um único país.",v:false,e:"A África é um continente com mais de 50 países."},
+ {t:"Mandioca, pipoca e jabuti são palavras de origem indígena.",v:true,e:"Muitas palavras do português vêm de línguas indígenas."},
+ {t:"Caçula, moleque e cafuné são palavras de origem africana.",v:true,e:"Muitas palavras do português vêm de línguas africanas."},
+ {t:"Os primeiros filmes tinham som e eram coloridos.",v:false,e:"Os primeiros filmes eram mudos e em preto e branco."},
+ {t:"O metrô chegou a São Paulo antes do bonde puxado por burros.",v:false,e:"O bonde veio por volta de 1872. O metrô, só em 1972."},
+ {t:"Praças e parques são espaços públicos.",v:true,e:"Espaços públicos são de todas as pessoas."},
+ {t:"O shopping é um espaço público.",v:false,e:"O shopping é um espaço privado, com regras dos donos."},
+ {t:"O lazer é um direito de todas as pessoas.",v:true,e:"No campo e na cidade."},
+ {t:"Antigamente, o trabalho no campo era feito à mão e com a ajuda de animais.",v:true,e:"Depois vieram as máquinas, como o trator."},
+ {t:"O campo e a cidade não precisam um do outro.",v:false,e:"O campo e a cidade dependem um do outro."},
+ {t:"Hoje, muitas pessoas que moram no campo usam internet e celular.",v:true,e:"A tecnologia também chegou ao campo."},
+ {t:"A primeira escola do Brasil foi construída em Salvador, na Bahia.",v:true,e:"Foi em 1550."},
+ {t:"O capim-braquiária é uma planta nativa do Brasil.",v:false,e:"Ele veio da África: é uma planta exótica."},
+ {t:"O Pátio do Colégio fica no centro de São Paulo.",v:true,e:"Ele guarda a memória do começo da cidade."}
+],
+IN:[
+ {t:"Qual palavra NÃO é de origem indígena?",i:["Cafuné","Mandioca","Pipoca","Jabuti"],e:"Cafuné é de origem africana."},
+ {t:"Qual NÃO é um espaço público?",i:["Shopping","Praça","Parque","Calçada"],e:"O shopping é um espaço privado."},
+ {t:"Qual NÃO é um serviço essencial que estudamos?",i:["Cabeleireiro","Hospital","Escola","Água encanada"],e:"Saúde, educação e água são serviços essenciais."},
+ {t:"Qual NÃO é uma forma de lazer?",i:["Pagar as contas","Empinar pipa","Passear no parque","Brincar de amarelinha"],e:"Lazer é tempo para descansar e se divertir."},
+ {t:"Qual NÃO é uma profissão que surgiu com a internet?",i:["Leiteiro","Entregador por aplicativo","Desenvolvedor de aplicativos","Vendedor de loja virtual"],e:"O leiteiro é uma profissão antiga."},
+ {t:"Qual destes NÃO é um jeito antigo de ver filmes?",i:["Streaming","Cinema mudo","Fita VHS","Filme em preto e branco"],e:"O streaming, pela internet, é o mais novo."},
+ {t:"Qual NÃO é um lugar de São Paulo que estudamos?",i:["Deserto do Saara","Pátio do Colégio","MASP","Avenida Paulista"],e:"O Saara fica na África."},
+ {t:"Qual NÃO é uma atividade econômica do campo?",i:["Venda de roupas no shopping","Produção de leite","Plantação de café","Criação de gado"],e:"O comércio no shopping é uma atividade da cidade."}
+],
+OR:[
+ {t:"Do MAIS ANTIGO para o MAIS NOVO, em São Paulo:",i:["Fundação da cidade (1554)","Avenida Paulista (1891)","MASP (1947)"],e:"1554, 1891 e 1947."},
+ {t:"As formas de ver filmes ao longo do tempo:",i:["Cinema mudo","Cinema com som","Fita VHS","Streaming"],e:"Do cinema mudo até o streaming."},
+ {t:"Serviços no Brasil, do mais antigo ao mais novo:",i:["Primeiro hospital (1543)","Primeira escola (1550)","Iluminação elétrica (1879)","Metrô (1972)"],e:"1543, 1550, 1879 e 1972."},
+ {t:"Do campo até a mesa:",i:["Laranja colhida no campo","Suco feito na fábrica","Venda no mercado","Suco na nossa casa"],e:"Agricultura, indústria, comércio e consumo."},
+ {t:"Jardins botânicos, do mais antigo ao mais novo:",i:["Belém (1798)","Rio de Janeiro (1808)","São Paulo (1928)"],e:"1798, 1808 e 1928."}
+]}
+};
+
+/* ---------- Matemática: desafios criados na hora ---------- */
+function drawClock(h,m){
+  let s=`<circle cx="130" cy="130" r="118" fill="#FFFDF6" stroke="#1C2433" stroke-width="8"/>`;
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?104:96,r2=110;s+=`<line x1="${130+r1*Math.sin(a)}" y1="${130-r1*Math.cos(a)}" x2="${130+r2*Math.sin(a)}" y2="${130-r2*Math.cos(a)}" stroke="#1C2433" stroke-width="${i%5?2:5}"/>`;}
+  for(let k=1;k<=12;k++){const a=k*30*Math.PI/180;s+=`<text x="${130+80*Math.sin(a)}" y="${130-80*Math.cos(a)+11}" text-anchor="middle" font-size="30" font-weight="700" fill="#1C2433" font-family="Atkinson Hyperlegible,sans-serif">${k}</text>`;}
+  const ah=((h%12)+m/60)*30*Math.PI/180,am=m*6*Math.PI/180;
+  s+=`<line x1="130" y1="130" x2="${130+56*Math.sin(ah)}" y2="${130-56*Math.cos(ah)}" stroke="#D9477A" stroke-width="12" stroke-linecap="round"/><line x1="130" y1="130" x2="${130+92*Math.sin(am)}" y2="${130-92*Math.cos(am)}" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/><circle cx="130" cy="130" r="9" fill="#1C2433"/>`;
+  return svg(260,260,s,"Relógio de ponteiros");
+}
+const NOTE_COL={200:"#7FA6C9",500:"#A985C9",1000:"#E07A6A",2000:"#F2B33D",5000:"#C98A4A"};
+function drawMoney(items){
+  let x=10,y=10,s="",rowH=0;const W=480;
+  for(const v of items){
+    if(v>=200){if(x+150>W){x=10;y+=rowH+12;rowH=0;}
+      s+=`<rect x="${x}" y="${y}" width="140" height="70" rx="8" fill="${NOTE_COL[v]}" stroke="#1C2433" stroke-width="3"/><text x="${x+70}" y="${y+46}" text-anchor="middle" font-size="28" font-weight="800" fill="#1C2433" font-family="Baloo 2,sans-serif">R$ ${v/100}</text>`;x+=150;rowH=Math.max(rowH,70);}
+    else{if(x+72>W){x=10;y+=rowH+12;rowH=0;}
+      const fill=v===5?"#C8814A":(v===100||v===25||v===10)?"#E8C25A":"#C9CED6";
+      s+=`<circle cx="${x+32}" cy="${y+35}" r="31" fill="${fill}" stroke="#1C2433" stroke-width="3"/><text x="${x+32}" y="${y+43}" text-anchor="middle" font-size="${v===100?17:19}" font-weight="800" fill="#1C2433" font-family="Baloo 2,sans-serif">${v===100?"R$ 1":v+"¢"}</text>`;x+=72;rowH=Math.max(rowH,70);}
+  }
+  return svg(W,y+rowH+10,s,"Cédulas e moedas");
+}
+const hm=(h,m)=>`${h}h${m?String(m).padStart(2,"0"):""}`;
+const M_QS=[
+ {p:["Sou uma figura espacial.","Não consigo rolar.","Tenho 6 faces quadradas, todas iguais, como um dado."],r:"Cubo",o:["Esfera","Cilindro","Pirâmide"],e:"O cubo tem 6 faces quadradas."},
+ {p:["Sou uma figura espacial.","Rolo para todos os lados.","Pareço uma bola de futebol."],r:"Esfera",o:["Cubo","Cone","Cilindro"],e:"A esfera é toda arredondada."},
+ {p:["Sou uma figura espacial.","Rolo, mas também consigo ficar em pé.","Pareço uma lata de refrigerante."],r:"Cilindro",o:["Esfera","Cone","Cubo"],e:"O cilindro tem duas bases redondas."},
+ {p:["Sou uma figura espacial.","Tenho uma base redonda e uma ponta.","Pareço uma casquinha de sorvete."],r:"Cone",o:["Cilindro","Pirâmide","Esfera"],e:"O cone tem base redonda e uma ponta."},
+ {p:["Sou uma figura espacial.","Não rolo e tenho uma ponta lá em cima.","Minhas faces de lado são triângulos."],r:"Pirâmide",o:["Cone","Cubo","Cilindro"],e:"A pirâmide tem faces triangulares."},
+ {p:["Sou uma figura plana.","Sou a figura plana com menos lados.","Tenho 3 lados e 3 vértices."],r:"Triângulo",o:["Quadrado","Círculo","Retângulo"],e:"O triângulo tem 3 lados."},
+ {p:["Sou uma figura plana.","Tenho 4 lados e 4 vértices.","Dois lados são compridos e dois são curtos, como uma porta."],r:"Retângulo",o:["Quadrado","Triângulo","Pentágono"],e:"O retângulo tem 4 lados, dois a dois iguais."},
+ {p:["Sou uma figura plana.","Não tenho lados retos nem vértices.","Sou redondo, como o contorno de uma moeda."],r:"Círculo",o:["Triângulo","Quadrado","Hexágono"],e:"O círculo não tem lados retos."},
+ {p:["Sou uma figura plana.","Tenho mais de 5 lados.","Tenho 6 lados, como os favos de mel das abelhas."],r:"Hexágono",o:["Pentágono","Quadrado","Triângulo"],e:"O hexágono tem 6 lados."},
+ {p:["Sou uma unidade de medida.","Meço massa.","Valho 1 000 gramas."],r:"Quilograma",o:["Litro","Metro","Centímetro"],e:"1 kg = 1 000 g."},
+ {p:["Sou uma unidade de medida.","Meço capacidade, como a de uma garrafa.","Valho 1 000 mililitros."],r:"Litro",o:["Quilograma","Metro","Grama"],e:"1 L = 1 000 mL."},
+ {p:["Sou uma unidade de medida.","Meço comprimento.","Valho 100 centímetros."],r:"Metro",o:["Litro","Quilograma","Mililitro"],e:"1 m = 100 cm."},
+ {p:["Sou uma medida de tempo.","Sou menor que uma hora.","Uma hora tem 60 de mim."],r:"Minuto",o:["Dia","Mês","Ano"],e:"1 hora = 60 minutos."},
+ {p:["Sou um grupo de unidades.","Sou menor que uma centena.","Valho 10 unidades."],r:"Dezena",o:["Centena","Unidade de milhar","Dúzia"],e:"1 dezena = 10 unidades."}
+];
+function mathQS(){
+  if(Math.random()<.5) return Object.assign({},pick(M_QS),{id:"m-QS-fixo"});
+  const base=ri(1,9)*100+ri(0,9)*10,par=Math.random()<.5;
+  const cand=[];for(let k=1;k<10;k++)if((k%2===0)===par)cand.push(base+k);
+  const ans=pick(cand),others=shuf(cand.filter(x=>x!==ans)).slice(0,3);
+  const c3=pick([`Meu algarismo das unidades é ${ans%10}.`,`Se você me somar com 1, dá ${fmt(ans+1)}.`,`Sou ${ans%10} ${ans%10===1?"unidade":"unidades"} maior que ${fmt(base)}.`]);
+  return {p:[`Sou um número ${par?"PAR":"ÍMPAR"}.`,`Estou entre ${fmt(base)} e ${fmt(base+10)}.`,c3],r:fmt(ans),o:others.map(fmt),e:`O número é ${fmt(ans)}: ${par?"par":"ímpar"}, entre ${fmt(base)} e ${fmt(base+10)}, com ${ans%10} unidades.`,id:"m-QS-num"};
+}
+function mathVM(){
+  const k=ri(0,6);
+  if(k===0){let a,b;do{const c=ri(1,9),d=ri(0,9),u=ri(0,9);a=c*100+d*10+u;b=c*100+u*10+d;}while(a===b);const tr=Math.random()<.5,big=Math.max(a,b),sm=Math.min(a,b);const [x,y]=tr?[big,sm]:[sm,big];
+    return {t:`${fmt(x)} é MAIOR que ${fmt(y)}.`,v:tr,e:`${fmt(big)} é maior que ${fmt(sm)}: comparamos centenas, depois dezenas.`};}
+  if(k===1){const a=ri(2,9),b=ri(2,10),p=a*b,tr=Math.random()<.5,sh=tr?p:p+pick([a,-a,1,-1,10]);return {t:`${a} × ${b} = ${sh}`,v:tr,e:`${a} × ${b} = ${p}.`};}
+  if(k===2){const P=[[2,"A metade"],[3,"A terça parte"],[4,"A quarta parte"],[10,"A décima parte"]],[d,nm]=pick(P),q=ri(2,10),n=d*q,tr=Math.random()<.5,sh=tr?q:q+pick([1,2,-1]);return {t:`${nm} de ${n} é ${sh}.`,v:tr,e:`${n} ÷ ${d} = ${q}.`};}
+  if(k===3){const L=[["1 metro tem 100 centímetros.",true,"1 m = 100 cm."],["1 quilograma tem 100 gramas.",false,"1 kg = 1 000 g."],["Meia hora tem 30 minutos.",true,"Metade de 60 minutos é 30."],["1 litro tem 100 mililitros.",false,"1 L = 1 000 mL."],["2 metros têm 200 centímetros.",true,"2 × 100 = 200 cm."],["Uma semana tem 5 dias.",false,"Uma semana tem 7 dias."],["Um ano tem 12 meses.",true,"De janeiro a dezembro: 12 meses."],["Meio quilo é o mesmo que 500 gramas.",true,"Metade de 1 000 g é 500 g."]];const [t,v,e]=pick(L);return {t,v,e};}
+  if(k===4){const h=ri(1,12),m=pick([0,15,30,45]),tr=Math.random()<.5,sh=tr?hm(h,m):pick([hm(h%12+1,m),hm(h,(m+30)%60),hm(m?m/5:12,(h%12)*5)].filter(x=>x!==hm(h,m)));
+    return {t:`Este relógio marca ${sh}.`,v:tr,e:`O ponteiro pequeno marca ${h} e o grande marca ${m} minutos: ${hm(h,m)}.`,vis:drawClock(h,m)};}
+  if(k===5){const items=[pick([200,500,1000,2000]),pick([200,500,1000]),pick([100,50,25,10])].sort((a,b)=>b-a),tot=items.reduce((a,b)=>a+b,0),tr=Math.random()<.5,sh=tr?tot:tot+pick([100,-100,50,500]);
+    return {t:`Aqui há ${brl(sh)}.`,v:tr,e:`${items.map(brl).join(" + ")} = ${brl(tot)}.`,vis:drawMoney(items)};}
+  const n=ri(101,999),par=n%2===0,said=pick(["PAR","ÍMPAR"]);return {t:`${fmt(n)} é um número ${said}.`,v:(said==="PAR")===par,e:`${fmt(n)} termina em ${n%10}, então é ${par?"par":"ímpar"}.`};
+}
+function mathIN(){
+  const k=ri(0,4);
+  if(k===0){const odd=Math.random()<.5;const mk=o=>{let x;do{x=ri(12,98);}while((x%2===1)!==o);return x;};const s=new Set();while(s.size<3)s.add(mk(!odd));const intr=mk(odd);
+    return {t:`Três números são ${odd?"PARES":"ÍMPARES"}. Qual é o intruso?`,i:[String(intr),...[...s].map(String)],e:`${intr} é ${odd?"ímpar":"par"}: termina em ${intr%10}.`};}
+  if(k===1){const a=ri(2,5),b=ri(3,9),T=a*b,x=ri(1,T-1);const eq=[...new Set([`${a} × ${b}`,`${b} × ${a}`,`${x} + ${T-x}`,`${T-x} + ${x}`].concat(T%2===0?[`${T/2} + ${T/2}`]:[]))];const bad=pick([`${a} × ${b+1}`,`${a+1} × ${b}`,`${x} + ${T-x+1}`]);
+    return {t:`Três contas dão ${T}. Qual conta é a intrusa?`,i:[bad,...shuf(eq).slice(0,3)],e:`${bad} não dá ${T}.`};}
+  if(k===2){const pl=["Triângulo","Quadrado","Retângulo","Círculo","Pentágono","Hexágono"],sp=["Cubo","Esfera","Cilindro","Cone","Pirâmide"];const flat=Math.random()<.5;
+    const [main,other]=flat?[pl,sp]:[sp,pl];const intr=pick(other);return {t:`Três são figuras ${flat?"PLANAS":"ESPACIAIS"}. Qual é a intrusa?`,i:[intr,...shuf(main).slice(0,3)],e:`${intr} é uma figura ${flat?"espacial":"plana"}.`};}
+  if(k===3){const G=[["comprimento",["Metro","Centímetro","Quilômetro"]],["massa",["Quilograma","Grama"]],["capacidade",["Litro","Mililitro"]],["tempo",["Hora","Minuto","Dia","Semana"]]];
+    const g=pick(G.filter(x=>x[1].length>=3)),intr=pick(G.filter(x=>x!==g).flatMap(x=>x[1]));return {t:`Três unidades medem ${g[0]}. Qual é a intrusa?`,i:[intr,...shuf(g[1]).slice(0,3)],e:`${intr} não mede ${g[0]}.`};}
+  const c=ri(2,8),s=new Set();while(s.size<3)s.add(c*100+ri(0,99));let intr;do{intr=(c+pick([-1,1]))*100+ri(0,99);}while(s.has(intr));
+  return {t:`Três números têm ${c} centenas. Qual é o intruso?`,i:[fmt(intr),...[...s].map(fmt)],e:`${fmt(intr)} tem ${Math.floor(intr/100)} centenas.`};
+}
+function mathOR(){
+  const k=ri(0,3);
+  if(k===0){const c=ri(1,9),s=new Set();while(s.size<4)s.add(c*100+ri(0,99));const asc=Math.random()<.5,arr=[...s].sort((a,b)=>asc?a-b:b-a);
+    return {t:`Do ${asc?"MENOR para o MAIOR":"MAIOR para o MENOR"}:`,i:arr.map(fmt),e:arr.map(fmt).join(asc?" < ":" > ")+"."};}
+  if(k===1){const T=["1 minuto","1 hora","1 dia","1 semana","1 mês","1 ano"],st=ri(0,2);return {t:"Do tempo MAIS CURTO para o MAIS LONGO:",i:T.slice(st,st+4),e:T.slice(st,st+4).join(", ")+"."};}
+  if(k===2){const L=[[1,"1 cm"],[10,"10 cm"],[50,"50 cm"],[100,"1 metro"],[300,"3 metros"],[100000,"1 quilômetro"]],idx=shuf([0,1,2,3,4,5]).slice(0,4).sort((a,b)=>a-b);
+    return {t:"Do comprimento MENOR para o MAIOR:",i:idx.map(i=>L[i][1]),e:"Lembre: 1 metro = 100 cm e 1 km = 1 000 metros."};}
+  const s=new Set();while(s.size<4)s.add(ri(2,60)*50);const arr=[...s].sort((a,b)=>a-b);return {t:"Do valor MENOR para o MAIOR:",i:arr.map(brl),e:arr.map(brl).join(" < ")+"."};
+}
+
+/* =========================================================
+   regiões, formatos, estado
+   ========================================================= */
+const REG={
+  c:{nome:"Floresta",mat:"Ciências",ic:"🌳",cor:"#2FA36B"},
+  g:{nome:"Rios e Montanhas",mat:"Geografia",ic:"⛰️",cor:"#2D8FD5"},
+  h:{nome:"Vila Histórica",mat:"História",ic:"🏛️",cor:"#E0784A"},
+  m:{nome:"Cidade dos Números",mat:"Matemática",ic:"🔢",cor:"#8D5BD6"}
+};
+const FMT={QS:{ic:"🕵️",nm:"Quem sou eu?"},VM:{ic:"⚖️",nm:"Verdade ou mentira?"},IN:{ic:"🔍",nm:"Qual é o intruso?"},OR:{ic:"🔢",nm:"Ordem certa"}};
+const TEAM_DEF=[["Tucanos","🦜","#F5B700"],["Onças","🐆","#E5484D"],["Botos","🐬","#1FB5D6"],["Tatus","🦔","#F06BC0"],["Sapos","🐸","#7CCB3A"],["Corujas","🦉","#FF8A3D"]];
+const SIZES={24:[6,4],32:[8,4],40:[10,4]};
+const LS="ilha-dos-saberes-3ano-v1",LSU="ilha-dos-saberes-3ano-usados";
+let S={cfg:{n:4,names:TEAM_DEF.map(t=>t[0]),size:32,adj:true,time:0,voice:true},game:null};
+let hist=[],soundOn=true,busy=false;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem(LS)||"null");if(x&&x.cfg){S.cfg=Object.assign(S.cfg,x.cfg);S.game=x.game||null;}}catch(e){}}
+let USED=new Set();try{USED=new Set(JSON.parse(localStorage.getItem(LSU)||"[]"));}catch(e){}
+function saveUsed(){try{localStorage.setItem(LSU,JSON.stringify([...USED]));}catch(e){}}
+
+/* sorteia um desafio para a região (attack = sem "verdade ou mentira") */
+function makeChallenge(s,attack){
+  let fmts=attack?["QS","IN","OR"]:["QS","QS","VM","VM","IN","IN","OR"];
+  if(s!=="m"&&!attack){/* equilibra pelos que ainda não saíram */}
+  const f=pick(fmts);let q;
+  if(s==="m"){q=f==="QS"?mathQS():f==="VM"?mathVM():f==="IN"?mathIN():mathOR();q=Object.assign({},q);}
+  else{
+    const list=C[s][f].map((x,i)=>[x,`${s}-${f}-${i}`]);let free=list.filter(([,id])=>!USED.has(id));
+    if(!free.length){list.forEach(([,id])=>USED.delete(id));free=list;}
+    const [x,id]=pick(free);USED.add(id);saveUsed();q=Object.assign({},x,{id});
+  }
+  q.f=f;q.s=s;
+  if(f==="QS"){q.opts=shuf([q.r,...q.o]);q.ai=q.opts.indexOf(q.r);q.shown=1;}
+  if(f==="IN"){q.opts=shuf(q.i);q.ai=q.opts.indexOf(q.i[0]);}
+  if(f==="OR"){q.opts=shuf(q.i.map((x,k)=>k));if(q.opts.every((v,k)=>v===k))q.opts.reverse();q.picked=[];}
+  return q;
+}
+
+/* =========================================================
+   som, voz e confete
+   ========================================================= */
+let actx=null;
+function tone(f,d,t,type,v){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,actx.currentTime+(t||0));g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+(t||0)+d);o.connect(g).connect(actx.destination);o.start(actx.currentTime+(t||0));o.stop(actx.currentTime+(t||0)+d+.05);}catch(e){}}
+const sfx={pick:()=>tone(520,.1,0,"triangle",.12),ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.09,"triangle",.16)),no:()=>{tone(220,.25,0,"sawtooth",.1);tone(165,.35,.18,"sawtooth",.1);},
+  clue:()=>tone(880,.12,0,"sine",.12),atk:()=>[300,250,200].forEach((f,i)=>tone(f,.12,i*.1,"square",.07)),win:()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,i*.13,"triangle",.17)),bell:()=>[1320,1568].forEach((f,i)=>tone(f,.3,i*.12,"sine",.14))};
+function spoken(t){
+  t=String(t).replace(/(\d)[  ](?=\d{3}\b)/g,"$1");
+  t=t.replace(/R\$\s?(\d+),(\d{2})/g,(m,r,c)=>{r=+r;c=+c;const rs=r?`${r} ${r===1?"real":"reais"}`:"";const cs=c?`${c} centavos`:"";return rs&&cs?rs+" e "+cs:(rs||cs||"zero reais");}).replace(/R\$\s?(\d+)/g,(m,r)=>`${r} ${r==="1"?"real":"reais"}`).replace(/(\d+)¢/g,"$1 centavos");
+  t=t.replace(/\b(\d{1,2})h(\d{2})\b/g,(m,h,mi)=>`${h} ${h==="1"?"hora":"horas"} e ${+mi} minutos`).replace(/\b(\d{1,2})h\b/g,(m,h)=>`${h} ${h==="1"?"hora":"horas"}`);
+  const U={cm:"centímetros",km:"quilômetros",kg:"quilogramas",mL:"mililitros",g:"gramas"};t=t.replace(/(\d)\s?(cm|km|kg|mL|g)\b/g,(m,d,u)=>d+" "+U[u]);
+  return t.replace(/\p{Extended_Pictographic}|️/gu,"").replace(/×/g," vezes ").replace(/÷/g," dividido por ").replace(/</g," menor que ").replace(/>/g," maior que ").replace(/=/g," é igual a ").replace(/\s+/g," ").trim();
+}
+function speak(parts){try{speechSynthesis.cancel();(Array.isArray(parts)?parts:[parts]).forEach(t=>{const tx=spoken(t);if(!tx)return;const u=new SpeechSynthesisUtterance(tx);u.lang="pt-BR";u.rate=.92;speechSynthesis.speak(u);});}catch(e){}}
+const fx=$("#fx"),fxc=fx.getContext("2d");let parts=[];
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;fx.width=innerWidth;fx.height=innerHeight;const cs=["#FFC93C","#3DD68C","#1FB5D6","#F06BC0","#8D5BD6","#FF8A3D"];const st=!parts.length;
+  for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,c:pick(cs),s:ri(6,12),r:Math.random()*6,life:120});if(st)requestAnimationFrame(tick);}
+function tick(){fxc.clearRect(0,0,fx.width,fx.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.2;p.life--;fxc.save();fxc.translate(p.x,p.y);fxc.rotate(p.r);fxc.fillStyle=p.c;fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fxc.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<fx.height+30);if(parts.length)requestAnimationFrame(tick);else fxc.clearRect(0,0,fx.width,fx.height);}
+
+/* =========================================================
+   mapa de hexágonos
+   ========================================================= */
+const R=52,W3=Math.sqrt(3)*R;
+function center(c,r){return [W3*(c+.5*(r&1))+W3/2+30,1.5*R*r+R+30];}
+function hexPts(x,y,k){k=k||1;const a=[];for(let i=0;i<6;i++){const t=Math.PI/180*(60*i-30);a.push((x+R*k*Math.cos(t)).toFixed(1)+","+(y+R*k*Math.sin(t)).toFixed(1));}return a.join(" ");}
+function neighbors(i){const G=S.game,c=i%G.cols,r=Math.floor(i/G.cols);const D=r&1?[[1,0],[-1,0],[1,-1],[0,-1],[1,1],[0,1]]:[[1,0],[-1,0],[0,-1],[-1,-1],[0,1],[-1,1]];
+  return D.map(([dc,dr])=>[c+dc,r+dr]).filter(([x,y])=>x>=0&&y>=0&&x<G.cols&&y<G.rows).map(([x,y])=>y*G.cols+x);}
+function regionOf(c,r,cols,rows){const L=c<cols/2,T=r<rows/2;return T?(L?"c":"g"):(L?"h":"m");}
+function teamTiles(t){return S.game.tiles.map((x,i)=>x.owner===t?i:-1).filter(i=>i>=0);}
+function canClaim(t,i){const G=S.game,tl=G.tiles[i];if(tl.owner!==-1)return false;if(!G.adj)return true;const mine=teamTiles(t);if(!mine.length)return true;
+  const frontier=new Set(mine.flatMap(neighbors).filter(j=>G.tiles[j].owner===-1));if(!frontier.size)return true;return frontier.has(i);}
+function canAttack(t,i){const G=S.game,tl=G.tiles[i];if(tl.owner===-1||tl.owner===t||tl.shield)return false;return neighbors(i).some(j=>G.tiles[j].owner===t);}
+function renderMap(){
+  const G=S.game,cols=G.cols,rows=G.rows,Wd=W3*(cols+.5)+60,Hd=1.5*R*(rows-1)+2*R+60;const m=$("#map");m.setAttribute("viewBox",`0 0 ${Wd.toFixed(0)} ${Hd.toFixed(0)}`);
+  let s=`<defs><pattern id="wv" width="60" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q15 2 30 12 T60 12" fill="none" stroke="#FFFFFF14" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#wv)"/>`;
+  s+=`<rect x="14" y="14" width="${Wd-28}" height="${Hd-28}" rx="70" fill="#E9D3A1" opacity=".25"/>`;
+  const t=G.teams[G.turn];
+  G.tiles.forEach((tl,i)=>{const c=i%cols,r=Math.floor(i/cols),[x,y]=center(c,r),rg=REG[tl.s];
+    const own=tl.owner>=0?G.teams[tl.owner]:null,can=!G.over&&!busy&&canClaim(G.turn,i),atk=!G.over&&!busy&&canAttack(G.turn,i);
+    s+=`<g class="hex${can?" can":""}${atk?" atk":""}" data-i="${i}" tabindex="0" role="button" aria-label="${rg.mat}, ${own?"território de "+esc(own.name):"livre"}">`;
+    s+=`<polygon class="fill" points="${hexPts(x,y,.96)}" fill="${own?own.color:"#F3E3BF"}" stroke="${rg.cor}" stroke-width="${own?3:7}"/>`;
+    s+=`<polygon class="edge" points="${hexPts(x,y,.96)}" fill="none" stroke="none"/>`;
+    if(own){s+=`<circle cx="${x}" cy="${y}" r="${R*.5}" fill="#FFFFFFD8"/><text x="${x}" y="${y+13}" text-anchor="middle" font-size="36">${own.emoji}</text>`;
+      if(tl.shield)s+=`<text x="${x+R*.5}" y="${y-R*.35}" text-anchor="middle" font-size="22">🛡️</text>`;
+      s+=`<text x="${x-R*.52}" y="${y-R*.36}" text-anchor="middle" font-size="18">${rg.ic}</text>`;}
+    else s+=`<text x="${x}" y="${y+14}" text-anchor="middle" font-size="40" opacity=".9">${rg.ic}</text>`;
+    s+=`</g>`;});
+  m.innerHTML=s;
+  m.querySelectorAll(".hex").forEach(g=>{g.onclick=()=>tileClick(+g.dataset.i);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tileClick(+g.dataset.i);}};});
+}
+
+/* =========================================================
+   placar
+   ========================================================= */
+function scores(){
+  const G=S.game,n=G.teams.length,out=G.teams.map(t=>({tiles:0,bonus:t.bonus||0,regs:[]}));
+  G.tiles.forEach(tl=>{if(tl.owner>=0)out[tl.owner].tiles++;});
+  for(const k of Object.keys(REG)){const cnt=Array(n).fill(0);G.tiles.forEach(tl=>{if(tl.s===k&&tl.owner>=0)cnt[tl.owner]++;});const mx=Math.max(...cnt);
+    if(mx>0&&cnt.filter(x=>x===mx).length===1)out[cnt.indexOf(mx)].regs.push(k);}
+  out.forEach(o=>o.total=o.tiles+o.bonus+3*o.regs.length);return out;
+}
+function renderSide(){
+  const G=S.game,t=G.teams[G.turn],sc=scores();
+  $("#curTok").style.background=t.color;$("#curTok").textContent=t.emoji;$("#curName").textContent=t.name;$("#turnCard").style.borderColor=t.color;
+  $("#teamList").innerHTML=G.teams.map((x,i)=>`<div class="trow${i===G.turn?" cur":""}"><div class="tok" style="background:${x.color}">${x.emoji}</div><span class="nm">${esc(x.name)}</span><span class="tot">${sc[i].total}</span><span class="det">${sc[i].tiles} territ. · ${sc[i].bonus} bônus${sc[i].regs.length?" · lidera "+sc[i].regs.map(k=>REG[k].ic).join(""):""}</span></div>`).join("");
+  $("#legend").innerHTML=Object.values(REG).map(r=>`<span><i style="background:${r.cor}"></i>${r.ic} ${r.mat}</span>`).join("")+
+    `<span><i style="background:none;border:2px dashed var(--gold)"></i>pode conquistar</span><span><i style="background:none;border:2px dashed #FF6B6B"></i>pode atacar ⚔️</span><span>🛡️ protegido</span><span>Liderar região: +3</span>`;
+  renderMap();
+}
+const setMsg=t=>{$("#msg").textContent=t;};
+
+/* =========================================================
+   rodada
+   ========================================================= */
+function pushHist(){hist.push(JSON.stringify(S.game));if(hist.length>40)hist.shift();}
+function tileClick(i){
+  const G=S.game;if(busy||G.over)return;const t=G.turn,tl=G.tiles[i];
+  if(tl.owner===t){setMsg("Esse território já é de vocês! Escolham um território livre com borda amarela.");return;}
+  if(tl.owner===-1){if(!canClaim(t,i)){setMsg("Escolham um território livre VIZINHO dos seus (com borda amarela piscando).");return;}return openChallenge(i,false);}
+  if(tl.shield){setMsg("Esse território está protegido por um escudo 🛡️ e não pode ser atacado.");return;}
+  if(!canAttack(t,i)){setMsg("Para atacar ⚔️, o território precisa ser vizinho de um dos seus.");return;}
+  openChallenge(i,true);
+}
+let tmr=null;
+function stopTimer(){if(tmr){clearInterval(tmr);tmr=null;}}
+function startTimer(){stopTimer();const T=S.cfg.time;if(!T)return;let left=T;tmr=setInterval(()=>{left--;const b=$("#tbar"),l=$("#tlab");if(b)b.style.width=(100*left/T)+"%";if(l)l.textContent=left>0?left+" s":"Tempo!";if(left<=5&&left>0)tone(880,.06,0,"square",.05);if(left<=0){stopTimer();tone(300,.4,0,"sawtooth",.1);}},1000);}
+function openOv(html){$("#modal").innerHTML=html;$("#ov").hidden=false;}
+function closeOv(){stopTimer();$("#ov").hidden=true;try{speechSynthesis.cancel();}catch(e){}}
+
+let CUR=null; /* desafio em andamento */
+function openChallenge(i,attack){
+  const G=S.game,tl=G.tiles[i];busy=true;pushHist();
+  const q=makeChallenge(tl.s,attack);CUR={i,attack,q,team:G.turn,stolen:false,wrong:[]};
+  attack?sfx.atk():sfx.pick();renderQ();
+}
+const LC=["#FFC93C","#FF8A3D","#3DD6C4","#9FB8FF"];
+function headHTML(){
+  const G=S.game,q=CUR.q,rg=REG[q.s],t=G.teams[CUR.team],tl=G.tiles[CUR.i],def=tl.owner>=0?G.teams[tl.owner]:null;
+  return `<div class="mhead"><span class="chip" style="background:${rg.cor};color:#fff">${rg.ic} ${rg.mat}</span>${CUR.attack?`<span class="chip" style="background:#FF6B6B;color:#2B0A0A">⚔️ Ataque contra ${esc(def.name)} ${def.emoji}</span>`:""}<span class="chip" style="background:${t.color};color:#10202F">${t.emoji} ${esc(t.name)}${CUR.stolen?" · roubo!":""}</span><span class="sp"></span>${S.cfg.time?`<span class="chip" style="background:var(--sea)" id="tlab">${S.cfg.time} s</span>`:""}</div>
+  ${S.cfg.time?`<div class="timer"><i id="tbar"></i></div>`:""}<div class="fmtTitle">${FMT[q.f].ic} ${FMT[q.f].nm}</div>`;
+}
+function renderQ(){
+  const q=CUR.q;let body="";
+  if(q.f==="QS"){
+    body=`<div class="clues">${q.p.map((p,k)=>k<q.shown?`<div class="clue"><span class="n">${k+1}</span><span>${esc(p)}</span></div>`:`<div class="clue hid"><span class="n">${k+1}</span><span>Pista escondida${k===1?" · acertar antes dela vale +2":k===2?" · acertar antes dela vale +1":""}</span></div>`).join("")}</div>
+      <div class="opts">${q.opts.map((o,k)=>`<button type="button" class="opt" data-o="${k}"><span class="L" style="background:${LC[k]}">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  }else if(q.f==="VM"){
+    body=`<div class="qtext">${esc(q.t)}</div><div class="qbody${q.vis?"":" novis"}">${q.vis?`<div class="vis">${q.vis}</div>`:""}<div class="vm"><button type="button" class="opt" data-o="1">✅ Verdade</button><button type="button" class="opt" data-o="0">❌ Mentira</button></div></div>`;
+  }else if(q.f==="IN"){
+    body=`<div class="qtext">${esc(q.t)}</div><div class="opts${q.opts.some(o=>o.length>28)?" one":""}">${q.opts.map((o,k)=>`<button type="button" class="opt" data-o="${k}"><span class="L" style="background:${LC[k]}">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  }else{
+    body=`<div class="qtext">${esc(q.t)}</div><p class="note" style="margin:-6px 0 10px">Toquem nos itens na ordem certa. Errou o toque? Use “Apagar”.</p><div class="opts ord${q.opts.some(k=>q.i[k].length>26)?" one":""}">${q.opts.map((k,j)=>{const pos=q.picked.indexOf(k);return `<button type="button" class="opt${pos>=0?" picked":""}" data-k="${k}"><span class="L">${pos>=0?pos+1:"?"}</span><span>${esc(q.i[k])}</span></button>`;}).join("")}</div>`;
+  }
+  const foot=`<div class="mfoot" id="mf"><button class="btn sm" id="sayB" type="button">🔊 Ouvir</button>${q.f==="QS"?`<button class="btn sm" id="clueB" type="button"${q.shown>=3?" disabled":""}>Próxima pista</button>`:""}${q.f==="OR"?`<button class="btn sm" id="clrB" type="button">Apagar</button><button class="btn gold" id="chkB" type="button"${q.picked.length<q.i.length?" disabled":""}>Conferir a ordem</button>`:""}<span class="sp"></span><button class="btn sm" id="giveB" type="button">Professora: mostrar resposta</button></div>`;
+  openOv(headHTML()+body+`<div id="fb"></div>`+foot);
+  wireQ();
+  if(!CUR.readOnce){CUR.readOnce=true;if(S.cfg.voice)setTimeout(()=>readQ(),250);startTimer();}
+}
+function readQ(only){
+  if(!CUR)return;const q=CUR.q,P=[];
+  if(q.f==="QS"){if(only==="clue"){P.push(`Pista ${q.shown}: ${q.p[q.shown-1]}`);}else{P.push("Quem sou eu?");for(let k=0;k<q.shown;k++)P.push(`Pista ${k+1}: ${q.p[k]}`);P.push("As alternativas são:");q.opts.forEach((o,k)=>P.push(`${"ABCD"[k]}: ${o}.`));}}
+  else if(q.f==="VM"){P.push("Verdade ou mentira?",q.t);}
+  else if(q.f==="IN"){P.push(q.t);q.opts.forEach((o,k)=>P.push(`${"ABCD"[k]}: ${o}.`));}
+  else{P.push("Ordem certa. "+q.t);q.opts.forEach(k=>P.push(q.i[k]+"."));}
+  speak(P);
+}
+function wireQ(){
+  const q=CUR.q,M=$("#modal");
+  $("#sayB").onclick=()=>readQ();
+  $("#giveB").onclick=()=>finishQ(null,true);
+  if(q.f==="QS"){$("#clueB").onclick=()=>{if(q.shown<3){q.shown++;sfx.clue();renderQ();CUR.wrong.forEach(k=>markWrong(k));if(S.cfg.voice)readQ("clue");}};}
+  if(q.f==="OR"){
+    M.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(q.picked.includes(k))return;q.picked.push(k);sfx.pick();renderQ();});
+    $("#clrB").onclick=()=>{q.picked=[];renderQ();};
+    $("#chkB").onclick=()=>{const ok=q.picked.every((k,j)=>k===j);answer(ok);};
+  }else{
+    M.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=+b.dataset.o;
+      if(q.f==="VM")return answer((o===1)===q.v,o);
+      if(CUR.wrong.includes(o))return;answer(o===q.ai,o);});
+    CUR.wrong.forEach(k=>markWrong(k));
+  }
+}
+function markWrong(k){const b=$("#modal").querySelector(`.opt[data-o="${k}"]`);if(b){b.classList.add("no");b.disabled=true;}}
+function answer(ok,o){
+  const G=S.game,q=CUR.q;stopTimer();
+  if(ok) return finishQ(CUR.team,false);
+  sfx.no();
+  /* roubo: só em território livre, uma vez, e não em verdade ou mentira */
+  const others=G.teams.map((_,i)=>i).filter(i=>i!==CUR.team);
+  if(!CUR.attack&&!CUR.stolen&&q.f!=="VM"&&others.length){
+    if(o!==undefined&&q.f!=="OR")CUR.wrong.push(o);
+    if(q.f==="OR")q.picked=[];
+    $("#modal").querySelectorAll(".opt").forEach(b=>b.disabled=true);
+    $("#fb").innerHTML=`<div class="feedback st"><strong>🔔 Não foi dessa vez! Alguém quer ROUBAR?</strong>A equipe que levantar a mão primeiro tenta responder. Professora, toque nela:<div class="stealTeams">${others.map(i=>`<button type="button" data-t="${i}"><span class="tok" style="width:34px;height:34px;font-size:20px;background:${G.teams[i].color}">${G.teams[i].emoji}</span>${esc(G.teams[i].name)}</button>`).join("")}</div></div>`;
+    $("#mf").innerHTML=`<span class="sp"></span><button class="btn" id="noSteal" type="button">Ninguém: mostrar a resposta</button>`;
+    sfx.bell();if(S.cfg.voice)speak(["Não foi dessa vez! Alguma equipe quer roubar?"]);
+    $("#fb").querySelectorAll("button[data-t]").forEach(b=>b.onclick=()=>{CUR.stolen=true;CUR.team=+b.dataset.t;renderQ();if(S.cfg.voice)speak([`Vez de ${G.teams[CUR.team].name}!`]);startTimer();});
+    $("#noSteal").onclick=()=>finishQ(null,false);
+    return;
+  }
+  finishQ(null,false);
+}
+function answerText(q){
+  if(q.f==="QS")return q.r;if(q.f==="VM")return q.v?"Verdade":"Mentira";if(q.f==="IN")return q.i[0];return q.i.join(" → ");
+}
+function finishQ(winner,revealOnly){
+  const G=S.game,q=CUR.q,M=$("#modal");stopTimer();
+  M.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+  if(q.f==="QS"||q.f==="IN")M.querySelector(`.opt[data-o="${q.ai}"]`)?.classList.add("ok");
+  if(q.f==="VM")M.querySelector(`.opt[data-o="${q.v?1:0}"]`)?.classList.add("ok");
+  if(q.f==="OR"){M.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.k;b.classList.add("picked");b.querySelector(".L").textContent=k+1;});}
+  if(revealOnly){
+    $("#fb").innerHTML=`<div class="feedback st"><strong>Resposta: ${esc(answerText(q))}</strong>${esc(q.e||"")}</div>`;
+    $("#mf").innerHTML=`<span class="sp"></span><button class="btn" id="rOk" type="button">${esc(G.teams[CUR.team].name)} acertou</button><button class="btn" id="rNo" type="button">Ninguém acertou</button>`;
+    if(S.cfg.voice)speak(["A resposta é: "+answerText(q)+".",q.e||""]);
+    $("#rOk").onclick=()=>finishQ(CUR.team,false);$("#rNo").onclick=()=>finishQ(null,false);return;
+  }
+  let bonus=0;if(winner!==null&&q.f==="QS"&&winner===CUR.team&&!CUR.stolen&&!CUR.attack)bonus=q.shown===1?2:q.shown===2?1:0;
+  const tl=G.tiles[CUR.i],w=winner!==null?G.teams[winner]:null;let title,txt;
+  if(w){
+    if(CUR.attack){const def=G.teams[tl.owner];title=`⚔️ Ataque certeiro! ${w.emoji} ${w.name} conquistou o território de ${def.name}!`;}
+    else title=`Acertou! ${w.emoji} ${w.name} conquistou o território${bonus?` e ganhou +${bonus} de bônus`:""}!`;
+  }else{
+    if(CUR.attack){const def=G.teams[tl.owner];title=`🛡️ ${def.name} defendeu o território!`;}
+    else title=`Ninguém conquistou. A resposta é: ${answerText(q)}.`;
+  }
+  $("#fb").innerHTML=`<div class="feedback ${w?"ok":"no"}"><strong>${esc(title)}</strong>${w&&q.f!=="VM"?"Resposta: "+esc(answerText(q))+". ":""}${esc(q.e||"")}</div>`;
+  if(w){sfx.ok();confetti();}
+  if(S.cfg.voice)setTimeout(()=>speak([title,q.e||""]),w?600:300);
+  $("#mf").innerHTML=`<span class="sp"></span><button class="btn gold" id="cont" type="button">Continuar</button>`;
+  $("#cont").focus();
+  $("#cont").onclick=()=>{
+    if(w){tl.owner=winner;if(CUR.attack)tl.shield=true;G.teams[winner].bonus=(G.teams[winner].bonus||0)+bonus;}
+    else if(CUR.attack)tl.shield=true;
+    const tile=CUR.i;CUR=null;closeOv();busy=false;
+    nextTurn();
+    const g=$(`#map .hex[data-i="${tile}"]`);if(g){g.classList.add("flash");}
+  };
+}
+function nextTurn(prefix){
+  const G=S.game;G.turn=(G.turn+1)%G.teams.length;save();
+  if(G.tiles.every(t=>t.owner>=0)){G.over=true;save();renderSide();return showFinal();}
+  renderSide();const t=G.teams[G.turn];setMsg(`Agora é a vez de ${t.emoji} ${t.name}: toquem num território com borda amarela${G.tiles.some((_,i)=>canAttack(G.turn,i))?" ou ataquem um vizinho ⚔️":""}.`);
+}
+
+/* =========================================================
+   final
+   ========================================================= */
+function showFinal(){
+  const G=S.game,sc=scores(),ord=G.teams.map((_,i)=>i).sort((a,b)=>sc[b].total-sc[a].total||sc[b].tiles-sc[a].tiles);
+  const top=sc[ord[0]].total,winners=ord.filter(i=>sc[i].total===top);sfx.win();confetti();setTimeout(confetti,600);
+  const head=winners.length>1?`Empate entre ${winners.map(i=>G.teams[i].emoji+" "+esc(G.teams[i].name)).join(" e ")}!`:`${G.teams[ord[0]].emoji} ${esc(G.teams[ord[0]].name)} venceu a conquista!`;
+  openOv(`<div class="center"><div class="eyebrow">Fim da conquista da Ilha dos Saberes</div><div class="big" style="margin:10px 0">🏝️🏆</div><h2 style="font-size:clamp(30px,4.4vw,56px)">${head}</h2></div>
+    <div style="overflow-x:auto"><table class="final"><thead><tr><th>Equipe</th><th>Territórios</th><th>Bônus “Quem sou eu?”</th><th>Regiões lideradas (+3)</th><th>Total</th></tr></thead><tbody>
+    ${ord.map((i,k)=>`<tr><td><b>${k+1}º</b> ${G.teams[i].emoji} ${esc(G.teams[i].name)}</td><td>${sc[i].tiles}</td><td>${sc[i].bonus}</td><td>${sc[i].regs.map(r=>REG[r].ic+" "+REG[r].mat).join(", ")||"—"}</td><td style="font-family:var(--display);font-size:28px;font-weight:800">${sc[i].total}</td></tr>`).join("")}</tbody></table></div>
+    <div class="mfoot" style="justify-content:center"><button class="btn" id="fMap" type="button">Ver o mapa</button><button class="btn gold" id="fNew" type="button">Nova partida</button></div>`);
+  if(S.cfg.voice)speak([head.replace(/<[^>]+>/g,"")]);
+  $("#fMap").onclick=closeOv;$("#fNew").onclick=()=>{closeOv();S.game=null;save();toSetup();};
+}
+
+/* =========================================================
+   preparação e botões
+   ========================================================= */
+function seg(el,opts,get,set){el.innerHTML="";opts.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.setAttribute("aria-pressed",get()===v);b.onclick=()=>{set(v);renderSetup();};el.appendChild(b);});}
+function renderSetup(){
+  const c=S.cfg;
+  seg($("#nTeams"),[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],()=>c.n,v=>c.n=v);
+  const ti=$("#teamInputs");ti.innerHTML="";
+  for(let i=0;i<c.n;i++){const d=document.createElement("div");d.className="teamrow";d.innerHTML=`<div class="tok" style="background:${TEAM_DEF[i][2]}">${TEAM_DEF[i][1]}</div><input aria-label="Nome da equipe ${i+1}" value="${esc(c.names[i]||TEAM_DEF[i][0])}" maxlength="22">`;
+    d.querySelector("input").oninput=e=>{c.names[i]=e.target.value;save();};ti.appendChild(d);}
+  seg($("#segSize"),[[24,"Pequena · 24 territórios"],[32,"Média · 32"],[40,"Grande · 40"]],()=>c.size,v=>c.size=v);
+  seg($("#segAdj"),[[true,"Só territórios vizinhos (mais estratégia)"],[false,"Qualquer território livre"]],()=>c.adj,v=>c.adj=v);
+  seg($("#segTime"),[[0,"Sem tempo"],[30,"30 s"],[60,"60 s"],[90,"90 s"]],()=>c.time,v=>c.time=v);
+  seg($("#segVoice"),[[true,"Ler cada desafio automaticamente"],[false,"Só quando tocar em 🔊"]],()=>c.voice,v=>c.voice=v);
+  $("#resumeBtn").hidden=!(S.game&&!S.game.over);save();
+}
+function startGame(){
+  const c=S.cfg,[cols,rows]=SIZES[c.size],tiles=[];
+  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)tiles.push({s:regionOf(k,r,cols,rows),owner:-1,shield:false});
+  S.game={cols,rows,tiles,adj:c.adj,turn:0,over:false,teams:Array.from({length:c.n},(_,i)=>({name:(c.names[i]||"").trim()||TEAM_DEF[i][0],emoji:TEAM_DEF[i][1],color:TEAM_DEF[i][2],bonus:0}))};
+  hist=[];toGame();const t=S.game.teams[0];setMsg(`${t.emoji} ${t.name} começa! Toquem em qualquer território da ilha para tentar conquistá-lo.`);
+}
+function toGame(){$("#setup").hidden=true;$("#game").hidden=false;busy=false;renderSide();save();}
+function toSetup(){$("#game").hidden=true;$("#setup").hidden=false;renderSetup();}
+function rules(){openOv(`<h2 style="font-size:36px;margin-bottom:10px">Como jogar</h2><ol class="rules" style="font-size:20px">
+  <li>Na sua vez, a equipe toca num território livre <b>vizinho</b> dos seus (com borda amarela). Na primeira jogada, vale qualquer um.</li>
+  <li>A cor da região diz a matéria: 🌳 Ciências, ⛰️ Geografia, 🏛️ História e 🔢 Matemática. O tipo de desafio é surpresa!</li>
+  <li><b>Acertou: o território é da equipe.</b> Errou: as outras equipes podem <b>roubar</b>. Quem levantar a mão primeiro tenta responder.</li>
+  <li><b>🕵️ Quem sou eu?</b> Peçam mais pistas se precisarem. Acertar com só 1 pista vale +2 de bônus, e com 2 pistas, +1.</li>
+  <li><b>⚔️ Ataque:</b> a equipe pode tentar tomar um território de outra equipe, se ele for vizinho de um dos seus. Se acertar, o território muda de dono. Se errar, ele fica com a outra equipe. Nos dois casos, o território ganha um escudo 🛡️ e não pode mais ser atacado.</li>
+  <li>Quando a ilha estiver toda conquistada, contamos os pontos: <b>1 por território</b>, mais o <b>bônus</b>, mais <b>+3 para cada região que a equipe lidera</b> (quem tem mais territórios nela).</li></ol>
+  <p class="note">Para a professora: “Mostrar resposta” revela a resposta e deixa a senhora decidir quem acertou. “Passar a vez” pula a equipe. “Desfazer” volta antes da última jogada.</p>
+  <div class="mfoot"><button class="btn gold" id="rOk2" type="button">Vamos jogar!</button></div>`);$("#rOk2").onclick=closeOv;if(S.cfg.voice)speak(["Como jogar. Na sua vez, a equipe escolhe um território vizinho e responde a um desafio surpresa. Acertou, conquistou! Errou, as outras equipes podem roubar. Ganha quem tiver mais pontos quando a ilha estiver toda conquistada."]);}
+$("#startBtn").onclick=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}startGame();};
+$("#resumeBtn").onclick=toGame;
+$("#rulesBtn").onclick=rules;$("#rulesBtn0").onclick=rules;
+$("#soundBtn").onclick=()=>{soundOn=!soundOn;$("#soundBtn").textContent="Som: "+(soundOn?"ligado":"desligado");};
+$("#passBtn").onclick=()=>{if(busy||S.game.over)return;pushHist();nextTurn();};
+$("#undoBtn").onclick=()=>{if(busy||!hist.length)return;S.game=JSON.parse(hist.pop());save();renderSide();setMsg("Jogada desfeita. É a vez de "+S.game.teams[S.game.turn].name+".");};
+$("#endBtn").onclick=()=>{if(busy)return;openOv(`<h2 style="font-size:30px">Encerrar e contar os pontos?</h2><p class="note">Os territórios livres ficam sem dono.</p><div class="mfoot"><button class="btn" id="eNo" type="button">Continuar jogando</button><button class="btn gold" id="eYes" type="button">Contar os pontos</button></div>`);$("#eNo").onclick=closeOv;$("#eYes").onclick=()=>{closeOv();S.game.over=true;save();renderSide();showFinal();};};
+$("#newBtn").onclick=()=>{if(busy)return;openOv(`<h2 style="font-size:30px">Começar uma nova partida?</h2><p class="note">A partida atual será encerrada.</p><div class="mfoot"><button class="btn" id="nNo" type="button">Continuar esta</button><button class="btn gold" id="nYes" type="button">Nova partida</button></div>`);$("#nNo").onclick=closeOv;$("#nYes").onclick=()=>{closeOv();S.game=null;save();toSetup();};};
+load();renderSetup();
+</script>
+
+</body>
+</html>

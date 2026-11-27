@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Roleta dos Exploradores</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: game-show stage for a classroom projector (same look as Roleta da História). Setup screen, then scoreboard + big wheel; questions open full-screen.
+   Single dark look on purpose: reads best on a projector in either host theme. */
+:root{
+  --bg:#141A3C; --bg2:#1C2350; --panel:#232C61; --ink:#F4F6FF; --muted:#B3BBDE; --line:#3A4482;
+  --sun:#F6C744; --coral:#FF7B5C; --teal:#3CC4A8; --blue:#6C8BFF; --violet:#B76CF0; --rose:#E8547A; --slate:#5B6478; --sky:#2E9BD6;
+  --ok:#4BD08A; --ok-bg:#163D33; --bad:#FF6B6B; --bad-bg:#47202E; --dark-ink:#141A3C;
+  --b-papel:#2F6FE0; --b-plastico:#E03B3B; --b-vidro:#2EA44F; --b-metal:#F2C230; --b-org:#3B3F46;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px;
+  background:radial-gradient(1200px 600px at 60% 40%, var(--bg2), var(--bg)) fixed}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.btn{border:0;border-radius:999px;padding:12px 24px;font-weight:700;background:var(--sun);color:var(--dark-ink);font-size:1.05rem}
+.btn:hover{filter:brightness(1.07)}
+.btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:6px 14px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* setup */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px;align-items:start}
+.hero{display:flex;flex-direction:column;gap:14px;position:sticky;top:18px}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{color:var(--sun)}
+.hero p{color:var(--muted);margin:0;max-width:52ch}
+.mini{width:min(360px,100%);aspect-ratio:1;max-width:100%}
+.form{display:flex;flex-direction:column;gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}
+.form h2{font-size:1.2rem}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.preset{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.preset b{font-family:var(--display);font-size:1.15rem}
+.preset span{font-size:.82rem;color:var(--muted)}
+.preset[aria-pressed="true"]{border-color:var(--sun);background:#2C2A3E}
+.subj{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.subj.off{opacity:.6}
+.subj header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.subj .dot{width:16px;height:16px;border-radius:50%;flex:none}
+.subj h3{font-size:1.25rem;flex:1;min-width:0}
+.subj h3 small{display:block;font-family:var(--body);font-weight:400;font-size:.85rem;color:var(--muted);margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.volrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.vlabel{font-family:var(--display);font-weight:800;font-size:.85rem;color:var(--sun);padding-top:6px;white-space:nowrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.86rem;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sun);color:var(--dark-ink);border-color:var(--sun);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.teams input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--sun)}
+.saved{background:var(--ok-bg);border:1px solid var(--ok);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.saved p{margin:0;flex:1;min-width:200px}
+.hint{color:var(--muted);font-size:.88rem;margin:0}
+
+/* game */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:1.6rem;font-weight:800}
+.top h1 span{color:var(--sun)}
+.top .sp{flex:1}
+.stage{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:24px;align-items:start}
+.board{display:flex;flex-direction:column;gap:8px}
+.team{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;transition:transform .2s,border-color .2s}
+.team.on{border-color:var(--sun);transform:scale(1.03);box-shadow:0 0 0 4px rgba(246,199,68,.18)}
+.team .nm{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.team .pts{font-family:var(--display);font-weight:800;font-size:2rem;font-variant-numeric:tabular-nums;grid-row:span 2}
+.team .adj{display:flex;gap:6px}
+.team .adj button{background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:.85rem;font-weight:700;padding:3px 10px;color:var(--ink)}
+.team .adj button:hover{border-color:var(--sun)}
+.team .pts{cursor:pointer;border-radius:8px;padding:0 4px}
+.team .pts:hover{background:var(--bg)}
+.adjrows{display:flex;flex-direction:column;gap:10px}
+.adjrow{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 16px;align-items:center}
+.adjrow.on{border-color:var(--sun)}
+.adjrow .nm{font-weight:700;font-size:1.25rem;min-width:0;overflow-wrap:anywhere}
+.adjrow .steps{display:flex;gap:6px;flex-wrap:wrap}
+.adjrow .steps button{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;font-family:var(--display);font-size:1.1rem;min-width:3.4em}
+.adjrow .steps button.minus{color:var(--bad)} .adjrow .steps button.plus{color:var(--ok)}
+.adjrow input{width:5.5em;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-family:var(--display);font-weight:800;font-size:1.6rem;text-align:center;font-variant-numeric:tabular-nums}
+.adjrow .turnpick{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted);cursor:pointer}
+.adjrow .turnpick input{width:20px;height:20px;padding:0;accent-color:var(--sun)}
+@media (max-width:700px){ .adjrow{grid-template-columns:1fr} }
+.turn{font-size:.78rem;color:var(--sun);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.wheelbox{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.wheelwrap{position:relative;width:min(64vh,100%);max-width:640px;aspect-ratio:1}
+.wheelwrap canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:42px solid var(--ink);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));z-index:2}
+.hub{position:absolute;inset:0;margin:auto;width:24%;height:24%;border-radius:50%;background:var(--bg);border:5px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:clamp(.9rem,2.2vw,1.5rem);color:var(--sun);cursor:pointer;z-index:2}
+.hub:disabled{cursor:default;color:var(--muted)}
+.result{min-height:130px;width:100%;max-width:680px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.result .big{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,4.2vw,3rem)}
+.result p{margin:0;color:var(--muted);font-size:1.15rem;max-width:48ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:.85rem;color:var(--muted);max-width:680px}
+.legend b{color:var(--ink)}
+
+/* question overlay */
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;
+  padding:max(18px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ovin{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.qtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{background:var(--sun);color:var(--dark-ink);border-radius:999px;padding:5px 14px;font-weight:800;font-family:var(--display)}
+.tag.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-family:var(--body);font-weight:700}
+.clock{margin-left:auto;font-family:var(--display);font-weight:800;font-size:2.2rem;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.clock.low{color:var(--bad)}
+.tbar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--sun);width:100%;transition:width 1s linear}
+.qhead{display:flex;gap:20px;align-items:center}
+.emo{font-size:clamp(3.4rem,8vw,6rem);line-height:1;flex:none}
+.qbox{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kind{font-family:var(--display);font-weight:800;color:var(--sun);font-size:clamp(1.1rem,2vw,1.5rem)}
+.q{font-size:clamp(1.6rem,3.1vw,2.7rem);font-weight:700;line-height:1.25;margin:0}
+.say{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:18px 20px;text-align:left;display:flex;gap:14px;align-items:center;font-size:clamp(1.2rem,2.2vw,1.75rem);min-width:0}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt:disabled{cursor:default}
+.opt .k{flex:none;width:2.1em;height:2.1em;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--dark-ink)}
+.opt:nth-child(1) .k{background:var(--sun)} .opt:nth-child(2) .k{background:var(--coral)} .opt:nth-child(3) .k{background:var(--teal)} .opt:nth-child(4) .k{background:var(--blue)}
+.opt span:last-child{min-width:0}
+.opts.vf{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.opts.vf .opt{justify-content:center;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.4vw,2.6rem);padding:26px}
+.opts.vf .opt:nth-child(1){border-color:var(--teal)} .opts.vf .opt:nth-child(2){border-color:var(--coral)}
+.opts.bins{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opts.bins .opt{flex-direction:column;justify-content:flex-end;gap:10px;padding:14px 10px 16px;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(1.05rem,1.8vw,1.4rem)}
+.bin{width:70%;max-width:110px;aspect-ratio:4/5;position:relative;border-radius:8px 8px 14px 14px;display:grid;place-items:center;color:#fff;font-size:2rem}
+.bin::before{content:"";position:absolute;left:-8%;right:-8%;top:-12%;height:14%;border-radius:6px;background:inherit;filter:brightness(.85)}
+.bin.dark{color:var(--dark-ink)}
+.opt.right{border-color:var(--ok)!important;background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad)!important;background:var(--bad-bg)}
+.opt.dim{opacity:.4}
+.fb{border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:6px;font-size:1.25rem}
+.fb.ok{background:var(--ok-bg);border:1px solid var(--ok)} .fb.no{background:var(--bad-bg);border:1px solid var(--bad)} .fb.info{background:var(--panel);border:1px solid var(--line)}
+.fb b{font-family:var(--display);font-size:1.6rem}
+.fb.ok b{color:var(--ok)} .fb.no b{color:var(--bad)}
+.fb p{margin:0}
+.picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700}
+.pick[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--dark-ink)}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.move{max-width:900px;margin:6vh auto 0;text-align:center;display:flex;flex-direction:column;gap:22px;align-items:center}
+.move .emo{font-size:clamp(5rem,12vw,8rem)}
+.move h2{font-size:clamp(2.2rem,5vw,3.6rem);color:var(--violet)}
+.move p{font-size:clamp(1.4rem,2.8vw,2.2rem);margin:0;line-height:1.35}
+.subpick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.subpick button{border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-family:var(--display);font-size:1.2rem;color:var(--dark-ink)}
+
+/* podium */
+.podium{max-width:760px;margin:20px auto;display:flex;flex-direction:column;gap:12px;text-align:center}
+.podium h1{font-size:clamp(2.4rem,6vw,4rem);color:var(--sun)}
+.rank{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 20px;text-align:left;font-size:1.3rem}
+.rank:first-of-type{border-color:var(--sun)}
+.rank .pos{font-family:var(--display);font-weight:800;font-size:2rem;color:var(--sun)}
+.rank .pts{font-family:var(--display);font-weight:800;font-size:2rem;font-variant-numeric:tabular-nums}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+.confirm{display:inline-flex;gap:8px;align-items:center;background:var(--bad-bg);border:1px solid var(--bad);border-radius:999px;padding:4px 6px 4px 14px;font-size:.9rem}
+
+@media (max-width:860px){ .opts{grid-template-columns:1fr} .setup,.stage{grid-template-columns:1fr} .hero{position:static} .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .qhead{flex-direction:column;align-items:flex-start} }
+@media (max-width:860px){ .presets{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:520px){ .presets{grid-template-columns:1fr} body{font-size:16px} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+<link rel="icon" href="icone.svg">
+</head>
+<body>
+
+
+<div class="wrap" id="app"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* ---------- conteúdo: Livro do Estudante, 3º ano, Volume 4 (Ciências, Geografia, História) ---------- */
+const SUBJ = {
+  c:{nome:"Ciências", t3:"O céu e o planeta Terra", t4:"O solo", cor:"--teal", em:"🌱", a3:["Sistema Solar","A Terra e suas representações","Estrutura interna da Terra","A atmosfera","Astros do dia e da noite","Estrelas e constelações","Dia, noite e estações do ano","Instrumentos de observação do céu"], a4:["Formação do solo","Tipos de solo","Utilização do solo","Permeabilidade do solo","Contaminação do solo","Erosão do solo","Impactos do uso do solo","Classificação do nosso solo"]},
+  g:{nome:"Geografia", t3:"Água, energia e impactos ambientais", t4:"Lixo, consumo consciente e bairros", cor:"--blue", em:"♻️", a3:["A importância da água","A água e a energia elétrica","Água: economizar é preciso","Impactos na produção de alimentos","Problemas socioambientais","O que os impactos podem causar","Impactos em imagens de satélite","Ação e reação"], a4:["O que produzimos?","Aterros e lixões","Reciclar para quê?","Comprar bem para usar bem","Consumo consciente – Parte 1","Consumo consciente – Parte 2","Tipos de bairro","Maquete do bairro ideal"]},
+  h:{nome:"História", t3:"Povos, campo, cidade e trabalho", t4:"A cidade, os serviços e o lazer", cor:"--coral", em:"🏛️", a3:["Povos indígenas","Respeito às comunidades indígenas","Povos africanos","Campo e cidade em diferentes épocas","Trabalho: do passado ao presente I","Trabalho: do passado ao presente II","Tecnologia na agricultura","Atividades econômicas da região"], a4:["São Paulo – Parte 1","São Paulo – Parte 2","Espaços que frequentamos","História dos serviços essenciais","Desafios dos serviços públicos","Formas de lazer","Cinema e outros lazeres","Lazer em espaços abertos"]}
+};
+const BINS = [
+  {id:"papel", nome:"Papel", cor:"--b-papel", em:"📄"},
+  {id:"plastico", nome:"Plástico", cor:"--b-plastico", em:"🧴"},
+  {id:"vidro", nome:"Vidro", cor:"--b-vidro", em:"🫙"},
+  {id:"metal", nome:"Metal", cor:"--b-metal", em:"🥫", dark:true},
+  {id:"organico", nome:"Orgânico", cor:"--b-org", em:"🍎"}
+];
+/* q: pergunta · o: 4 alternativas (a 1ª é a certa) · k:"vf" usa v (true/false) · k:"bin" usa b (lixeira certa) · e: explicação */
+const Q = [
+/* CIÊNCIAS */
+{s:"c",a:1,em:"🌍",q:"O que é o solo?",o:["A camada de terra embaixo dos nossos pés","A água dos rios e dos mares","O ar que a gente respira","O céu cheio de nuvens"],e:"O solo é a parte sólida da superfície da Terra. É nele que as plantas crescem e muitos animais vivem ou se escondem."},
+{s:"c",a:1,em:"🪨",q:"O solo se forma a partir de quê?",o:["De rochas que se quebram em pedacinhos","De nuvens que caem do céu","De plástico derretido","De gelo derretido"],e:"Água, clima, plantas e animais ajudam as rochas a se quebrar em pedacinhos. Com o tempo, esses pedacinhos viram solo."},
+{s:"c",a:1,em:"⏳",k:"vf",q:"O solo se forma rapidinho, em poucos dias.",v:false,e:"É bem devagar! Cada centímetro de solo pode levar de 100 a 400 anos para se formar."},
+{s:"c",a:1,em:"🔨",q:"Como se chama o processo em que as rochas se desgastam e viram solo?",o:["Intemperismo","Reciclagem","Evaporação","Fotossíntese"],e:"Intemperismo é o nome do desgaste das rochas. Ele acontece com a ajuda da água, do clima e dos seres vivos."},
+{s:"c",a:1,em:"🌧️",k:"vf",q:"O solo ajuda a guardar e a filtrar a água da chuva.",v:true,e:"Isso mesmo! A água entra no solo e vai sendo filtrada pelo caminho."},
+{s:"c",a:1,em:"🌱",q:"Sem o solo, o que aconteceria com as plantas?",o:["Não conseguiriam crescer","Cresceriam mais rápido","Virariam pedras","Ficariam mais verdes"],e:"Sem solo não há plantas. E, sem plantas, muitos seres vivos ficariam sem comida e sem abrigo."},
+{s:"c",a:2,em:"🏖️",q:"Qual solo tem muita areia e aparece na praia e no deserto?",o:["Arenoso","Humoso","Argiloso","Calcário"],e:"O solo arenoso tem muita areia e poucos nutrientes. A água passa direto por ele."},
+{s:"c",a:2,em:"🪱",q:"Qual solo é escuro, macio e cheio de restos de plantas e animais?",o:["Humoso","Arenoso","Calcário","Argiloso"],e:"O solo humoso é rico em matéria orgânica e muito fértil. É ótimo para plantar."},
+{s:"c",a:2,em:"☕",q:"A terra roxa, muito usada para plantar café, é um tipo de solo...",o:["Argiloso","Arenoso","Calcário","Humoso"],e:"A terra roxa é argilosa, rica em nutrientes e tem cor vermelho-arroxeada."},
+{s:"c",a:2,em:"🪨",q:"Qual solo tem muitas pedras, que atrapalham as raízes das plantas?",o:["Calcário","Humoso","Argiloso","Arenoso"],e:"O solo calcário é pedregoso. Mas o calcário também ajuda a agricultura: ele corrige a acidez do solo."},
+{s:"c",a:2,em:"🏺",q:"O filtro de barro, que deixa a água fresquinha, é feito de...",o:["Argila","Areia","Vidro","Papel"],e:"A argila é um barro que dá para moldar. Desde a antiguidade, os povos fazem vasos, panelas, telhas e tijolos com ela."},
+{s:"c",a:2,em:"🥕",k:"vf",q:"O solo arenoso é o melhor para plantar uma horta.",v:false,e:"O arenoso tem poucos nutrientes e não segura a água. Para a horta, o humoso é o campeão."},
+{s:"c",a:2,em:"🔢",q:"Quantos tipos de solo a gente estudou?",o:["4","2","10","6"],e:"Arenoso, argiloso, humoso e calcário."},
+{s:"c",a:3,em:"🌽",q:"Plantar arroz, feijão, milho e frutas é usar o solo para...",o:["A agricultura","A mineração","A construção de estradas","A pescaria"],e:"A agricultura é uma das atividades que mais usam o solo. Boa parte da nossa comida nasce dele."},
+{s:"c",a:3,em:"🏗️",q:"Para construir um prédio grande, o solo precisa ser...",o:["Forte e firme","Mole e encharcado","Cheio de lixo","Cheio de buracos"],e:"O tipo de solo muda o jeito de construir. Prédios e casas precisam de chão firme."},
+{s:"c",a:3,em:"💍",q:"De onde vem o ouro usado em anéis e pulseiras?",o:["É tirado do solo","Nasce nas árvores","É feito com plástico","É tirado do mar"],e:"Do solo tiramos minerais, rochas e minérios, como o ouro e o ferro."},
+{s:"c",a:3,em:"🌳",q:"No que ajudam as plantas que crescem no solo?",o:["Limpam o ar e deixam o ambiente mais bonito","Poluem o ar","Deixam o ar sujo","Deixam o solo seco"],e:"Florestas, parques e jardins ajudam a limpar o ar e deixam a cidade mais gostosa de viver."},
+{s:"c",a:3,em:"💧",q:"A água da chuva que entra no solo ajuda a formar...",o:["Nascentes e a água que fica debaixo da terra","Nuvens de fumaça","A areia da praia","Gelo no topo das montanhas"],e:"A água que se infiltra enche os lençóis freáticos e os aquíferos e forma as nascentes."},
+{s:"c",a:3,em:"🌳",q:"O Parque do Ibirapuera, em São Paulo, é um uso do solo para...",o:["Áreas verdes","Mineração","Fábricas","Lixões"],e:"Áreas verdes são parques, jardins e florestas, lugares para brincar e respirar ar puro."},
+{s:"c",a:4,em:"💧",q:"Permeabilidade é a capacidade do solo de...",o:["Deixar a água passar","Mudar de cor","Fazer barulho","Ficar quente"],e:"Alguns solos deixam a água passar depressa, outros seguram mais a água."},
+{s:"c",a:4,em:"🛣️",q:"Em qual chão a água NÃO consegue entrar?",o:["Asfalto","Areia","Cascalho","Terra de jardim"],e:"Asfalto e concreto são impermeáveis. A água escorre para os bueiros e pode causar alagamentos."},
+{s:"c",a:4,em:"⏱️",q:"No experimento das garrafas, por qual solo a água passa mais rápido?",o:["Cascalho","Argila","Asfalto","Terra de vaso"],e:"O cascalho tem espaços grandes entre as pedrinhas. A argila é compacta e segura a água."},
+{s:"c",a:4,em:"🧱",q:"Por que a água passa devagar pelo solo de argila?",o:["Porque as partículas ficam bem juntinhas","Porque ele é cheio de buracos grandes","Porque ele é feito de asfalto","Porque ela é feita de cascalho"],e:"A argila é compacta: tem poucos espaços para a água passar. Por isso ela segura a umidade."},
+{s:"c",a:4,em:"☕",q:"Com o que o livro compara o solo quando a água passa por ele?",o:["Um filtro de café","Uma panela de pressão","Um guarda-chuva","Uma esponja de lavar louça"],e:"Igual ao filtro de café: a água atravessa as partículas e sai embaixo."},
+{s:"c",a:4,em:"🌊",k:"vf",q:"Uma cidade com muito asfalto e pouca terra pode ter mais alagamentos.",v:true,e:"Isso mesmo! Sem terra para a água entrar, ela escorre toda pelas ruas."},
+{s:"c",a:5,em:"☣️",q:"O que é a contaminação do solo?",o:["Quando lixo ou produtos químicos sujam o solo","Quando a chuva molha o solo","Quando plantamos uma árvore","Quando a terra fica seca no sol"],e:"Lixo, pilhas, agrotóxicos e restos de fábricas podem deixar o solo sujo e perigoso."},
+{s:"c",a:5,em:"🔋",q:"Onde devemos descartar pilhas e baterias usadas?",o:["Num posto de coleta especial","No lixo comum","Enterradas no quintal","No rio mais perto"],e:"Pilhas têm substâncias que contaminam o solo e a água. Elas vão para pontos de coleta próprios."},
+{s:"c",a:5,em:"🚜",q:"Agrotóxicos e fertilizantes usados em excesso na plantação podem...",o:["Contaminar o solo","Limpar o solo","Deixar o solo mais forte para sempre","Fazer chover mais"],e:"Esses produtos se espalham pela terra e podem chegar aos rios."},
+{s:"c",a:5,em:"♻️",k:"vf",q:"Separar o lixo reciclável ajuda a proteger o solo.",v:true,e:"Isso mesmo! Menos lixo jogado no ambiente quer dizer solo mais limpo."},
+{s:"c",a:5,em:"🔥",q:"Qual destas atitudes AJUDA o solo?",o:["Evitar queimadas e desmatamento","Jogar papel de bala no chão","Enterrar pilhas no jardim","Fazer queimadas para limpar o terreno"],e:"Queimadas e desmatamento estragam o solo. Evitar os dois é cuidar da terra."},
+{s:"c",a:5,em:"🐟",q:"Quando o solo está contaminado, o que pode acontecer?",o:["Rios, plantas e animais são prejudicados","Nada muda","As plantas crescem mais","O solo fica mais fértil"],e:"A contaminação chega aos rios e lagos, atrapalha as plantas e afeta a cadeia alimentar."},
+{s:"c",a:5,em:"✉️",q:"Uma carta escrita para muitas pessoas, chamando atenção para um problema, é uma...",o:["Carta aberta","Lista de compras","Receita","Bilhete"],e:"A carta aberta pode sair no jornal, nas redes ou ser entregue nas casas do bairro."},
+{s:"c",a:6,em:"⛰️",q:"Erosão é...",o:["O desgaste e o transporte do solo","O nascimento de uma planta","A reciclagem do lixo","O crescimento de uma montanha"],e:"Na erosão, pedaços de solo e de rocha são levados de lugares altos para lugares mais baixos."},
+{s:"c",a:6,em:"🌬️",q:"A erosão causada pelo vento se chama...",o:["Eólica","Marinha","Pluvial","Fluvial"],e:"O vento carrega areia e poeira de um lugar para outro e pode mudar o formato das dunas."},
+{s:"c",a:6,em:"🌧️",q:"A erosão causada pela água da chuva se chama...",o:["Pluvial","Eólica","Antrópica","Marinha"],e:"Chuvas fortes e frequentes abrem buracos fundos, principalmente onde há pouca vegetação."},
+{s:"c",a:6,em:"🌊",q:"A erosão marinha é causada pela...",o:["Água do mar","Água da torneira","Neve","Chuva"],e:"A força das ondas desgasta as rochas e o solo da beira do mar."},
+{s:"c",a:6,em:"🚜",q:"A erosão antrópica é causada por...",o:["Ações do ser humano","Vento","Rios","Água da chuva"],e:"Desmatar, abrir estradas e usar máquinas pesadas deixam o solo fraco."},
+{s:"c",a:6,em:"🏞️",q:"A erosão fluvial é causada por...",o:["Rios e córregos","Mar","Vento","Rios"],e:"A água do rio arrasta terra, pedras e areia e pode até mudar o caminho do rio."},
+{s:"c",a:6,em:"🌳",q:"O que ajuda a diminuir a erosão?",o:["Plantar árvores e manter a vegetação","Cortar todas as árvores","Deixar a terra descoberta","Usar máquinas pesadas na terra"],e:"A erosão é natural, mas a vegetação protege o solo e deixa tudo mais devagar."},
+{s:"c",a:7,em:"🌳",q:"O que fazem as raízes das árvores?",o:["Seguram a terra no lugar","Deixam a terra solta","Poluem o solo","Secam o rio"],e:"As raízes funcionam como uma rede que impede a chuva e o vento de levar a terra."},
+{s:"c",a:7,em:"🪓",q:"Quando muitas árvores são cortadas, a chuva e o vento podem...",o:["Levar o solo embora","Deixar o solo mais forte","Transformar o solo em rocha","Fazer o solo crescer"],e:"Sem as árvores, o solo fica desprotegido. Isso é erosão."},
+{s:"c",a:7,em:"🏙️",q:"Quando uma cidade cresce sem cuidado, o que pode acontecer?",o:["Diminuem os espaços verdes","Aparecem mais florestas","O ar fica mais limpo","Aumenta a mata ao redor"],e:"A cidade ocupa o lugar onde antes havia natureza e aumenta a poluição do ar e da água."},
+{s:"c",a:7,em:"🧪",q:"Usar muito agrotóxico e fertilizante químico deixa o solo...",o:["Pobre e sem nutrientes","Mais saudável","Cheio de minhocas felizes","Mais fértil e fofinho"],e:"O excesso de produtos químicos deixa o solo menos fértil e prejudica os seres que vivem nele."},
+{s:"c",a:7,em:"🦊",q:"Quando construímos onde os animais viviam, eles...",o:["Perdem a sua casa","Ganham mais espaço","Nem percebem","Mudam de cor"],e:"Isso se chama perda de habitat. Os animais precisam daquele ambiente para viver."},
+{s:"c",a:7,em:"🧑‍🌾",k:"vf",q:"A agricultura feita com responsabilidade, como a agricultura familiar, pode fazer bem ao solo.",v:true,e:"Isso mesmo! Ela devolve matéria orgânica ao solo e ajuda a evitar a erosão."},
+{s:"c",a:8,em:"🌵",q:"Qual solo combina com um cacto, que precisa de pouca água?",o:["Arenoso","Argiloso","Humoso bem molhado","Lama de brejo"],e:"O arenoso deixa a água ir embora depressa, do jeito que o cacto gosta."},
+{s:"c",a:8,em:"🫘",q:"No experimento com feijão, em qual solo a planta deve crescer melhor?",o:["Orgânico (húmus)","Arenoso","Asfalto","Calcário cheio de pedras"],e:"O solo orgânico é muito rico em nutrientes, ideal para a maioria das plantas."},
+{s:"c",a:8,em:"🥶",q:"Qual solo segura tanta água que pode deixar as raízes “afogadas”?",o:["Argiloso","Arenoso","Cascalho","Calcário"],e:"Se a água não escoa bem, o argiloso fica encharcado."},
+{s:"c",a:8,em:"🌿",q:"No solo, as plantas encontram...",o:["Nutrientes, água, ar e espaço","Só pedras","Só plástico","Só lixo"],e:"O solo também tem ar, que as raízes e outros seres usam para respirar."},
+{s:"c",a:8,em:"🧪",k:"vf",q:"Para comparar os solos de um jeito justo, cada copinho deve receber a mesma quantidade de água.",v:true,e:"Isso mesmo! Se cada copo recebesse uma quantidade diferente, não daria para saber qual solo é melhor."},
+/* GEOGRAFIA */
+{s:"g",a:1,em:"🍶",q:"Uma garrafinha de água vazia, que pode ser reutilizada ou reciclada, é um...",o:["Resíduo","Rejeito","Alimento","Remédio"],e:"Resíduo é o lixo que ainda pode ser reaproveitado, reutilizado ou reciclado."},
+{s:"g",a:1,em:"🧻",q:"Papel higiênico usado e fralda descartável não podem ser reciclados. Eles são...",o:["Rejeitos","Resíduos recicláveis","Orgânicos","Eletrônicos"],e:"Os rejeitos não têm reaproveitamento e vão para o aterro sanitário."},
+{s:"g",a:1,em:"🍌",q:"Restos de comida, cascas de fruta e folhas secas são resíduos...",o:["Orgânicos","Eletrônicos","Metálicos","De vidro"],e:"Os orgânicos podem virar adubo e ajudar a recuperar o solo."},
+{s:"g",a:1,em:"🪱",q:"Os restos orgânicos podem virar adubo por meio da...",o:["Compostagem","Fotografia","Queimada","Fotossíntese"],e:"Na compostagem, os restos se decompõem e viram adubo para a terra."},
+{s:"g",a:1,em:"🚜",q:"Qual destes produtos vem do campo?",o:["Banana","Refrigerante","Copo descartável","Chocolate"],e:"Frutas, ovos e legumes vêm do campo. Refrigerante e copo descartável são feitos na indústria."},
+{s:"g",a:1,em:"🏭",k:"vf",q:"Só as indústrias produzem lixo.",v:false,e:"Todo mundo produz lixo: em casa, na escola, no campo e na indústria."},
+{s:"g",a:1,em:"🥫",k:"vf",q:"As latinhas são resíduos e podem ser reaproveitadas.",v:true,e:"Isso mesmo! A lata pode ser reciclada muitas e muitas vezes."},
+{s:"g",a:2,em:"🪰",q:"Onde o lixo fica a céu aberto, sem cuidado, atraindo insetos e ratos?",o:["Lixão","Aterro sanitário","Estação de tratamento","Usina de reciclagem"],e:"O lixão não segue as regras ambientais e contamina o solo e a água."},
+{s:"g",a:2,em:"🚛",q:"No aterro sanitário, o lixo é...",o:["Coberto com camadas de terra","Deixado a céu aberto","Jogado no rio","Separado e vendido nas lojas"],e:"O aterro é preparado pela prefeitura para proteger o solo, a água e os rios."},
+{s:"g",a:2,em:"🚿",q:"A água que desce pelo ralo da pia e do chuveiro se chama...",o:["Esgoto","Água mineral","Chuva","Água potável"],e:"O esgoto vai por canos debaixo da terra até a estação de tratamento."},
+{s:"g",a:2,em:"🏭",q:"Antes de voltar para os rios, o esgoto deve passar por...",o:["Uma estação de tratamento de esgoto","Um aterro sanitário","Uma praia","Uma piscina"],e:"Na estação, a água é limpa em vários tanques e só depois volta para o rio ou é reutilizada."},
+{s:"g",a:2,em:"⚖️",k:"vf",q:"Aterro sanitário e lixão são a mesma coisa.",v:false,e:"No aterro o lixo é coberto e o ambiente é protegido. No lixão, tudo fica a céu aberto."},
+{s:"g",a:2,em:"7️⃣",q:"Quantos “Rs” aprendemos para diminuir o lixo?",o:["7","3","10","5"],e:"Repensar, recusar, reduzir, reutilizar, reciclar, reparar e reintegrar."},
+{s:"g",a:2,em:"🧸",q:"Consertar um brinquedo quebrado em vez de jogar fora é o R de...",o:["Reparar","Recusar","Reciclar","Repensar"],e:"Reparar é consertar o que quebrou para usar mais tempo."},
+{s:"g",a:3,em:"📦",k:"bin",q:"Caderno velho e caixa de papelão",b:"papel",e:"Papel e papelão vão na lixeira azul."},
+{s:"g",a:3,em:"🧴",k:"bin",q:"Garrafa PET e pote de iogurte",b:"plastico",e:"Plásticos vão na lixeira vermelha."},
+{s:"g",a:3,em:"🫙",k:"bin",q:"Pote de geleia e garrafa de vidro",b:"vidro",e:"Vidro vai na lixeira verde. Cuidado ao carregar!"},
+{s:"g",a:3,em:"🥫",k:"bin",q:"Latinha de refrigerante e lata de milho",b:"metal",e:"Metais vão na lixeira amarela."},
+{s:"g",a:3,em:"🍉",k:"bin",q:"Casca de melancia e resto de comida",b:"organico",e:"Restos de comida são orgânicos e podem virar adubo."},
+{s:"g",a:3,em:"📰",k:"bin",q:"Jornal e folha de revista",b:"papel",e:"Jornais e revistas vão na lixeira azul, do papel."},
+{s:"g",a:3,em:"🪴",q:"Usar uma garrafa PET como vaso de planta é...",o:["Reutilizar","Recusar","Reduzir","Reciclar"],e:"Reutilizar é dar um novo uso para um objeto."},
+{s:"g",a:3,em:"♻️",q:"Quantas setas tem o símbolo da reciclagem?",o:["3","5","1","4"],e:"As três setas mostram o ciclo: a fábrica produz, a gente usa e a reciclagem transforma."},
+{s:"g",a:3,em:"🎧",q:"Um fone de ouvido quebrado, sem conserto, deve ir para...",o:["Um posto de coleta de lixo eletrônico","A lixeira azul","O lixo do banheiro","A lixeira vermelha"],e:"Eletrônicos têm plástico, metal e borracha juntos. Eles precisam ser separados num lugar próprio."},
+{s:"g",a:3,em:"🌧️",q:"Lixo jogado na rua pode entupir os bueiros e causar...",o:["Enchentes","Arco-íris","Neve","Seca"],e:"Quando chove, a água não tem por onde passar e a rua alaga."},
+{s:"g",a:3,em:"📣",q:"“Soltar balão é perigoso!” é um exemplo de...",o:["Slogan","Receita","Poema","Notícia"],e:"Slogan é uma frase curta e fácil de lembrar, usada em campanhas."},
+{s:"g",a:4,em:"🛒",q:"Consumo consciente é...",o:["Comprar só o que precisa, pensando no planeta","Comprar tudo o que aparece na propaganda","Nunca comprar nada","Comprar sempre a marca mais cara"],e:"É pensar no quanto compramos, de onde vem o produto e como ele vai ser descartado."},
+{s:"g",a:4,em:"🤔",q:"Antes de comprar, qual pergunta ajuda a pensar?",o:["Eu preciso mesmo disto?","Qual é a cor mais bonita?","Quantos eu consigo carregar?","Qual é o mais caro?"],e:"As quatro perguntas são: eu quero? Eu preciso? Eu posso? Eu devo?"},
+{s:"g",a:4,em:"📝",q:"Qual destas é uma dica de consumo consciente?",o:["Fazer uma lista antes de ir ao mercado","Comprar o que já tem em casa","Comprar só porque está em promoção","Jogar fora o que ainda dá para usar"],e:"A lista evita compras desnecessárias e desperdício."},
+{s:"g",a:4,em:"💰",k:"vf",q:"Só porque temos dinheiro, precisamos comprar as coisas.",v:false,e:"Tudo o que compramos pode virar lixo. Comprar sem precisar prejudica o ambiente."},
+{s:"g",a:4,em:"🥬",q:"Comprar de quem planta e produz perto da nossa casa é comprar de...",o:["Produtores locais","Fábricas de outro país","Ninguém","Lojas de shopping"],e:"Comprar de produtores locais ajuda a comunidade e gasta menos transporte."},
+{s:"g",a:4,em:"⛏️",q:"Tirar muito ouro, ferro e chumbo da natureza pode causar...",o:["Poluição do solo e da água","Mais florestas","Chuva de ouro","Mais água limpa"],e:"A mineração em excesso polui a terra e os rios."},
+{s:"g",a:5,em:"🌎",q:"A ONU criou 17 objetivos para...",o:["Cuidar do planeta e das pessoas","Escolher o melhor time de futebol","Inventar brinquedos novos","Construir mais shoppings"],e:"Um desses objetivos, o 12, fala sobre consumir com cuidado, sem desperdício."},
+{s:"g",a:5,em:"🚶",q:"Para ir à padaria pertinho de casa, a atitude mais consciente é...",o:["Ir caminhando","Ir de carro","Ir de avião","Ir de táxi"],e:"Caminhar economiza combustível e diminui a poluição do ar."},
+{s:"g",a:5,em:"👕",q:"Uma toalha de algodão começa onde?",o:["Numa planta, no campo","Numa mina de ouro","No fundo do mar","Numa fábrica de plástico"],e:"A fibra do algodão sai da planta e vira tecido na indústria."},
+{s:"g",a:5,em:"🛍️",q:"Levar sacola reutilizável ao mercado ajuda a...",o:["Usar menos plástico","Gastar mais plástico","Sujar a rua","Encher o lixo de sacolas"],e:"Recusar a sacolinha plástica é um jeito de ajudar o meio ambiente."},
+{s:"g",a:5,em:"📄",q:"Para economizar papel, podemos...",o:["Usar os dois lados da folha","Jogar fora o caderno quase novo","Arrancar folhas para fazer bolinhas","Escrever com letra bem grande"],e:"Usar frente e verso faz o caderno durar muito mais."},
+{s:"g",a:5,em:"🪥",k:"vf",q:"Fechar a torneira enquanto escova os dentes é consumo consciente.",v:true,e:"Isso mesmo! Água é um recurso precioso."},
+{s:"g",a:5,em:"💡",k:"vf",q:"Deixar a luz acesa num cômodo vazio é consumo consciente.",v:false,e:"Saiu do cômodo? Apaga a luz! Assim a gente economiza energia."},
+{s:"g",a:6,em:"🍌",q:"A receita do livro reaproveita a casca de qual fruta?",o:["Banana","Melancia","Abacaxi","Laranja"],e:"É o bolinho de casca de banana: um jeito gostoso de não desperdiçar."},
+{s:"g",a:6,em:"🚰",q:"Deixar a mangueira aberta sem necessidade é exemplo de...",o:["Desperdício","Consumo consciente","Reciclagem","Separar o lixo"],e:"Mangueira aberta e lixo no chão deixam o planeta triste."},
+{s:"g",a:6,em:"🗣️",q:"Fábio diz que devemos pensar em tudo o que compramos, até o produto não servir mais. Ana diz que consumo consciente é comprar muito. Quem está certo?",o:["Fábio","Ana","Os dois","Nenhum dos dois"],e:"O consumo consciente vai da escolha do produto até o descarte."},
+{s:"g",a:6,em:"📱",q:"Trocar de celular toda vez que aparece um modelo novo na propaganda é...",o:["Consumo inconsciente","Consumo consciente","Reciclagem","Reutilizar"],e:"Comprar por impulso ou por propaganda gera lixo e gasta recursos da natureza."},
+{s:"g",a:6,em:"🏷️",q:"Qual produto é melhor para o planeta?",o:["Um que dura bastante e pode ser reciclado","Um que quebra no primeiro dia","Um que vem com muitas embalagens","Um que só pode ser usado uma vez"],e:"Qualidade, durabilidade e reciclagem são pontos para observar antes de comprar."},
+{s:"g",a:6,em:"📦",k:"vf",q:"Devemos evitar comprar produtos com muitas embalagens.",v:true,e:"Isso mesmo! Menos embalagem, menos lixo."},
+{s:"g",a:7,em:"🏪",q:"Um bairro cheio de lojas, padarias e restaurantes é um bairro...",o:["Comercial","Industrial","Residencial","Rural"],e:"Bairros comerciais costumam ser bem movimentados."},
+{s:"g",a:7,em:"🏘️",q:"Um bairro com muitas casas, prédios e condomínios é...",o:["Residencial","Industrial","Comercial","Rural"],e:"No bairro residencial, a maior parte das construções são moradias."},
+{s:"g",a:7,em:"🏭",q:"Um bairro com fábricas e grandes galpões é...",o:["Industrial","Residencial","Comercial","Rural"],e:"Bairros industriais têm terrenos grandes e máquinas e podem ter barulho e poluição."},
+{s:"g",a:7,em:"🗺️",q:"A menor área da cidade, cercada por ruas, se chama...",o:["Quadra ou quarteirão","País","Estado","Continente"],e:"A quadra é o pedacinho básico que forma um bairro."},
+{s:"g",a:7,em:"🔊",q:"Que problema um bairro industrial pode ter?",o:["Barulho e poluição do ar","Silêncio total","Muita neve","Muitas árvores"],e:"As fábricas podem fazer barulho e soltar fumaça."},
+{s:"g",a:8,em:"🏗️",q:"Maquete é...",o:["Uma representação em tamanho pequeno","Um mapa do tesouro","Um tipo de bolo","Uma casa de verdade"],e:"A maquete mostra um bairro, uma casa ou uma cidade em tamanho reduzido."},
+{s:"g",a:8,em:"📦",q:"Quais materiais são uma ótima ideia para a maquete?",o:["Caixinhas, rolinhos e palitos reciclados","Pilhas e baterias","Comida fresca","Lixo eletrônico"],e:"Reaproveitar materiais já é praticar o que aprendemos sobre reciclagem."},
+{s:"g",a:8,em:"🌳",q:"Num bairro ideal e sustentável, NÃO pode faltar...",o:["Praças, árvores e coleta seletiva","Lixo na calçada","Rio poluído","Esgoto a céu aberto"],e:"Um bairro ideal cuida das pessoas e do ambiente."},
+{s:"g",a:8,em:"🔍",k:"vf",q:"Na maquete, um prédio fica bem menor do que é de verdade.",v:true,e:"Isso mesmo! É uma representação em escala reduzida."},
+/* HISTÓRIA */
+{s:"h",a:1,em:"🐟",q:"Piratininga, o antigo nome de São Paulo, vem do tupi. O que significa?",o:["Peixe seco","Rio que pinga","Rio seco","Terra vermelha"],e:"Os indígenas pescavam nos rios da região e secavam os peixes para comer depois."},
+{s:"h",a:1,em:"🎂",q:"Em que dia é o aniversário da cidade de São Paulo?",o:["25 de janeiro","7 de setembro","25 de dezembro","1º de janeiro"],e:"Em 25 de janeiro de 1554, foi celebrada uma missa no colégio que deu início à cidade."},
+{s:"h",a:1,em:"⛪",q:"Quem fundou a cidade de São Paulo?",o:["Padres jesuítas, com povos indígenas da região","Os bandeirantes","O rei de Portugal","Os portugueses que plantavam cana"],e:"A cidade nasceu de um colégio construído numa colina, perto dos rios Tamanduateí e Anhangabaú."},
+{s:"h",a:1,em:"🏛️",q:"Que lugar guarda a memória do começo de São Paulo?",o:["Pátio do Colégio","Um shopping","Um estádio de futebol","Avenida Paulista"],e:"No Pátio do Colégio há reconstruções e vestígios da construção feita por padres e indígenas."},
+{s:"h",a:1,em:"🖼️",q:"Qual museu parece “flutuar”, apoiado em apenas quatro pilares?",o:["MASP","Museu do Ipiranga","Museu da Língua Portuguesa","Pinacoteca"],e:"O MASP foi inaugurado em 1947 e tem obras de artistas do Brasil e de outros países."},
+{s:"h",a:1,em:"📍",q:"Na Praça da Sé fica o marco zero. Para que ele serve?",o:["É dali que se medem as distâncias das rodovias","Para mostrar a hora","Para guardar dinheiro","Para marcar o fim da cidade"],e:"As distâncias das estradas que saem de São Paulo são contadas a partir do marco zero."},
+{s:"h",a:1,em:"🚲",q:"Aos domingos, uma parte da Avenida Paulista fecha para os carros e vira...",o:["Espaço de lazer","Estacionamento","Um rio","Pista de corrida"],e:"As pessoas caminham, andam de bicicleta e se divertem no meio da avenida."},
+{s:"h",a:1,em:"🗓️",k:"vf",q:"A Avenida Paulista foi inaugurada em 1891.",v:true,e:"Isso mesmo! Em 8 de dezembro de 1891. O nome homenageia os paulistas."},
+{s:"h",a:2,em:"🐴",q:"O primeiro bonde que chegou ao Brasil era puxado por...",o:["Burros","Motor elétrico","Bicicletas","Patinetes"],e:"Ele não tinha portas e andava devagarinho pelo centro de São Paulo."},
+{s:"h",a:2,em:"🚇",q:"Em qual cidade o metrô chegou primeiro no Brasil?",o:["São Paulo","Rio de Janeiro","Salvador","Brasília"],e:"O primeiro teste do metrô de São Paulo aconteceu em 1972."},
+{s:"h",a:2,em:"🏙️",q:"O que são transformações urbanas?",o:["Mudanças da cidade para receber mais gente, fábricas e comércio","Mágicas que fazem a cidade sumir","Festas da cidade","Uma doença da cidade"],e:"A cidade vai se adaptando: abre ruas, constrói prédios, cria transportes."},
+{s:"h",a:2,em:"🚌",q:"Para diminuir o trânsito, a cidade investiu em...",o:["Ônibus, trem e metrô","Mais carros particulares","Fechar todas as ruas","Mais caminhões"],e:"O transporte coletivo leva muita gente de uma vez só."},
+{s:"h",a:2,em:"🕰️",q:"O que veio primeiro em São Paulo?",o:["O bonde puxado por burros","O metrô","O ônibus moderno","O avião"],e:"Primeiro o bonde de burros (por volta de 1872). O metrô veio quase cem anos depois."},
+{s:"h",a:2,em:"🏚️",q:"Quando a cidade cresce sem planejamento, que problema pode aparecer?",o:["Falta de moradia e poluição","Florestas demais","Ruas vazias","Lagos demais"],e:"Para resolver isso, a cidade precisa de políticas públicas."},
+{s:"h",a:2,em:"📜",q:"Quem deve garantir moradia, transporte e água limpa para todos?",o:["Os governantes, com políticas públicas","Só as crianças","Ninguém","Os turistas"],e:"Moradia, transporte e água limpa são direitos de todos."},
+{s:"h",a:3,em:"🛝",q:"Praças, parques, ruas e calçadas são espaços...",o:["Públicos","Privados","Domésticos","Comerciais"],e:"São de todos nós e são cuidados pelo poder público."},
+{s:"h",a:3,em:"🛍️",q:"Lojas, shoppings e restaurantes são espaços...",o:["Privados","Públicos","Domésticos","Rurais"],e:"Eles pertencem a uma pessoa ou empresa, que decide as regras."},
+{s:"h",a:3,em:"🏠",q:"A nossa casa é um espaço...",o:["Doméstico e privado","Público","Comercial","Industrial"],e:"Em casa, quem define as regras são os moradores."},
+{s:"h",a:3,em:"🧹",q:"Quem cuida da limpeza e da iluminação das praças?",o:["O poder público (o governo)","O dono da padaria","Ninguém","Os turistas"],e:"Órgãos da cidade ou do estado fazem a manutenção dos espaços públicos."},
+{s:"h",a:3,em:"🖼️",q:"No Museu do Ipiranga está o famoso quadro...",o:["Independência ou Morte","Monalisa","O Grito","Abaporu"],e:"O quadro foi pintado por Pedro Américo e mostra a independência do Brasil."},
+{s:"h",a:3,em:"📚",k:"vf",q:"Bibliotecas e museus públicos têm horário de funcionamento e regras.",v:true,e:"Isso mesmo! Mesmo sendo públicos, eles têm regras para funcionar bem."},
+{s:"h",a:4,em:"🏥",q:"O primeiro hospital do Brasil, a Santa Casa, foi construído em qual cidade?",o:["Santos","Campinas","Marília","Salvador"],e:"Foi inaugurado em 1543, por Braz Cubas, no litoral de São Paulo."},
+{s:"h",a:4,em:"🏫",q:"A primeira escola do Brasil foi construída em 1550 em...",o:["Salvador, na Bahia","Santos, em São Paulo","Belém, no Pará","Brasília"],e:"Era um colégio dos jesuítas. A escola pública e gratuita para todos só veio no século XX."},
+{s:"h",a:4,em:"🚰",q:"Para que serve o Sistema Cantareira, criado em São Paulo?",o:["Levar água para as casas","Gerar energia com o vento","Levar passageiros","Limpar as ruas"],e:"Hoje ele abastece cerca de 8 milhões de pessoas."},
+{s:"h",a:4,em:"⚡",q:"A usina de Itaipu, entre o Brasil e o Paraguai, produz...",o:["Energia elétrica","Água mineral","Petróleo","Carvão"],e:"Itaipu fornece energia elétrica para os dois países."},
+{s:"h",a:4,em:"🐎",q:"Antes dos carros, como as pessoas se deslocavam?",o:["Com cavalos, charretes e barcos","De avião","De metrô","Em trens elétricos"],e:"Depois vieram os motores: carros, ônibus, caminhões, trens e metrôs."},
+{s:"h",a:4,em:"🌿",q:"Nas civilizações mais antigas, as pessoas tratavam doenças com...",o:["Plantas e ervas medicinais","Celulares","Robôs","Remédios de farmácia moderna"],e:"Com o tempo surgiram hospitais, postos de saúde e laboratórios."},
+{s:"h",a:4,em:"✂️",q:"Qual destes NÃO é um serviço essencial que estudamos?",o:["Cabeleireiro","Saúde","Transporte","Educação"],e:"Os essenciais são saúde, educação, transporte, água e energia elétrica."},
+{s:"h",a:4,em:"💡",q:"A iluminação elétrica no Brasil começou em 1879, em qual cidade?",o:["Rio de Janeiro","Santos","Salvador","São Paulo"],e:"Primeiro na Estação Central do Brasil. Em 1881 veio a primeira iluminação elétrica de rua."},
+{s:"h",a:5,em:"🐀",q:"Quando o lixo não é recolhido, ele atrai...",o:["Insetos e ratos","Borboletas","Peixes","Pássaros"],e:"Lixo acumulado causa mau cheiro, alergias e infecções."},
+{s:"h",a:5,em:"🚰",q:"Saneamento básico é ter...",o:["Água limpa e esgoto tratado","Muitos shoppings","Ruas sem árvores","Lixões"],e:"Sem saneamento, as pessoas podem beber água contaminada e ficar doentes."},
+{s:"h",a:5,em:"🦟",q:"Em lugares sem saneamento, doenças como a dengue...",o:["Se espalham com mais facilidade","Desaparecem","Viram brincadeira","Ficam mais fracas no frio"],e:"Dengue, cólera e outras infecções se espalham onde falta saneamento."},
+{s:"h",a:5,em:"🚏",q:"Quando faltam ônibus, trem e metrô, as pessoas...",o:["Chegam atrasadas e cansadas","Chegam mais cedo","Não precisam sair de casa","Gastam menos dinheiro"],e:"Isso atrapalha quem vai ao trabalho e à escola."},
+{s:"h",a:5,em:"🔦",q:"Por que a iluminação das ruas é importante?",o:["Deixa as ruas mais seguras à noite","Gasta toda a energia","Assusta os passarinhos","Faz as plantas crescerem"],e:"Com luz, fica mais fácil e seguro caminhar e circular à noite."},
+{s:"h",a:5,em:"📚",k:"vf",q:"A educação é um direito de todos.",v:true,e:"Isso mesmo! Quando faltam escolas, crianças podem ficar sem estudar."},
+{s:"h",a:5,em:"💊",k:"vf",q:"Faltar remédio e equipamento nos hospitais não faz diferença.",v:false,e:"Faz muita diferença: o tratamento fica mais difícil e os hospitais lotam."},
+{s:"h",a:6,em:"🎈",q:"Lazer é...",o:["Tempo para descansar e se divertir","Hora de fazer a lição","Hora de trabalhar","Hora de ir ao médico"],e:"O lazer é essencial para o bem-estar."},
+{s:"h",a:6,em:"🌾",k:"vf",q:"O lazer é um direito de todas as pessoas, no campo e na cidade.",v:true,e:"Isso mesmo! Todo mundo precisa de momentos de diversão."},
+{s:"h",a:6,em:"🪁",q:"Qual destas é uma forma de lazer?",o:["Empinar pipa","Lavar a louça","Pagar as contas","Arrumar a cama"],e:"Pipa, bicicleta, jogos, leitura e filmes são formas de lazer."},
+{s:"h",a:6,em:"🎩",q:"No passado, os bailes de gala e os teatros eram frequentados por...",o:["Pessoas mais ricas","Todas as pessoas igualmente","Só crianças","Pessoas que trabalhavam no campo"],e:"Antigamente, o lazer mudava conforme a classe social."},
+{s:"h",a:6,em:"🥁",q:"Como os trabalhadores pobres e as pessoas recém-libertas da escravidão se divertiam?",o:["Em rodas de música, cantando e dançando","Em cinemas 3D","Jogando videogame","Em bailes de gala nos palácios"],e:"Mesmo sem acesso aos teatros, eles criaram suas próprias formas de lazer e convivência."},
+{s:"h",a:6,em:"🛴",q:"Em algumas cidades, aos domingos, as ruas fecham para...",o:["As pessoas brincarem e passearem","Os carros correrem mais","Ninguém sair de casa","Fazer feira de carros"],e:"São as ruas de lazer: dá para caminhar, pedalar e brincar."},
+{s:"h",a:7,em:"🎥",q:"Quem inventou o cinematógrafo, que deu origem ao cinema?",o:["Os irmãos Lumière","Os irmãos Wright","Charlie Chaplin","Thomas Edison"],e:"Auguste e Louis Lumière, no fim do século XIX."},
+{s:"h",a:7,em:"🗼",q:"A primeira exibição pública de um filme foi em 1895, na cidade de...",o:["Paris, na França","São Paulo","Nova York","Rio de Janeiro"],e:"Foi em 28 de dezembro de 1895."},
+{s:"h",a:7,em:"🤫",q:"Os primeiros filmes não tinham som. Eles faziam parte do cinema...",o:["Mudo","Barulhento","3D","Desenhado"],e:"Os equipamentos ainda não conseguiam gravar som junto com a imagem."},
+{s:"h",a:7,em:"🎩",q:"Charlie Chaplin ficou famoso no cinema mudo usando...",o:["Gestos e expressões","Efeitos 3D","Falas compridas","Fantasias de super-herói"],e:"Sem som, os atores contavam a história com o corpo e o rosto."},
+{s:"h",a:7,em:"📼",q:"Antes do streaming, as pessoas alugavam filmes em fitas VHS nas...",o:["Locadoras","Farmácias","Padarias","Livrarias"],e:"As fitas eram assistidas no videocassete e devolvidas depois de alguns dias."},
+{s:"h",a:7,em:"🕶️",q:"Os filmes em 3D dão a sensação de que...",o:["As imagens saltam da tela","O filme não tem som","O filme é em preto e branco","O filme é mais curto"],e:"É uma das tecnologias novas das salas de cinema."},
+{s:"h",a:7,em:"🔊",q:"Em que ano o cinema com som ficou popular?",o:["1927","1500","2020","1895"],e:"Foi o começo de uma nova era do cinema."},
+{s:"h",a:8,em:"🌿",q:"Plantas que nasceram naturalmente num lugar, sem ninguém trazer de fora, são...",o:["Nativas","Exóticas","De plástico","Extintas"],e:"A vegetação da Mata Atlântica é nativa do Brasil."},
+{s:"h",a:8,em:"🌾",q:"O capim-braquiária veio da África. Aqui no Brasil, ele é uma planta...",o:["Exótica","Nativa","Extinta","Aquática"],e:"Exótica é a planta levada para fora do seu ambiente natural."},
+{s:"h",a:8,em:"👑",q:"Quem fundou o Jardim Botânico do Rio de Janeiro, em 1808?",o:["D. João VI","Charlie Chaplin","Braz Cubas","Pedro Américo"],e:"Ele queria cultivar especiarias como baunilha, canela e pimenta."},
+{s:"h",a:8,em:"🌺",q:"O primeiro jardim botânico oficial do Brasil, de 1798, ficava em...",o:["Belém, no Pará","Recife, em Pernambuco","Santos, em São Paulo","Rio de Janeiro, em 1808"],e:"Era o Horto Botânico do Pará. Antes disso, Maurício de Nassau tentou criar um em Recife."},
+{s:"h",a:8,em:"🔬",q:"Para que servem os jardins botânicos?",o:["Para pesquisar e proteger as plantas","Para vender brinquedos","Para estacionar carros","Para guardar lixo"],e:"Eles ajudam a preservar plantas ameaçadas de extinção."},
+{s:"h",a:8,em:"🏡",q:"O Jardim Botânico de São Paulo tem estufas com plantas da...",o:["Mata Atlântica","Antártida","Lua","Savana africana"],e:"O jardim foi fundado em 1928, na região da Água Funda."}
+];
+/* VOLUME 3 */
+const Q3 = [
+/* CIÊNCIAS – Vol. 3 */
+{s:"c",a:1,em:"🪐",q:"Quantos planetas tem o Sistema Solar?",o:["8","9","5","12"],e:"Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano e Netuno."},
+{s:"c",a:1,em:"☀️",q:"O Sol é...",o:["Uma estrela","Um planeta","Um satélite","Um cometa"],e:"O Sol é uma enorme bola de gás quente, mais de 1 milhão de vezes maior que a Terra."},
+{s:"c",a:1,em:"💍",q:"Qual planeta tem anéis feitos de pedaços de gelo e rocha?",o:["Saturno","Marte","Terra","Mercúrio"],e:"Bilhões de pedaços formam os anéis. Alguns são como grãos de areia, outros do tamanho de uma casa!"},
+{s:"c",a:1,em:"🪨",q:"Qual destes é um planeta rochoso?",o:["Marte","Júpiter","Saturno","Netuno"],e:"Os rochosos são os quatro mais perto do Sol: Mercúrio, Vênus, Terra e Marte."},
+{s:"c",a:1,em:"🔭",q:"Hoje, Plutão é chamado de...",o:["Planeta anão","Estrela","Lua da Terra","Planeta gasoso"],e:"Os cientistas acharam outros astros parecidos com Plutão e criaram a categoria de planeta anão."},
+{s:"c",a:1,em:"🌌",q:"Em qual galáxia fica o Sistema Solar?",o:["Via Láctea","Andrômeda","Ursa Maior","Órion"],e:"A Via Láctea é formada por bilhões de estrelas."},
+{s:"c",a:1,em:"💡",k:"vf",q:"Os planetas têm luz própria.",v:false,e:"Os planetas recebem a luz e o calor do Sol."},
+{s:"c",a:2,em:"🌍",q:"Qual é o formato da Terra?",o:["Arredondado, quase uma esfera","Plano como uma mesa","Quadrado como uma caixa","Igual a um triângulo"],e:"A Terra é arredondada, com um leve achatamento nos polos."},
+{s:"c",a:2,em:"💙",q:"Por que a Terra parece azul vista do espaço?",o:["Porque grande parte dela é coberta por água","Porque o céu pinta a Terra","Porque as nuvens são azuis","Porque o Sol é azul"],e:"Nas fotos do espaço aparecem os oceanos, os continentes, os polos branquinhos e as nuvens."},
+{s:"c",a:2,em:"👨‍🚀",q:"Quem disse “Vejo a Terra. Ela é azul”?",o:["Yuri Gagarin","Galileu Galilei","Aristóteles","Júlio Verne"],e:"Yuri Gagarin foi o primeiro astronauta a ver a Terra do espaço."},
+{s:"c",a:2,em:"🌐",q:"Qual é a representação mais parecida com a Terra, com todos os continentes e oceanos?",o:["O globo terrestre","Uma foto da escola","Um desenho de casa","Um calendário"],e:"A partir do globo é desenhado o mapa-múndi."},
+{s:"c",a:2,em:"🗺️",q:"O mapa-múndi, ou planisfério, mostra a Terra...",o:["De forma plana, numa folha","Como uma bola","Só com o Brasil","Sem os oceanos"],e:"Ele mostra todas as áreas da Terra numa superfície plana."},
+{s:"c",a:2,em:"🐘",q:"Os hindus antigos imaginavam a Terra apoiada em...",o:["Elefantes em cima de uma tartaruga","Quatro colunas de pedra","Uma árvore gigante","Nuvens"],e:"Antes da ciência explicar, cada povo imaginava a Terra do seu jeito."},
+{s:"c",a:2,em:"🤔",k:"vf",q:"As pessoas sempre acreditaram que a Terra era arredondada.",v:false,e:"Foi preciso observar muito. Aristóteles e Eratóstenes deram pistas de que a Terra é redonda."},
+{s:"c",a:3,em:"🏞️",q:"Qual é a camada de fora da Terra, onde a gente vive?",o:["Crosta","Núcleo","Manto","Atmosfera"],e:"Na crosta ficam as cidades, as plantações, as montanhas e os oceanos."},
+{s:"c",a:3,em:"🔥",q:"Qual é a camada mais de dentro da Terra?",o:["Núcleo","Crosta","Manto","Superfície"],e:"O núcleo tem uma parte líquida e uma parte sólida e é a camada mais quente."},
+{s:"c",a:3,em:"🌋",q:"A camada que fica logo abaixo da crosta é o...",o:["Manto","Núcleo","Céu","Oceano"],e:"Do manto vem o magma que os vulcões soltam."},
+{s:"c",a:3,em:"📈",q:"Qual aparelho mede e registra os tremores da Terra?",o:["Sismógrafo","Telescópio","Termômetro","Microscópio"],e:"Com o sismógrafo, os cientistas estudam o interior da Terra sem ir até lá."},
+{s:"c",a:3,em:"⚙️",q:"O núcleo da Terra é formado principalmente por...",o:["Ferro e níquel","Água e areia","Chocolate e mel","Gelo e neve"],e:"Ferro e níquel, uma parte líquida e outra sólida."},
+{s:"c",a:3,em:"🌡️",q:"Por que ninguém consegue ir até o centro da Terra?",o:["Porque lá é quente demais","Porque lá é muito frio","Porque lá tem dinossauros","Porque está cheio de água doce"],e:"A viagem de Júlio Verne é só ficção científica! Quanto mais fundo, mais quente."},
+{s:"c",a:4,em:"🌫️",q:"O que é a atmosfera?",o:["Uma camada de gases em volta da Terra","Uma camada de rocha","O fundo do mar","Uma estrela"],e:"Ela é como uma casca invisível em volta do planeta."},
+{s:"c",a:4,em:"🫁",q:"Qual gás a gente usa para respirar?",o:["Oxigênio","Gás carbônico","Hélio","Metano"],e:"O oxigênio é cerca de 21% do ar."},
+{s:"c",a:4,em:"💨",q:"Qual gás existe em maior quantidade no ar?",o:["Nitrogênio","Oxigênio","Gás carbônico","Hélio"],e:"O nitrogênio é cerca de 78% do ar."},
+{s:"c",a:4,em:"⛅",q:"Em qual camada da atmosfera acontecem a chuva e os fenômenos do clima?",o:["Troposfera","Exosfera","Mesosfera","Termosfera"],e:"A troposfera é a camada mais perto da Terra."},
+{s:"c",a:4,em:"🛡️",q:"O ozônio, que filtra os raios do Sol, fica na...",o:["Estratosfera","Troposfera","Exosfera","Crosta"],e:"A estratosfera fica logo acima da troposfera."},
+{s:"c",a:4,em:"☄️",q:"A atmosfera protege a Terra porque...",o:["Muitos meteoros queimam nela antes de chegar ao chão","Ela apaga o Sol","Ela segura a Lua","Ela faz a Terra girar"],e:"A atmosfera funciona como um escudo e ainda nos dá oxigênio."},
+{s:"c",a:4,em:"5️⃣",q:"Em quantas camadas a atmosfera se divide?",o:["5","2","10","3"],e:"Troposfera, estratosfera, mesosfera, termosfera e exosfera."},
+{s:"c",a:5,em:"⭐",q:"O que diferencia as estrelas dos outros astros?",o:["Elas têm luz e calor próprios","Elas são frias","Elas giram em volta da Lua","Elas são feitas de gelo"],e:"O Sol é a estrela principal do Sistema Solar."},
+{s:"c",a:5,em:"🌙",q:"Qual é o satélite natural da Terra?",o:["Lua","Sol","Marte","Um cometa"],e:"Satélites naturais giram em volta de planetas."},
+{s:"c",a:5,em:"☄️",q:"Qual astro ganha uma cauda brilhante quando chega perto do Sol?",o:["Cometa","Planeta","Lua","Estrela"],e:"O gelo do cometa esquenta e solta gases e poeira."},
+{s:"c",a:5,em:"🌠",q:"A tal “estrela cadente” na verdade é um...",o:["Meteoro","Planeta","Satélite","Cometa"],e:"É um pedacinho de rocha que brilha ao queimar na atmosfera."},
+{s:"c",a:5,em:"🪨",q:"Quando um pedaço de meteoro chega até o chão, ele se chama...",o:["Meteorito","Asteroide","Estrela","Satélite"],e:"Se o meteoro não queima todo, o que sobra e cai na Terra é o meteorito."},
+{s:"c",a:5,em:"🔭",q:"Qual instrumento ajuda a ver os astros mais de perto?",o:["Telescópio","Termômetro","Régua","Bússola"],e:"Telescópios e lunetas trouxeram grandes descobertas sobre o Universo."},
+{s:"c",a:5,em:"🌤️",k:"vf",q:"A Lua pode ser vista durante o dia.",v:true,e:"Isso mesmo! Em algumas fases, com o céu limpo, dá para ver a Lua de dia."},
+{s:"c",a:6,em:"🔭",q:"Astronomia é a ciência que estuda...",o:["Os astros e o Universo","Os animais do mar","As rochas do solo","As plantas"],e:"A palavra vem do grego: astron (astro) e nomos (lei)."},
+{s:"c",a:6,em:"🌾",q:"Para que os povos antigos observavam o céu?",o:["Para saber a época de plantar e colher","Para escolher roupas","Para jogar futebol","Para fazer comida"],e:"Chineses, maias, egípcios e babilônios criaram calendários olhando os astros."},
+{s:"c",a:6,em:"🏛️",q:"Quem foi o primeiro filósofo a dizer que a Terra gira em volta do Sol?",o:["Aristarco de Samos","Júlio Verne","Isaac Newton","Yuri Gagarin"],e:"Aristarco viveu na Grécia há mais de 2.000 anos."},
+{s:"c",a:6,em:"🧭",q:"Na navegação, as constelações eram usadas para...",o:["Orientar o caminho","Pescar mais peixes","Fazer o vento soprar","Pintar os barcos"],e:"Olhando as estrelas, os navegadores sabiam para onde ir."},
+{s:"c",a:6,em:"✨",q:"Quantas constelações existem hoje para os estudos científicos?",o:["88","8","108","1.000"],e:"Constelações são estrelas ligadas por linhas imaginárias."},
+{s:"c",a:6,em:"🐻",q:"Qual destas é uma constelação?",o:["Ursa Maior","Via Láctea","Plutão","Lua Cheia"],e:"Ursa Maior, Ursa Menor, Órion e Andrômeda são constelações conhecidas."},
+{s:"c",a:6,em:"☀️",k:"vf",q:"O Sol é a única estrela do Sistema Solar.",v:true,e:"Isso mesmo! As outras estrelas ficam muito longe, fora do Sistema Solar."},
+{s:"c",a:7,em:"🌗",q:"O que provoca o dia e a noite?",o:["A Terra girando em torno de si mesma","O Sol se apagando","A Lua tampando o Sol","As nuvens"],e:"A parte da Terra virada para o Sol tem dia; a outra tem noite."},
+{s:"c",a:7,em:"🔄",q:"Como se chama o giro da Terra em torno de si mesma?",o:["Rotação","Translação","Erosão","Evaporação"],e:"A rotação forma os dias e as noites."},
+{s:"c",a:7,em:"🗓️",q:"A volta da Terra em torno do Sol, que dura um ano, é a...",o:["Translação","Rotação","Erosão","Estação"],e:"A translação e a inclinação da Terra explicam as estações do ano."},
+{s:"c",a:7,em:"🌅",q:"De que lado do céu o Sol aparece de manhã?",o:["Leste","Oeste","Sul","Norte"],e:"O Sol aparece no Leste e se põe no Oeste."},
+{s:"c",a:7,em:"🏖️",q:"Qual estação tem as temperaturas mais altas e os dias mais longos?",o:["Verão","Inverno","Outono","Primavera"],e:"No inverno é o contrário: dias frios e noites mais longas."},
+{s:"c",a:7,em:"🍂",q:"Em qual estação as folhas das árvores caem?",o:["Outono","Verão","Primavera","Inverno"],e:"Na primavera as plantas florescem."},
+{s:"c",a:7,em:"❄️",q:"Quando é verão no Brasil, na Espanha (hemisfério Norte) é...",o:["Inverno","Verão também","Primavera","Outono"],e:"Por causa da inclinação da Terra, as estações são diferentes nos dois hemisférios."},
+{s:"c",a:7,em:"🔁",k:"vf",q:"O Sol gira em torno da Terra.",v:false,e:"É a Terra que gira em torno do Sol! O movimento do Sol no céu é só aparente."},
+{s:"c",a:8,em:"👀",q:"Antes dos instrumentos, como as pessoas estudavam o céu?",o:["Olhando a olho nu, com muita atenção","Pela televisão","Pelo celular","Com satélites"],e:"Mesmo assim, conseguiam até prever eclipses."},
+{s:"c",a:8,em:"🔭",q:"Quem aperfeiçoou a luneta por volta de 1609 para observar os astros?",o:["Galileu Galilei","Yuri Gagarin","Júlio Verne","Aristóteles"],e:"A luneta de Galileu era um tubo com duas lentes que aproximavam as imagens."},
+{s:"c",a:8,em:"🪞",q:"Isaac Newton criou um telescópio que funciona com...",o:["Espelhos","Água","Fogo","Areia"],e:"É o telescópio refletor, ou newtoniano."},
+{s:"c",a:8,em:"🛰️",q:"O Hubble é um...",o:["Telescópio espacial","Planeta","Cometa","Avião"],e:"Telescópios espaciais são satélites artificiais que observam o Universo."},
+{s:"c",a:8,em:"🚀",q:"Naves sem tripulação que viajam para estudar planetas, como a Voyager, são...",o:["Sondas espaciais","Estações espaciais","Binóculos","Radiotelescópios"],e:"Elas levam câmeras e equipamentos de laboratório."},
+{s:"c",a:8,em:"🧑‍🚀",q:"Que lugar foi construído no espaço para pessoas morarem e pesquisarem?",o:["Estação espacial","Sonda","Luneta","Radiotelescópio"],e:"Lá se estuda o corpo humano, as plantas e outros seres no espaço."},
+{s:"c",a:8,em:"📡",q:"Os radiotelescópios captam...",o:["Ondas de rádio dos astros","O cheiro dos planetas","O som do vento","A luz de uma lanterna"],e:"Eles não usam a luz que a gente vê, e sim ondas de rádio."},
+{s:"c",a:8,em:"📱",k:"vf",q:"Hoje existem aplicativos de celular que ajudam a identificar estrelas e planetas.",v:true,e:"Isso mesmo! A ciência do céu está na palma da mão."},
+/* GEOGRAFIA – Vol. 3 */
+{s:"g",a:1,em:"🌾",q:"Qual setor usa mais água no Brasil?",o:["A agricultura","As escolas","Os cinemas","As lojas de roupa"],e:"O Brasil produz muitos alimentos e precisa de água para irrigar as plantações."},
+{s:"g",a:1,em:"🏞️",q:"Manancial é o lugar de onde vem a água doce. Onde ela pode estar?",o:["Em rios, lagos, represas e debaixo da terra","No mar","Nas nuvens de fumaça","Na geladeira"],e:"A água dos mananciais é tratada antes de chegar às torneiras."},
+{s:"g",a:1,em:"🚰",q:"O que acontece na estação de tratamento de água?",o:["A água é limpa para poder ser bebida","A água vira esgoto","A água fica salgada","A água é congelada"],e:"Tiram a sujeira e os microrganismos; depois a água vai para as casas."},
+{s:"g",a:1,em:"🍅",q:"Na produção do ketchup, a água é usada para...",o:["Irrigar, lavar os tomates e as garrafas","Pintar os tomates","Nada, ketchup não usa água","Secar os tomates"],e:"A água aparece em quase todas as etapas: plantação, fábrica e embalagem."},
+{s:"g",a:1,em:"🐟",q:"Lixo e esgoto demais nos rios fazem...",o:["Os peixes morrerem por falta de oxigênio","Os peixes crescerem","A água ficar mais limpa","O rio virar praia"],e:"O rio fica tão sujo que a água não pode mais ser usada."},
+{s:"g",a:1,em:"♻️",q:"Água de reúso é...",o:["Água usada que é tratada e aproveitada de novo","Água do mar","Água mineral de garrafa","Água de torneira fechada"],e:"Algumas indústrias captam água da chuva e tratam o esgoto para reutilizar."},
+{s:"g",a:1,em:"🌍",k:"vf",q:"Todas as pessoas do mundo têm acesso à água tratada.",v:false,e:"Quase 40% da população mundial não tem acesso seguro à água potável."},
+{s:"g",a:2,em:"⚡",q:"No Brasil, a maior parte da energia elétrica vem das...",o:["Usinas hidrelétricas","Velas","Pilhas","Fogueiras"],e:"A força da água dos rios move as turbinas das usinas."},
+{s:"g",a:2,em:"🇵🇾",q:"A usina de Itaipu fica na fronteira entre o Brasil e o...",o:["Paraguai","Chile","Japão","Portugal"],e:"Itaipu abastece parte do Brasil e quase todo o Paraguai."},
+{s:"g",a:2,em:"🪨",q:"Em tupi-guarani, “Itaipu” quer dizer...",o:["Pedra na qual a água faz barulho","Rio que pinga","Peixe seco","Terra vermelha"],e:"A barragem de Itaipu tem cerca de 190 metros de altura."},
+{s:"g",a:2,em:"🏭",q:"Qual é a maior usina hidrelétrica do estado de São Paulo?",o:["Ilha Solteira","Itaipu","Cantareira","Ibirapuera"],e:"Ela fica no rio Paraná, na divisa com Mato Grosso do Sul."},
+{s:"g",a:2,em:"🧱",q:"A estrutura de concreto que segura a água da usina se chama...",o:["Barragem","Ponte","Calçada","Torre"],e:"A barragem represa a água que faz as turbinas girarem."},
+{s:"g",a:2,em:"💡",q:"Por que economizar energia também é economizar água?",o:["Porque as usinas precisam de água nas barragens","Porque a luz molha a casa","Porque a energia vem do mar","Porque não tem nenhuma relação"],e:"Em épocas de pouca chuva, as barragens baixam e é preciso evitar desperdício."},
+{s:"g",a:2,em:"🔌",k:"vf",q:"Deixar as luzes acesas durante o dia é uma boa dica de economia.",v:false,e:"Aproveite a luz do sol e apague as luzes ao sair do cômodo."},
+{s:"g",a:3,em:"🌊",q:"Quanto da água do planeta é salgada?",o:["97%","50%","3%","10%"],e:"Só 3% é doce, e uma parte bem pequena dela é potável."},
+{s:"g",a:3,em:"💧",q:"O Aquífero Guarani é...",o:["Uma enorme reserva de água doce debaixo da terra","Um rio do Paraguai","Um tipo de peixe","Uma usina"],e:"Ele está embaixo de vários estados brasileiros."},
+{s:"g",a:3,em:"🚰",q:"Segundo a ONU, de quantos litros de água uma pessoa precisa por dia?",o:["Cerca de 110 litros","1 litro","1.000 litros","5 litros"],e:"No Brasil, o consumo pode passar de 200 litros por pessoa por dia."},
+{s:"g",a:3,em:"🪥",q:"Quem está economizando água?",o:["Pedro, que fecha a torneira ao escovar os dentes","Lúcia, que fica 50 minutos no banho","Juca, que lava o carro com a mangueira aberta","Quem deixa a torneira pingando"],e:"Ana e Renato também economizam: reaproveitam a água da máquina e da chuva."},
+{s:"g",a:3,em:"🧺",q:"A água que sai da máquina de lavar roupas pode ser reaproveitada para...",o:["Lavar o quintal","Beber","Cozinhar","Encher o aquário"],e:"Reaproveitar é um jeito fácil de economizar."},
+{s:"g",a:3,em:"🚿",q:"Qual é uma boa dica para o banho?",o:["Fechar o chuveiro ao se ensaboar","Tomar banho bem demorado","Deixar o chuveiro ligado à toa","Tomar três banhos seguidos"],e:"Banhos rápidos economizam água e energia."},
+{s:"g",a:3,em:"📣",q:"“Água: sabendo usar, não vai faltar!” é um...",o:["Slogan","Mapa","Gráfico","Poema longo"],e:"Slogan é uma frase curta e fácil de lembrar."},
+{s:"g",a:4,em:"🌿",q:"Mata ciliar é a vegetação que fica...",o:["Na beira dos rios","No alto das montanhas","Dentro das casas","No meio do deserto"],e:"Ela protege o rio como os cílios protegem os olhos."},
+{s:"g",a:4,em:"⛰️",q:"Desmatar morros e encostas pode causar...",o:["Deslizamento de terra","Neve","Arco-íris","Mais árvores"],e:"Sem vegetação, a chuva forte faz a terra escorregar."},
+{s:"g",a:4,em:"🐺",q:"Quando a floresta nativa é derrubada, os animais, como o lobo-guará...",o:["Perdem sua casa e podem morrer","Ficam mais felizes","Mudam de cor","Nem percebem"],e:"Eles perdem o habitat e o alimento."},
+{s:"g",a:4,em:"🧪",q:"Usar agrotóxico demais na plantação pode...",o:["Contaminar o solo, a água e os alimentos","Deixar os rios mais limpos","Ajudar os peixes","Fazer chover"],e:"Isso prejudica a vegetação e os animais dos rios."},
+{s:"g",a:4,em:"🏜️",q:"Sem mata ciliar, a terra cai dentro do rio, e ele...",o:["Fica mais raso e pode até secar","Fica mais fundo","Vira mar","Fica mais limpo"],e:"Esse acúmulo de terra no leito se chama assoreamento, ou acúmulo de sedimentos."},
+{s:"g",a:4,em:"🔥",k:"vf",q:"As queimadas são proibidas no Brasil.",v:true,e:"Isso mesmo! Mesmo assim, ainda acontecem e podem destruir a vegetação."},
+{s:"g",a:5,em:"👨‍👩‍👧",q:"Impactos socioambientais são mudanças no ambiente que afetam também...",o:["As pessoas","Só as pedras","Só os planetas","Ninguém"],e:"Afetam a saúde, o trabalho e o bem-estar."},
+{s:"g",a:5,em:"🌧️",q:"Qual destes problemas é comum nas grandes cidades de São Paulo?",o:["Enchentes","Neve","Vulcões","Furacões gigantes"],e:"Poluição dos rios e erosão do solo também são comuns."},
+{s:"g",a:5,em:"🏭",q:"A fumaça dos carros e das chaminés causa...",o:["Poluição do ar e problemas para respirar","Ar mais puro","Chuva de doces","Mais árvores"],e:"A poluição do ar agrava doenças respiratórias."},
+{s:"g",a:5,em:"🏞️",q:"Qual rio de São Paulo aparece na notícia com a mancha de poluição crescendo?",o:["Tietê","Amazonas","Nilo","São Francisco"],e:"Esgoto, lixo e fuligem pioraram a água do rio."},
+{s:"g",a:5,em:"📰",q:"O primeiro parágrafo de uma notícia, que conta o mais importante, se chama...",o:["Lide","Legenda","Rodapé","Índice"],e:"O lide responde: quem, o quê, quando, onde, como e por quê."},
+{s:"g",a:5,em:"🗑️",q:"Quem é responsável pelo lixo jogado na rua?",o:["Quem joga o lixo no lugar errado","As árvores","A chuva","Os passarinhos"],e:"Lixo na rua é ameaça à saúde de todos."},
+{s:"g",a:6,em:"🌪️",q:"Impactos ambientais podem ser causados por...",o:["Fenômenos naturais e ações humanas","Só pelos animais","Só pela Lua","Ninguém"],e:"Chuvas fortes, seca, poluição e desmatamento são exemplos."},
+{s:"g",a:6,em:"🌲",q:"Antes de virar cidade, a região de São Paulo era coberta por...",o:["Mata Atlântica e mata de araucárias","Deserto","Gelo","Mar"],e:"As ações humanas mudam muito as paisagens."},
+{s:"g",a:6,em:"🌱",q:"Qual atitude ajuda a evitar impactos ambientais?",o:["Replantar árvores","Jogar lixo no rio","Desmatar","Gastar muita energia"],e:"Economizar água e energia, reciclar e conversar com a comunidade também ajudam."},
+{s:"g",a:6,em:"🐢",q:"O lixo no rio e no mar prejudica os animais porque...",o:["Eles podem se machucar ou engolir o lixo","Eles gostam de brincar com ele","O lixo vira comida saudável","O lixo deixa a água mais limpa"],e:"Tartarugas marinhas estão entre os animais ameaçados pela poluição."},
+{s:"g",a:6,em:"⛏️",q:"Em 2015, a lama de uma barragem de mineração destruiu o distrito de Bento Rodrigues, em...",o:["Mariana, Minas Gerais","Marília, São Paulo","Manaus, Amazonas","Recife, Pernambuco"],e:"Todas as 188 famílias ficaram sem casa e o Rio Doce foi atingido."},
+{s:"g",a:6,em:"🤏",k:"vf",q:"Pequenas atitudes, como economizar água, fazem diferença para o planeta.",v:true,e:"Isso mesmo! Pequenos gestos somam muito."},
+{s:"g",a:7,em:"🛰️",q:"Imagens de satélite são fotos tiradas...",o:["Lá do alto, do espaço","Debaixo da terra","Dentro da sala","Do fundo do mar"],e:"Os satélites fotografam a Terra e mandam as imagens para os computadores."},
+{s:"g",a:7,em:"🌳",q:"Com imagens de satélite, dá para ver...",o:["Onde as florestas foram desmatadas","O que tem dentro das casas","O que as pessoas pensam","O cheiro das flores"],e:"Hoje existem sites que mostram o desmatamento quase em tempo real."},
+{s:"g",a:7,em:"🐄",q:"Qual destes é um motivo do desmatamento?",o:["Abrir espaço para plantações e pastos","Deixar a paisagem mais bonita","Porque tem floresta demais","Dar mais casa aos animais"],e:"O aumento das cidades também é um motivo."},
+{s:"g",a:7,em:"🗺️",q:"Qual mata, ao longo do litoral, perdeu quase toda a sua área desde 1500?",o:["Mata Atlântica","Deserto do Saara","Floresta da Antártida","Floresta do Canadá"],e:"No mapa, a área desmatada até 2000 aparece em amarelo."},
+{s:"g",a:7,em:"🌐",q:"Mapas, plantas, globos e imagens de satélite são...",o:["Representações cartográficas","Receitas","Músicas","Brinquedos"],e:"Elas ajudam a entender o espaço e a localizar os lugares."},
+{s:"g",a:7,em:"🏙️",q:"Numa foto tirada do alto, o que mostra que a paisagem é urbana?",o:["Muitas casas, prédios e ruas","Plantações e pastos","Só árvores","Só um rio"],e:"Na paisagem rural aparecem plantações, pastos e poucas construções."},
+{s:"g",a:8,em:"🧍",q:"Qual é o principal agente que transforma as paisagens?",o:["O ser humano","As borboletas","A Lua","Os peixes"],e:"E o próprio ser humano também sofre com os impactos."},
+{s:"g",a:8,em:"🚛",q:"No bairro Mirabola, o caminhão da coleta seletiva recolhe...",o:["O lixo reciclável separado pelos moradores","Só as folhas secas","Os móveis velhos","Os animais"],e:"Depois, o material vai para empresas de reciclagem."},
+{s:"g",a:8,em:"🪴",q:"Bianca plantou mudas em garrafas e latas. Isso é...",o:["Reutilizar","Desperdiçar","Poluir","Desmatar"],e:"Dar um novo uso às embalagens deixa o jardim bonito e diminui o lixo."},
+{s:"g",a:8,em:"🚲",q:"Qual meio de transporte polui menos?",o:["Bicicleta","Carro","Caminhão","Moto"],e:"Pedalar não solta fumaça!"},
+{s:"g",a:8,em:"🌡️",q:"Cortar árvores sem plantar outras pode causar...",o:["Aumento do calor e perda de animais e plantas","Chuva de chocolate","Ar mais limpo","Mais florestas"],e:"Toda ação gera uma reação na natureza."},
+{s:"g",a:8,em:"💚",k:"vf",q:"Separar o lixo e plantar árvores são atitudes que ajudam o planeta.",v:true,e:"Isso mesmo! Pequenas atitudes geram grandes mudanças."},
+/* HISTÓRIA – Vol. 3 */
+{s:"h",a:1,em:"🪶",q:"Qual é o jeito correto de chamar os primeiros habitantes do Brasil?",o:["Indígenas","Índios","Estrangeiros","Turistas"],e:"“Indígena” quer dizer nativo do lugar e mostra a diversidade dos povos."},
+{s:"h",a:1,em:"🧭",q:"Por que os espanhóis chamaram os nativos da América de “índios”?",o:["Pensavam ter chegado à Índia","Porque eles pediram","Por causa de um rei","Porque eles moravam em Portugal"],e:"Foi um engano de 1492. Por isso hoje usamos “indígenas”."},
+{s:"h",a:1,em:"🗣️",q:"Segundo o Censo de 2022, quantas línguas indígenas existem no Brasil?",o:["274","1","10","3"],e:"São cerca de 305 povos diferentes, cada um com seus costumes."},
+{s:"h",a:1,em:"🌳",q:"Os Yanomami vivem em qual floresta?",o:["Floresta Amazônica","Mata Atlântica","Floresta Negra","Floresta de pinheiros"],e:"Eles vivem no Amazonas, em Roraima e também na Venezuela."},
+{s:"h",a:1,em:"🏹",q:"Os Xavante chamam a si mesmos de a’uwé. O que significa?",o:["Gente de verdade","Peixe seco","Pedra que faz barulho","Terra boa"],e:"As crianças Xavante aprendem brincando, ajudando na aldeia e na escola."},
+{s:"h",a:1,em:"🧺",q:"O tipiti, feito de palha, serve para...",o:["Espremer o líquido venenoso da mandioca brava","Pescar peixes","Tocar música","Carregar água"],e:"Depois de espremida, a mandioca pode virar farinha."},
+{s:"h",a:1,em:"🪇",q:"As maracas dos povos Guarani são...",o:["Chocalhos","Canoas","Colares","Casas"],e:"Cada povo tem seus objetos, rituais e festas."},
+{s:"h",a:1,em:"🗺️",k:"vf",q:"Todos os povos indígenas do Brasil falam a mesma língua.",v:false,e:"Cada povo tem sua língua, seus costumes e seu jeito de viver."},
+{s:"h",a:2,em:"🏡",q:"Terras indígenas demarcadas servem para...",o:["Proteger o lar, a cultura e a natureza dos povos indígenas","Construir shoppings","Criar estacionamentos","Ficar sem ninguém"],e:"A demarcação ajuda a impedir invasões de garimpeiros e madeireiros."},
+{s:"h",a:2,em:"⛏️",q:"Qual destas atividades ameaça as terras indígenas?",o:["Garimpo ilegal","Plantar uma árvore","Ler um livro","Fazer festa na aldeia"],e:"Garimpo, madeireiras e desmatamento poluem os rios e ameaçam a saúde dos indígenas."},
+{s:"h",a:2,em:"🙅",q:"Estereótipo é...",o:["Achar que todas as pessoas de um grupo são iguais","Um tipo de música","Uma comida indígena","Um instrumento musical"],e:"Estereótipos criam preconceitos sem conhecer a realidade das pessoas."},
+{s:"h",a:2,em:"📍",q:"A maioria das terras indígenas fica em quais regiões do Brasil?",o:["Norte e Centro-Oeste","Sul","Sudeste","Fora do Brasil"],e:"Veja o mapa da demarcação no livro."},
+{s:"h",a:2,em:"📱",q:"Por que dizer que “indígena não usa tecnologia” é um engano?",o:["Eles usam tecnologia e mantêm suas tradições","Eles inventaram o celular","Eles não existem mais","Todos moram em prédios"],e:"Os povos indígenas vivem no presente e participam da sociedade."},
+{s:"h",a:2,em:"🏫",k:"vf",q:"Os povos indígenas vão à escola e usam serviços de saúde.",v:true,e:"Isso mesmo! E continuam com seus costumes e tradições."},
+{s:"h",a:3,em:"🌍",q:"A África é...",o:["Um continente com mais de 50 países","Um país","Uma cidade","Uma ilha pequena"],e:"Lá vivem muitos povos, cada um com sua língua e cultura."},
+{s:"h",a:3,em:"🐪",q:"Qual deserto divide a África em duas partes?",o:["Saara","Atacama","Gobi","Sertão"],e:"Ao norte, clima quente e seco; ao sul, clima úmido e florestas."},
+{s:"h",a:3,em:"🧶",q:"O tecido kente, colorido e com desenhos geométricos, é feito pelos povos...",o:["Ewe e Ashanti","Yanomami","Xavante","Guarani"],e:"Kente quer dizer “cesta”, por causa da trama do tecido."},
+{s:"h",a:3,em:"🦘",q:"Como se chama a dança do salto dos jovens guerreiros Maasai?",o:["Adumu","Samba","Frevo","Ciranda"],e:"Ganha destaque quem pula mais alto e mais reto!"},
+{s:"h",a:3,em:"🛖",q:"As casas dos Maasai se chamam...",o:["Kraals","Ocas","Iglus","Palácios"],e:"Os Maasai vivem no Quênia e na Tanzânia."},
+{s:"h",a:3,em:"✊🏿",q:"Os africanos trazidos à força para o Brasil...",o:["Foram escravizados, resistiram e ajudaram a formar a cultura brasileira","Vieram passear","Não deixaram nenhuma influência","Eram os donos das fazendas"],e:"Mesmo sofrendo violência, eles contribuíram profundamente para a nossa história e cultura."},
+{s:"h",a:3,em:"🎨",k:"vf",q:"Todos os povos africanos têm a mesma língua e a mesma cultura.",v:false,e:"A África é conhecida pela sua diversidade cultural."},
+{s:"h",a:4,em:"🏘️",q:"Antigamente, a vida na cidade era...",o:["Mais tranquila, com menos trânsito","Cheia de metrôs","Cheia de prédios altos","Igualzinha à de hoje"],e:"As casas eram maiores, com quintais e plantas."},
+{s:"h",a:4,em:"🐎",q:"No passado, as pessoas se deslocavam na cidade...",o:["A pé, a cavalo e de bondinho","De metrô","De avião","De patinete elétrico"],e:"O transporte coletivo chegou há mais de 100 anos e mudou as cidades."},
+{s:"h",a:4,em:"🚗",q:"Hoje, nas grandes cidades, as pessoas...",o:["Passam mais tempo no trânsito","Moram todas pertinho do trabalho","Têm quintais enormes","Não usam carro"],e:"Há mais carros, prédios altos e menos áreas verdes."},
+{s:"h",a:4,em:"🧑‍🌾",q:"Antigamente, o trabalho no campo era feito...",o:["À mão e com a ajuda de animais","Com drones","Com robôs","Com colheitadeiras modernas"],e:"As comunidades rurais eram mais isoladas das cidades."},
+{s:"h",a:4,em:"🌐",q:"O que mudou bastante a vida no campo hoje?",o:["A internet, as máquinas e os transportes","Mais isolamento","Menos tecnologia","Nada mudou"],e:"As comunidades rurais estão mais conectadas ao mundo."},
+{s:"h",a:4,em:"📷",q:"Construções antigas, objetos e fotografias são...",o:["Vestígios do passado","Coisas sem importância","Lixo","Invenções de hoje"],e:"Eles ajudam a conhecer a história de quem viveu nesses lugares."},
+{s:"h",a:5,em:"🐄",q:"Pecuária é...",o:["A criação de animais para carne, leite e ovos","A plantação de flores","A venda de roupas","A pesca no mar"],e:"No estado de São Paulo, ela é comum no Vale do Paraíba."},
+{s:"h",a:5,em:"☕",q:"Muitas cidades do interior paulista cresceram por causa do cultivo de...",o:["Café","Uva","Trigo","Banana"],e:"O dinheiro do café também ajudou a criar indústrias em São Paulo."},
+{s:"h",a:5,em:"🚂",q:"Para levar o café até os portos, foram construídas...",o:["Ferrovias","Pontes de madeira","Ciclovias","Aeroportos"],e:"Dos portos, o café era vendido para outros países."},
+{s:"h",a:5,em:"🐂",q:"Em 1701, a criação de gado foi proibida no litoral. O que os criadores fizeram?",o:["Levaram o gado para o interior","Pararam de criar gado","Foram morar em outro país","Levaram o gado para o mar"],e:"Assim, foram ocupando áreas do interior do Brasil."},
+{s:"h",a:5,em:"🧵",q:"No passado, quem fazia roupas sob medida eram...",o:["Alfaiates e costureiras","Robôs","Pilotos","Mineradores"],e:"Hoje a maior parte das roupas é feita em fábricas, com máquinas."},
+{s:"h",a:5,em:"🎋",q:"Nos engenhos, o gado era usado para...",o:["Carregar a cana e mover a moenda","Plantar café","Vigiar a casa","Pescar"],e:"A carne e o leite eram alimento, e o couro virava roupas e calçados."},
+{s:"h",a:5,em:"👗",q:"Produção têxtil é o trabalho de fazer...",o:["Tecidos e roupas","Pães","Carros","Remédios"],e:"Em São Paulo, muitas indústrias têxteis surgiram no século XIX."},
+{s:"h",a:6,em:"🧺",q:"Antigamente, as compras eram feitas em...",o:["Armazéns de bairro e feiras","Sites da internet","Aplicativos","Shoppings gigantes"],e:"Hoje o comércio é global e acontece até pela internet."},
+{s:"h",a:6,em:"💻",q:"Comprar e vender pela internet é o comércio...",o:["Digital","Antigo","Rural","Mudo"],e:"O comércio digital criou novas profissões e mudou as entregas."},
+{s:"h",a:6,em:"🥛",q:"Qual profissão quase desapareceu?",o:["Leiteiro","Programador","Desenvolvedor de sistemas","Influenciador digital"],e:"Algumas profissões somem e outras aparecem com o tempo."},
+{s:"h",a:6,em:"🛸",q:"Usar drones e sensores para produzir mais com menos desperdício é a agricultura de...",o:["Precisão","Brincadeira","Antigamente","Feira"],e:"A tecnologia ajuda o agricultor a cuidar melhor da plantação."},
+{s:"h",a:6,em:"☀️",q:"A energia solar e a energia dos ventos (eólica) são energias...",o:["Renováveis","Que acabam rápido","Feitas de petróleo","Poluentes"],e:"Elas vêm de fontes que não se esgotam na natureza."},
+{s:"h",a:6,em:"🤖",q:"Automação é quando...",o:["Máquinas ou robôs fazem tarefas que antes eram feitas por pessoas","As pessoas param de trabalhar","Os carros andam a cavalo","Ninguém usa máquinas"],e:"A inteligência artificial e a automação devem mudar ainda mais o trabalho."},
+{s:"h",a:6,em:"🥕",k:"vf",q:"A agricultura orgânica evita produtos químicos que fazem mal ao ambiente e às pessoas.",v:true,e:"Isso mesmo! Ela usa matéria orgânica para cuidar do solo."},
+{s:"h",a:7,em:"🌱",q:"Agricultura é...",o:["Cultivar a terra para produzir alimentos","Criar peixes no aquário","Construir prédios","Fabricar carros"],e:"É uma das principais atividades econômicas de São Paulo e do Brasil."},
+{s:"h",a:7,em:"🚜",q:"Um dos primeiros equipamentos tecnológicos da agricultura foi o...",o:["Trator","Drone","Celular","Satélite"],e:"Com o trator, o plantio e a produção de alimentos aumentaram."},
+{s:"h",a:7,em:"🍬",q:"O açúcar é feito a partir da...",o:["Cana-de-açúcar","Laranja","Uva","Mandioca"],e:"O açúcar foi um dos produtos mais vendidos pelo Brasil nos séculos XVI e XVII."},
+{s:"h",a:7,em:"🐂",q:"Antigamente, para preparar o solo e regar as plantações, usavam-se...",o:["Arados puxados por bois e rodas d’água","Drones","Satélites","Robôs"],e:"Hoje há colheitadeiras, irrigação por gotejamento e satélites."},
+{s:"h",a:7,em:"👨‍👩‍👧",q:"A agricultura familiar é feita...",o:["Por famílias, em pequenas propriedades","Só por robôs","Em grandes fábricas","Só em outros países"],e:"Já a agricultura comercial produz em grande escala para vender."},
+{s:"h",a:7,em:"🔁",q:"Trocar o tipo de plantação de tempos em tempos se chama...",o:["Rotação de culturas","Rotação da Terra","Translação","Erosão"],e:"É uma prática sustentável que cuida do solo."},
+{s:"h",a:7,em:"🍊",q:"Quais produtos são destaque na agricultura de São Paulo?",o:["Cana-de-açúcar, café e laranja","Só arroz","Só maçã","Só trigo"],e:"A uva também é importante no estado."},
+{s:"h",a:8,em:"🏭",q:"Atividades econômicas são...",o:["Os trabalhos para produzir alimentos, objetos e serviços","Brincadeiras do recreio","Viagens de férias","Esportes"],e:"Elas acontecem no campo e na cidade."},
+{s:"h",a:8,em:"🥛",q:"Qual destas é uma atividade econômica do campo?",o:["Produção de leite","Venda de roupas numa loja","Transporte por aplicativo","Trabalho em escritório"],e:"Cana-de-açúcar e frutas também são produzidas no campo."},
+{s:"h",a:8,em:"🏪",q:"Qual destas é uma atividade econômica da cidade?",o:["Comércio e serviços","Plantação de cana","Criação de gado","Colheita de frutas"],e:"Na cidade também há indústrias de roupas, alimentos e carros."},
+{s:"h",a:8,em:"🔧",q:"As máquinas usadas no campo geralmente são fabricadas...",o:["Em indústrias da cidade","Nas árvores","No mar","Na própria plantação"],e:"O campo e a cidade trocam produtos o tempo todo."},
+{s:"h",a:8,em:"🥦",q:"Frutas e verduras do campo são vendidas na cidade em...",o:["Feiras e supermercados","Postos de gasolina","Farmácias","Bancos"],e:"E o leite muitas vezes vem de fazendas próximas."},
+{s:"h",a:8,em:"🤝",k:"vf",q:"O campo e a cidade dependem um do outro.",v:true,e:"Isso mesmo! Um produz o que o outro precisa."}
+];
+Q3.forEach(q=>{ q.vol=3; Q.push(q); });
+
+/* PERGUNTAS DIFÍCEIS (d:2) */
+const QH = [
+/* Vol. 4 – Ciências */
+{vol:4,s:"c",a:1,em:"🧮",q:"Um centímetro de solo pode levar até 400 anos para se formar. Quanto tempo podem levar 2 centímetros?",o:["Até 800 anos","Até 200 anos","Até 40 anos","Até 4 anos"],e:"400 + 400 = 800 anos. Por isso o solo é tão precioso."},
+{vol:4,s:"c",a:1,em:"🤔",q:"Qual destes NÃO ajuda as rochas a virarem solo?",o:["O plástico jogado no chão","A água da chuva","O calor e o frio","As raízes das plantas"],e:"Água, clima e seres vivos desgastam as rochas. O plástico só polui."},
+{vol:4,s:"c",a:2,em:"☕",q:"Uma agricultora quer plantar café e precisa de um solo rico em nutrientes que segure a água. Qual ela deve escolher?",o:["Argiloso (terra roxa)","Arenoso","Calcário","Cascalho"],e:"A terra roxa é argilosa, fértil e guarda a umidade."},
+{vol:4,s:"c",a:2,em:"🪱",q:"Por que o solo humoso é tão fértil?",o:["Tem restos de plantas e animais que viram nutrientes","Tem muita areia","Tem muitas pedras","Não deixa a água entrar"],e:"Essa matéria orgânica se decompõe e alimenta as plantas."},
+{vol:4,s:"c",a:3,em:"💧",q:"Qual uso do solo ajuda a água da chuva a chegar até as nascentes?",o:["Manter áreas verdes e florestas","Cobrir tudo com asfalto","Construir estacionamentos","Fazer lixões"],e:"Onde há terra e vegetação, a água se infiltra e abastece os lençóis freáticos."},
+{vol:4,s:"c",a:3,em:"⛏️",q:"Qual par mostra dois usos DIFERENTES do solo?",o:["Plantar feijão e tirar minérios","Tomar banho e escovar os dentes","Ler e escrever","Correr e pular"],e:"Agricultura e mineração são dois usos do solo."},
+{vol:4,s:"c",a:4,em:"🧪",q:"Duas garrafas recebem a mesma quantidade de água: uma tem areia, a outra tem argila. O que acontece?",o:["A água atravessa a areia mais depressa","A água atravessa a argila mais depressa","A água não passa por nenhuma","As duas ficam iguais"],e:"A areia tem espaços maiores entre os grãos; a argila é compacta."},
+{vol:4,s:"c",a:4,em:"🏡",q:"Por que um quintal com grama alaga menos que um quintal todo cimentado?",o:["A terra com grama deixa a água entrar","A grama bebe toda a chuva na hora","O cimento é permeável","A grama segura as nuvens"],e:"O cimento é impermeável: a água escorre em vez de entrar no solo."},
+{vol:4,s:"c",a:5,em:"🔋",q:"Como uma pilha jogada no quintal pode chegar até a nossa comida?",o:["Contamina o solo, a água e as plantas que comemos","Ela vira adubo","Ela some sozinha","Ela não faz mal nenhum"],e:"As substâncias da pilha entram no solo e passam para a água e para as plantas."},
+{vol:4,s:"c",a:5,em:"➡️",q:"Qual sequência mostra a contaminação do solo?",o:["Lixo no chão → chuva → substâncias entram no solo → chegam ao rio","Rio → nuvem → arco-íris → flor","Semente → planta → fruto → flor","Sol → chuva → neve → gelo"],e:"A chuva arrasta as substâncias do lixo para dentro da terra e depois para os rios."},
+{vol:4,s:"c",a:6,em:"🕳️",q:"Num terreno sem árvores, depois de uma chuva forte, aparece um buraco fundo. Que erosão é essa?",o:["Pluvial","Eólica","Marinha","Fluvial"],e:"Pluvial vem de chuva. Sem vegetação, a chuva leva a terra embora."},
+{vol:4,s:"c",a:6,em:"🏜️",q:"As dunas da praia mudam de formato com o tempo. Quem é o principal responsável?",o:["O vento","A chuva","Os rios","As pessoas"],e:"É a erosão eólica: o vento carrega a areia de um lugar para outro."},
+{vol:4,s:"c",a:7,em:"🏞️",q:"Uma fazenda tirou todas as árvores perto do rio. O que pode acontecer?",o:["A terra escorre para o rio e ele fica raso","O rio fica mais fundo","Aparecem mais peixes","A terra fica mais firme"],e:"Sem raízes para segurar a terra, ela vai parar dentro do rio."},
+{vol:4,s:"c",a:7,em:"🌳",q:"Qual escolha protege MAIS o solo de uma plantação?",o:["Plantar árvores em volta e usar adubo natural","Usar muito agrotóxico","Queimar o mato antes de plantar","Deixar a terra sem nada por muito tempo"],e:"Vegetação e matéria orgânica protegem e alimentam o solo."},
+{vol:4,s:"c",a:8,em:"🔬",q:"Para descobrir qual solo é melhor para o feijão, o que deve ser DIFERENTE entre os copinhos?",o:["Só o tipo de solo","A quantidade de água","A quantidade de sementes","O lugar onde ficam"],e:"Num experimento justo, só uma coisa muda. O resto fica igual."},
+{vol:4,s:"c",a:8,em:"🥀",q:"Uma planta em solo argiloso, com água demais, ficou com as folhas amarelas. Qual é a melhor explicação?",o:["As raízes ficaram encharcadas, sem ar","Faltou água","O solo tinha areia demais","A planta tomou sol demais"],e:"A argila segura a água; com água demais, as raízes não respiram."},
+/* Vol. 4 – Geografia */
+{vol:4,s:"g",a:1,em:"🗑️",q:"Qual grupo tem SÓ resíduos, que ainda podem ser reaproveitados?",o:["Lata, garrafa PET e caixa de papelão","Fralda usada, lata e papel higiênico usado","Papel higiênico usado e fralda","Fralda, garrafa PET e papel higiênico usado"],e:"Fralda e papel higiênico usados são rejeitos e vão para o aterro."},
+{vol:4,s:"g",a:1,em:"🍂",q:"Uma família faz compostagem com as cascas de frutas. O que ela ganha?",o:["Adubo para a horta e menos lixo","Mais lixo no aterro","Plástico novo","Água potável"],e:"Os restos orgânicos viram adubo e não vão para o aterro."},
+{vol:4,s:"g",a:2,em:"🐀",q:"Por que um lixão é perigoso para quem mora perto?",o:["Atrai ratos e insetos e contamina a água","Porque é muito limpo","Porque não tem lixo","Porque fica longe de tudo"],e:"O lixo fica a céu aberto, sem proteção para o solo e a água."},
+{vol:4,s:"g",a:2,em:"🥤",q:"Mariana recusou um canudinho de plástico. Qual “R” ela praticou?",o:["Recusar","Reciclar","Reparar","Reintegrar"],e:"Recusar é não aceitar o que vai virar lixo sem necessidade."},
+{vol:4,s:"g",a:3,em:"🥫",q:"Na escola há 30 latinhas e 10 garrafas PET. Quantos objetos vão para a lixeira amarela?",o:["30","10","40","20"],e:"Latinhas são metal: lixeira amarela. As garrafas PET vão na vermelha."},
+{vol:4,s:"g",a:3,em:"🫙",q:"Pedro jogou uma garrafa de vidro na lixeira azul. O que ele deveria ter feito?",o:["Colocado na lixeira verde","Deixado na azul mesmo","Colocado na amarela","Jogado no lixo comum"],e:"A lixeira verde é do vidro; a azul é do papel."},
+{vol:4,s:"g",a:4,em:"👟",q:"Ana quer um tênis novo, mas o dela ainda está bom. Qual pergunta do consumo consciente ela deve fazer?",o:["Eu preciso?","Qual é a cor mais bonita?","Qual é o mais caro?","Quem da sala já tem um?"],e:"Eu quero? Eu preciso? Eu posso? Eu devo? Querer não é o mesmo que precisar."},
+{vol:4,s:"g",a:4,em:"🚚",q:"Por que comprar de produtores locais ajuda o planeta?",o:["O produto viaja menos e polui menos","Porque é sempre mais caro","Porque vem embalado em plástico","Porque vem de avião"],e:"Menos transporte significa menos combustível e menos poluição."},
+{vol:4,s:"g",a:5,em:"👕",q:"Uma toalha de algodão passa por quais lugares até chegar à sua casa?",o:["Campo → indústria → loja","Loja → campo → mar","Mina → rio → nuvem","Indústria → mina → praia"],e:"O algodão é plantado no campo, vira tecido na indústria e é vendido na loja."},
+{vol:4,s:"g",a:5,em:"🚿",q:"Qual atitude economiza água E energia ao mesmo tempo?",o:["Tomar banho mais rápido","Deixar a TV ligada","Lavar a calçada com mangueira","Abrir a geladeira toda hora"],e:"O chuveiro usa água e energia elétrica. Banho rápido economiza os dois."},
+{vol:4,s:"g",a:6,em:"🏷️",q:"A loja diz: “Leve 3 e pague 2!”. Você só precisa de 1. O que é consumo consciente?",o:["Comprar só 1","Levar 3 porque está barato","Levar 6","Levar 3 e jogar 2 fora"],e:"Promoção não é motivo para comprar o que não precisamos."},
+{vol:4,s:"g",a:6,em:"🧴",q:"Qual troca diminui mais o lixo na escola?",o:["Garrafinha reutilizável em vez de copos descartáveis","Mais copos descartáveis","Imprimir só de um lado da folha","Trocar o estojo todo mês"],e:"Um objeto que dura muito substitui centenas de descartáveis."},
+{vol:4,s:"g",a:7,em:"🏭",q:"Por que as fábricas costumam ficar longe dos bairros residenciais?",o:["Por causa do barulho e da poluição","Porque as fábricas são pequenas","Porque ninguém trabalha nelas","Porque as casas fazem muito barulho"],e:"Os bairros industriais podem ter barulho, fumaça e trânsito de caminhões."},
+{vol:4,s:"g",a:7,em:"🏘️",k:"vf",q:"Um mesmo bairro pode ter casas e lojas ao mesmo tempo.",v:true,e:"Isso mesmo! Muitos bairros têm mais de uma função."},
+{vol:4,s:"g",a:8,em:"📏",q:"Na maquete, um prédio de 30 metros virou 30 centímetros. Uma casa de 10 metros deve ficar com...",o:["10 centímetros","30 centímetros","1 metro","100 centímetros"],e:"Cada metro de verdade virou 1 centímetro na maquete."},
+{vol:4,s:"g",a:8,em:"🚲",q:"Qual item deixa o bairro ideal mais sustentável?",o:["Ponto de coleta seletiva e ciclovia","Mais estacionamentos","Lixo na calçada","Rio com esgoto"],e:"Coleta seletiva e bicicletas diminuem o lixo e a poluição."},
+/* Vol. 4 – História */
+{vol:4,s:"h",a:1,em:"🎂",q:"São Paulo foi fundada em 1554. Quantos anos a cidade faz em 2026?",o:["472","554","200","1.000"],e:"2026 − 1554 = 472 anos."},
+{vol:4,s:"h",a:1,em:"🕰️",q:"Qual é a ordem certa?",o:["Fundação de São Paulo → Avenida Paulista → MASP","MASP → Avenida Paulista → fundação","Avenida Paulista → fundação → MASP","MASP → fundação → Avenida Paulista"],e:"Fundação em 1554, Avenida Paulista em 1891 e MASP em 1947."},
+{vol:4,s:"h",a:2,em:"🚋",q:"O bonde de burros chegou por volta de 1872 e o primeiro teste do metrô foi em 1972. Quantos anos se passaram?",o:["100 anos","10 anos","50 anos","1.000 anos"],e:"1972 − 1872 = 100 anos de transformações."},
+{vol:4,s:"h",a:2,em:"🚌",q:"Por que o transporte coletivo ajuda uma cidade grande?",o:["Leva muita gente e tira carros das ruas","Aumenta o trânsito","Polui mais que os carros","Só serve para turistas"],e:"Um ônibus cheio leva dezenas de pessoas que iriam de carro."},
+{vol:4,s:"h",a:3,em:"🗺️",q:"Uma criança vai à escola pública, depois à padaria e volta para casa. Quais espaços ela visitou, nessa ordem?",o:["Público → privado → doméstico","Privado → público → doméstico","Doméstico → público → privado","Público → doméstico → privado"],e:"Escola pública é espaço público; padaria é privada; casa é doméstica."},
+{vol:4,s:"h",a:3,em:"🛍️",q:"Quem decide as regras de um shopping?",o:["Os donos do shopping","Os moradores do bairro","As crianças","O jardineiro da praça"],e:"Espaços privados pertencem a pessoas ou empresas, que decidem as regras."},
+{vol:4,s:"h",a:4,em:"🏥",q:"Qual destes serviços é o MAIS antigo no Brasil?",o:["Hospital (Santa Casa, 1543)","Escola (1550)","Iluminação elétrica (1879)","Metrô (1972)"],e:"O primeiro hospital veio antes de todos os outros."},
+{vol:4,s:"h",a:4,em:"🧮",q:"O primeiro hospital é de 1543 e a primeira escola é de 1550. Quantos anos depois veio a escola?",o:["7 anos","70 anos","100 anos","1 ano"],e:"1550 − 1543 = 7 anos."},
+{vol:4,s:"h",a:5,em:"🦟",q:"Num bairro sem coleta de lixo e sem esgoto tratado, o que costuma aparecer?",o:["Doenças, ratos e insetos","Mais turistas","Ruas mais limpas","Menos mosquitos"],e:"Sem saneamento, as doenças se espalham com mais facilidade."},
+{vol:4,s:"h",a:5,em:"🚏",q:"Por que a falta de transporte atrapalha também a educação?",o:["Alunos chegam atrasados ou não conseguem ir à escola","Porque os ônibus ensinam","Porque a escola fecha","Não atrapalha"],e:"Os serviços públicos estão ligados: um afeta o outro."},
+{vol:4,s:"h",a:6,em:"🎭",q:"Por que, no passado, nem todos podiam ir aos bailes e teatros?",o:["O lazer dependia da classe social e do dinheiro","Eram proibidos para todos","Só existiam no campo","Eram só para crianças"],e:"Hoje entendemos o lazer como um direito de todos."},
+{vol:4,s:"h",a:6,em:"😌",q:"Por que o lazer é importante para a saúde?",o:["Ajuda a descansar o corpo e a mente","Faz a gente trabalhar mais","Não tem importância","Deixa a gente cansado"],e:"O lazer é essencial para o bem-estar."},
+{vol:4,s:"h",a:7,em:"🎞️",q:"Qual é a ordem certa das formas de ver filmes ao longo do tempo?",o:["Cinema mudo → cinema com som → fita VHS → streaming","Streaming → VHS → cinema mudo → cinema com som","VHS → cinema mudo → streaming → cinema com som","Cinema com som → cinema mudo → streaming → VHS"],e:"Do cinema mudo de 1895 até os filmes na internet."},
+{vol:4,s:"h",a:7,em:"🤫",q:"O cinema começou em 1895 e o cinema com som ficou popular em 1927. Por quantos anos o cinema foi mudo?",o:["32 anos","10 anos","100 anos","5 anos"],e:"1927 − 1895 = 32 anos."},
+{vol:4,s:"h",a:8,em:"🌾",q:"Um capim que veio da África se espalhou e tomou o lugar das plantas daqui. Por que isso é um problema?",o:["As plantas nativas e os animais que dependem delas perdem espaço","Porque o capim é bonito","Porque o capim não cresce","Não é problema"],e:"Plantas exóticas podem ocupar o espaço das nativas."},
+{vol:4,s:"h",a:8,em:"🌺",q:"O Jardim Botânico do Rio é de 1808 e o de São Paulo é de 1928. Qual é o mais antigo, e por quantos anos?",o:["O do Rio, 120 anos mais antigo","O de São Paulo, 120 anos mais antigo","O do Rio, 20 anos mais antigo","Os dois são do mesmo ano"],e:"1928 − 1808 = 120 anos."},
+/* Vol. 3 – Ciências */
+{vol:3,s:"c",a:1,em:"🪐",q:"Qual é a ordem dos quatro primeiros planetas a partir do Sol?",o:["Mercúrio, Vênus, Terra, Marte","Terra, Marte, Vênus, Mercúrio","Vênus, Mercúrio, Marte, Terra","Marte, Terra, Mercúrio, Vênus"],e:"São os planetas rochosos, os mais perto do Sol."},
+{vol:3,s:"c",a:1,em:"🌀",q:"Qual destes é um planeta gasoso?",o:["Júpiter","Marte","Terra","Mercúrio"],e:"Júpiter, Saturno, Urano e Netuno são os planetas gasosos."},
+{vol:3,s:"c",a:2,em:"🗺️",q:"Qual é a diferença entre o globo terrestre e o mapa-múndi?",o:["O globo é redondo como a Terra; o mapa mostra tudo numa folha plana","O mapa mostra só o Brasil","O globo não tem oceanos","Eles são iguais"],e:"Os dois representam a Terra, de jeitos diferentes."},
+{vol:3,s:"c",a:2,em:"📐",q:"Qual grego usou as sombras de varetas para mostrar que a Terra é curva?",o:["Eratóstenes","Yuri Gagarin","Isaac Newton","Júlio Verne"],e:"Varetas em lugares diferentes fazem sombras de tamanhos diferentes. Isso só acontece porque a Terra é curva."},
+{vol:3,s:"c",a:3,em:"🌍",q:"De fora para dentro, qual é a ordem das camadas da Terra?",o:["Crosta → manto → núcleo","Núcleo → manto → crosta","Manto → crosta → núcleo","Crosta → núcleo → manto"],e:"A crosta é a casca, o manto fica no meio e o núcleo no centro."},
+{vol:3,s:"c",a:3,em:"🍑",q:"Se a Terra fosse um pêssego, o caroço seria o...",o:["Núcleo","Crosta","Manto","Atmosfera"],e:"A casca seria a crosta, e a polpa, o manto."},
+{vol:3,s:"c",a:4,em:"🌫️",q:"Se não existisse a atmosfera, o que aconteceria?",o:["Não teríamos ar para respirar nem chuva","Nada mudaria","Teríamos mais oxigênio","Choveria todo dia"],e:"A atmosfera tem o ar que respiramos e é nela que se formam as nuvens."},
+{vol:3,s:"c",a:4,em:"✈️",q:"Um avião voa acima das nuvens de chuva. Em qual camada ficam essas nuvens?",o:["Troposfera","Exosfera","Núcleo","Manto"],e:"Chuva e nuvens ficam na troposfera, a camada mais baixa."},
+{vol:3,s:"c",a:5,em:"☄️",q:"Qual é a diferença entre meteoro e meteorito?",o:["O meteoro brilha no céu; o meteorito é o pedaço que chega ao chão","São a mesma coisa","O meteorito é uma estrela","O meteoro é um planeta"],e:"Se o meteoro não queima todo, vira meteorito ao tocar o chão."},
+{vol:3,s:"c",a:5,em:"🌕",q:"Por que a Lua brilha no céu, se ela não tem luz própria?",o:["Ela reflete a luz do Sol","Ela tem lâmpadas","Ela é uma estrela","Ela pega luz da Terra à noite"],e:"Só as estrelas, como o Sol, têm luz própria."},
+{vol:3,s:"c",a:6,em:"✨",q:"Por que as estrelas parecem pequenas, se muitas são maiores que o Sol?",o:["Porque estão muito, muito longe","Porque são pequenas mesmo","Porque estão apagadas","Porque são planetas"],e:"Quanto mais longe, menor a gente vê."},
+{vol:3,s:"c",a:6,em:"🔗",q:"Constelações são...",o:["Estrelas ligadas por linhas imaginárias","Planetas em fila","Nuvens brilhantes","Satélites artificiais"],e:"Os povos imaginaram desenhos ligando as estrelas."},
+{vol:3,s:"c",a:7,em:"⏰",q:"Quanto tempo a Terra leva para dar uma volta em torno de si mesma?",o:["Cerca de 24 horas","Um ano","Um mês","Uma semana"],e:"A rotação leva um dia; a translação leva um ano."},
+{vol:3,s:"c",a:7,em:"🗾",q:"Quando é dia no Brasil, no Japão, do outro lado do planeta, é...",o:["Noite","Dia também","Sempre tarde","Sempre manhã"],e:"Só a metade da Terra virada para o Sol tem dia."},
+{vol:3,s:"c",a:8,em:"🔭",q:"Em que ordem esses jeitos de observar o céu surgiram?",o:["Olho nu → luneta de Galileu → telescópio espacial Hubble","Hubble → olho nu → luneta","Luneta → Hubble → olho nu","Olho nu → Hubble → luneta"],e:"Primeiro a olho nu, depois a luneta (1609), e bem depois o Hubble."},
+{vol:3,s:"c",a:8,em:"🛰️",q:"Por que um telescópio no espaço enxerga melhor que um aqui no chão?",o:["Fica acima da atmosfera, que atrapalha a visão","Fica mais perto do Sol","É maior que a Terra","O espaço é mais claro"],e:"Nuvens e poeira do ar não atrapalham lá em cima."},
+/* Vol. 3 – Geografia */
+{vol:3,s:"g",a:1,em:"🚰",q:"Qual é o caminho da água até a nossa torneira?",o:["Manancial → estação de tratamento → canos → casa","Esgoto → casa → rio","Casa → rio → manancial","Mar → torneira → estação"],e:"A água é tirada do manancial, tratada e distribuída."},
+{vol:3,s:"g",a:1,em:"🏞️",q:"Por que jogar esgoto no rio prejudica também a cidade?",o:["A água do rio não pode mais ser usada para beber","O rio fica mais bonito","Aumenta o número de peixes","Não prejudica"],e:"Um rio poluído deixa de ser manancial."},
+{vol:3,s:"g",a:2,em:"⚡",q:"Como a água vira energia elétrica na usina?",o:["A força da água gira as turbinas","A água é queimada","A água vira gasolina","A água é congelada"],e:"As turbinas giram geradores que produzem eletricidade."},
+{vol:3,s:"g",a:2,em:"🏜️",q:"Numa seca, a barragem da hidrelétrica fica com pouca água. O que pode acontecer?",o:["Pode faltar energia elétrica","Sobra energia","A usina produz mais","Nada muda"],e:"Sem água para girar as turbinas, a usina produz menos energia."},
+{vol:3,s:"g",a:3,em:"💧",q:"Se só 3 de cada 100 litros de água do planeta são doces, por que devemos economizar?",o:["Porque a água doce é pouca","Porque a água salgada vai acabar","Porque a água doce não tem fim","Não precisa economizar"],e:"E só uma parte dessa água doce está pronta para beber."},
+{vol:3,s:"g",a:3,em:"🧮",q:"Uma pessoa gasta 200 litros de água por dia, mas 110 bastariam. Quantos litros ela poderia economizar?",o:["90 litros","110 litros","200 litros","310 litros"],e:"200 − 110 = 90 litros por dia!"},
+{vol:3,s:"g",a:4,em:"👁️",q:"Por que a mata ciliar é comparada aos cílios dos olhos?",o:["Protege o rio como os cílios protegem os olhos","Porque é cabeluda","Porque pisca","Porque fica no alto da montanha"],e:"Ela segura a terra e evita que o rio fique raso."},
+{vol:3,s:"g",a:4,em:"➡️",q:"Qual sequência mostra o problema do desmatamento perto do rio?",o:["Corte das árvores → a terra cai no rio → o rio fica raso","Rio fundo → mais peixes → mais árvores","Chuva → arco-íris → flores","Plantio → floresta → rio limpo"],e:"É o acúmulo de sedimentos no leito do rio."},
+{vol:3,s:"g",a:5,em:"🏚️",q:"Qual destes é um impacto socioambiental, que atinge o ambiente e as pessoas?",o:["Uma enchente que destrói casas","Uma folha caindo","Uma estrela no céu","A Lua cheia"],e:"A enchente muda o ambiente e prejudica a vida das famílias."},
+{vol:3,s:"g",a:5,em:"🌧️",q:"O que a comunidade pode fazer para diminuir as enchentes no bairro?",o:["Não jogar lixo na rua, para não entupir os bueiros","Jogar lixo no bueiro","Cimentar todos os quintais","Cortar as árvores"],e:"Bueiro livre e terra para a água entrar ajudam muito."},
+{vol:3,s:"g",a:6,em:"⛈️",q:"Qual destes impactos é causado pela natureza, e não pelo ser humano?",o:["Uma chuva muito forte","O rompimento de uma barragem de mineração","Lixo jogado no rio","O desmatamento"],e:"Os outros três são ações humanas."},
+{vol:3,s:"g",a:6,em:"🌊",q:"Depois do rompimento da barragem em Mariana, qual rio foi atingido pela lama?",o:["Rio Doce","Rio Tietê","Rio Amazonas","Rio Paraná"],e:"A lama percorreu o rio até chegar ao mar."},
+{vol:3,s:"g",a:7,em:"🛰️",q:"Duas imagens de satélite da mesma floresta, de 1985 e de 2020, mostram menos verde na mais nova. O que isso indica?",o:["Que houve desmatamento","Que choveu mais","Que a floresta cresceu","Que a foto saiu errada"],e:"Comparar imagens de anos diferentes mostra como a paisagem mudou."},
+{vol:3,s:"g",a:7,em:"🔎",q:"Por que as imagens de satélite ajudam a proteger as florestas?",o:["Mostram rápido onde está havendo desmatamento","Fazem as árvores crescerem","Apagam incêndios","Plantam sementes"],e:"Com elas, os fiscais sabem para onde ir."},
+{vol:3,s:"g",a:8,em:"🚲",q:"Uma cidade troca muitos carros por bicicletas. Qual é a reação na natureza?",o:["Menos poluição do ar","Mais fumaça","Mais trânsito","Nenhuma mudança"],e:"Toda ação gera uma reação: essa é boa!"},
+{vol:3,s:"g",a:8,em:"⚖️",q:"Qual AÇÃO causa uma REAÇÃO ruim na natureza?",o:["Jogar lixo no rio","Plantar uma árvore","Separar o lixo","Fechar a torneira"],e:"O lixo polui a água e prejudica os animais."},
+/* Vol. 3 – História */
+{vol:3,s:"h",a:1,em:"🪶",q:"Por que é mais correto falar “povos indígenas”, no plural?",o:["São muitos povos, com línguas e costumes diferentes","Porque todos são iguais","Porque são poucos","Porque moram todos juntos"],e:"São cerca de 305 povos e 274 línguas no Brasil."},
+{vol:3,s:"h",a:1,em:"🧺",q:"Por que a mandioca brava passa pelo tipiti antes de virar farinha?",o:["Para tirar o líquido venenoso","Para ficar doce","Para mudar de cor","Para crescer"],e:"É um conhecimento indígena muito antigo."},
+{vol:3,s:"h",a:2,em:"⛏️",q:"Por que o garimpo ilegal faz mal à saúde dos povos indígenas?",o:["Polui os rios onde eles pescam e bebem água","Traz mais comida","Limpa a floresta","Não faz mal"],e:"Por isso a demarcação das terras é tão importante."},
+{vol:3,s:"h",a:2,em:"🙅",q:"Alguém diz: “Indígena de verdade mora só na floresta e não usa celular”. Isso é...",o:["Um estereótipo","Uma verdade","Uma lei","Uma notícia"],e:"Os povos indígenas vivem no presente e mantêm suas tradições."},
+{vol:3,s:"h",a:3,em:"🐪",q:"Como é o clima ao norte e ao sul do deserto do Saara?",o:["Ao norte, quente e seco; ao sul, úmido e com florestas","Os dois lados têm neve","Ao norte, florestas; ao sul, deserto","Igual dos dois lados"],e:"O Saara divide a África em duas partes bem diferentes."},
+{vol:3,s:"h",a:3,em:"🧶",q:"Kente quer dizer “cesta”. Por que o tecido tem esse nome?",o:["Por causa da trama, que lembra uma cesta","Porque carrega frutas","Porque é feito de palha","Porque é redondo"],e:"Os fios são trançados como numa cesta."},
+{vol:3,s:"h",a:4,em:"🏙️",q:"Comparando a cidade de antigamente com a de hoje, o que AUMENTOU?",o:["O trânsito e os prédios altos","Os quintais grandes","As áreas verdes","O silêncio"],e:"As cidades cresceram e ficaram mais movimentadas."},
+{vol:3,s:"h",a:4,em:"📷",q:"Uma foto antiga mostra um bonde e ruas de terra. Para quem estuda história, essa foto é...",o:["Uma fonte para estudar o passado","Uma brincadeira","Lixo","Uma invenção"],e:"Fotos, objetos e construções são vestígios do passado."},
+{vol:3,s:"h",a:5,em:"☕",q:"O que o café trouxe para o interior de São Paulo?",o:["Ferrovias e crescimento das cidades","Neve e montanhas","O fim das plantações","Fábricas de aviões"],e:"O dinheiro do café ajudou até a criar indústrias."},
+{vol:3,s:"h",a:5,em:"🐂",q:"Do gado, os engenhos aproveitavam...",o:["A força, a carne, o leite e o couro","Só os chifres","Só a lã","Nada"],e:"O gado puxava a cana, alimentava e virava roupas e calçados."},
+{vol:3,s:"h",a:6,em:"📱",q:"Qual destas profissões é a mais nova?",o:["Desenvolvedor de aplicativos","Leiteiro","Alfaiate","Costureira"],e:"Ela surgiu com os computadores e a internet."},
+{vol:3,s:"h",a:6,em:"☀️",q:"Por que a energia solar é chamada de renovável?",o:["Porque o Sol não se esgota","Porque é cara","Porque polui","Porque acaba rápido"],e:"A energia dos ventos também é renovável."},
+{vol:3,s:"h",a:7,em:"🔁",q:"Por que a rotação de culturas ajuda o solo?",o:["Variar as plantações não gasta sempre os mesmos nutrientes","Porque faz a Terra girar","Porque tira toda a água","Porque mata as minhocas"],e:"Cada planta usa nutrientes diferentes do solo."},
+{vol:3,s:"h",a:7,em:"🧑‍🌾",q:"Qual é a diferença entre agricultura familiar e comercial?",o:["A familiar é pequena e feita pela família; a comercial produz muito para vender","São iguais","A comercial é feita só por crianças","A familiar usa só aviões"],e:"As duas são importantes para alimentar o país."},
+{vol:3,s:"h",a:8,em:"🧀",q:"O leite da fazenda vira queijo numa fábrica e é vendido no mercado. Quais atividades aparecem?",o:["Pecuária, indústria e comércio","Só pecuária","Só comércio","Mineração e pesca"],e:"Campo e cidade trabalham juntos."},
+{vol:3,s:"h",a:8,em:"🤝",q:"Por que o campo também precisa da cidade?",o:["Compra máquinas, roupas e remédios feitos na cidade","Não precisa","Porque a cidade produz o leite","Porque a cidade planta a cana"],e:"Um depende do outro."}
+];
+QH.forEach(q=>{ q.d=2; Q.push(q); });
+
+/* NOVAS PERGUNTAS (lote 3): 2 normais + 1 difícil por aula */
+const QM = [
+/* Ciências Vol. 3 */
+{vol:3,s:"c",a:1,em:"🔥",q:"Qual é o planeta mais perto do Sol?",o:["Mercúrio","Netuno","Terra","Júpiter"],e:"Mercúrio é pequeno e muito quente durante o dia."},
+{vol:3,s:"c",a:1,em:"🪐",q:"Qual é o maior planeta do Sistema Solar?",o:["Júpiter","Terra","Marte","Mercúrio"],e:"Júpiter é um gigante gasoso: caberiam mais de mil Terras dentro dele."},
+{vol:3,s:"c",a:1,d:2,em:"🔢",q:"A Terra é o 3º planeta a partir do Sol. Quantos planetas estão mais longe do Sol do que ela?",o:["5","3","2","7"],e:"Marte, Júpiter, Saturno, Urano e Netuno: 5 planetas."},
+{vol:3,s:"c",a:2,em:"🧊",q:"Os polos da Terra, que aparecem brancos nas fotos do espaço, são cobertos por...",o:["Gelo","Areia","Florestas","Cidades"],e:"Nos polos faz muito frio o ano inteiro."},
+{vol:3,s:"c",a:2,em:"🌐",k:"vf",q:"No globo terrestre, a parte azul representa a água dos oceanos.",v:true,e:"Isso mesmo! A maior parte do globo é azul."},
+{vol:3,s:"c",a:2,d:2,em:"🌌",q:"Quem viaja do Hemisfério Norte para o Sul vê estrelas diferentes no céu. O que isso mostra?",o:["Que a Terra é arredondada","Que as estrelas mudam de lugar toda noite","Que o céu do Sul é mais escuro","Que as estrelas se apagam"],e:"Se a Terra fosse plana, todos veriam sempre as mesmas estrelas."},
+{vol:3,s:"c",a:3,em:"🌋",q:"Quando a rocha derretida sai pelo vulcão, ela se chama...",o:["Lava","Areia","Gelo","Argila"],e:"Dentro da Terra ela se chama magma; quando sai pelo vulcão, lava."},
+{vol:3,s:"c",a:3,em:"🌡️",k:"vf",q:"Quanto mais fundo dentro da Terra, mais quente fica.",v:true,e:"Isso mesmo! O núcleo é a parte mais quente."},
+{vol:3,s:"c",a:3,d:2,em:"📈",q:"O sismógrafo registrou um tremor muito forte. O que provavelmente aconteceu?",o:["Um terremoto","Uma chuva fraca","Um eclipse","Uma maré baixa"],e:"O sismógrafo mede os tremores da crosta, como os terremotos."},
+{vol:3,s:"c",a:4,em:"🌿",q:"As plantas soltam no ar um gás que nós respiramos. Qual?",o:["Oxigênio","Gás carbônico","Fumaça","Gás de cozinha"],e:"Por isso florestas e áreas verdes são tão importantes."},
+{vol:3,s:"c",a:4,em:"🎈",k:"vf",q:"O ar é invisível, mas ocupa espaço.",v:true,e:"Isso mesmo! Quando enchemos um balão, o ar ocupa o espaço dentro dele."},
+{vol:3,s:"c",a:4,d:2,em:"🚀",q:"Qual é a camada mais alta da atmosfera, que vai se misturando com o espaço?",o:["Exosfera","Troposfera","Estratosfera","Crosta"],e:"De baixo para cima: troposfera, estratosfera, mesosfera, termosfera e exosfera."},
+{vol:3,s:"c",a:5,em:"🌕",q:"Quando a Lua aparece toda iluminada, ela está na fase...",o:["Cheia","Nova","Crescente","Minguante"],e:"Na Lua Nova, quase não conseguimos vê-la."},
+{vol:3,s:"c",a:5,em:"🪨",q:"Os asteroides são...",o:["Rochas que giram em volta do Sol","Estrelas pequenas","Nuvens","Satélites artificiais"],e:"Muitos asteroides ficam entre Marte e Júpiter."},
+{vol:3,s:"c",a:5,d:2,em:"☀️",q:"Por que não vemos as estrelas durante o dia?",o:["A luz do Sol é tão forte que esconde o brilho delas","Elas se apagam de dia","Elas vão dormir","Elas descem para o mar"],e:"As estrelas continuam lá, mas o céu claro esconde o brilho delas."},
+{vol:3,s:"c",a:6,em:"🇧🇷",q:"Qual constelação aparece na bandeira do Brasil e ajuda a encontrar o Sul?",o:["Cruzeiro do Sul","Ursa Maior","Órion","Escorpião"],e:"O Cruzeiro do Sul é muito usado para orientação no Hemisfério Sul."},
+{vol:3,s:"c",a:6,em:"✨",k:"vf",q:"As estrelas de uma constelação estão grudadinhas umas nas outras.",v:false,e:"Elas só parecem juntas. Na verdade, estão muito longe umas das outras."},
+{vol:3,s:"c",a:6,d:2,em:"🗓️",q:"Por que vemos constelações diferentes em épocas diferentes do ano?",o:["Porque a Terra se move em volta do Sol","Porque as estrelas fogem","Porque o céu é pintado de novo","Porque as nuvens mudam"],e:"Com a translação, a parte do céu que vemos à noite muda ao longo do ano."},
+{vol:3,s:"c",a:7,em:"🌸",q:"Em qual estação as flores mais aparecem?",o:["Primavera","Inverno","Outono","Verão de neve"],e:"Na primavera as plantas florescem."},
+{vol:3,s:"c",a:7,em:"🌇",q:"De que lado do céu o Sol se põe, no fim da tarde?",o:["Oeste","Leste","Norte","Sul"],e:"O Sol aparece no Leste e se põe no Oeste."},
+{vol:3,s:"c",a:7,d:2,em:"🪟",q:"O Sol nasce do lado da janela da sua sala. De que lado ele vai se pôr?",o:["Do lado oposto à janela","Do mesmo lado da janela","Bem em cima da casa","Ele não se põe"],e:"Se a janela fica para o Leste, o Sol se põe do lado oposto: o Oeste."},
+{vol:3,s:"c",a:8,em:"🔭",q:"A luneta e o telescópio servem para...",o:["Ver de perto o que está longe","Ouvir sons distantes","Medir a temperatura","Pesar objetos"],e:"Eles aproximam as imagens dos astros."},
+{vol:3,s:"c",a:8,em:"🌙",k:"vf",q:"Galileu viu crateras e montanhas na Lua com a sua luneta.",v:true,e:"Isso mesmo! Foi uma grande descoberta."},
+{vol:3,s:"c",a:8,d:2,em:"🌱",q:"Uma cientista quer estudar como as plantas crescem no espaço. Para onde ela deve ir?",o:["Para a estação espacial","Para dentro de uma sonda sem tripulação","Para um radiotelescópio","Para a luneta de Galileu"],e:"Na estação espacial, pessoas moram e fazem pesquisas."},
+/* Ciências Vol. 4 */
+{vol:4,s:"c",a:1,em:"🔍",q:"Além de pedacinhos de rocha, o que mais existe no solo?",o:["Água, ar e restos de seres vivos","Só plástico","Só areia da praia","Nada"],e:"O solo é uma mistura viva."},
+{vol:4,s:"c",a:1,em:"🪱",k:"vf",q:"Minhocas e outros bichinhos ajudam a deixar o solo fofo.",v:true,e:"Isso mesmo! Eles cavam túneis por onde entram ar e água."},
+{vol:4,s:"c",a:1,d:2,em:"⛰️",q:"Uma pedra grande recebe chuva, sol e frio por milhares de anos. O que acontece com ela?",o:["Vai se quebrando e pode virar solo","Fica sempre igualzinha","Cresce mais","Vira água"],e:"É o intemperismo, bem devagar."},
+{vol:4,s:"c",a:2,em:"🏜️",q:"Qual solo seca muito rápido depois da chuva?",o:["Arenoso","Argiloso","Humoso","Terra roxa"],e:"A água passa direto pelos grãos de areia."},
+{vol:4,s:"c",a:2,em:"🟥",q:"Que cor tem a terra roxa?",o:["Vermelho-arroxeada","Azul","Branca","Verde"],e:"Ela é argilosa e muito boa para o café."},
+{vol:4,s:"c",a:2,d:2,em:"🧑‍🌾",q:"Um jardineiro misturou húmus num solo arenoso. O que ele quer?",o:["Deixar o solo mais fértil e segurar mais água","Deixar o solo mais seco","Transformar o solo em pedra","Tirar os nutrientes"],e:"O húmus é matéria orgânica: alimenta as plantas e guarda umidade."},
+{vol:4,s:"c",a:3,em:"🐄",q:"Criar bois e vacas no pasto é usar o solo para a...",o:["Pecuária","Mineração","Navegação","Pesca"],e:"Agricultura e pecuária são usos do solo no campo."},
+{vol:4,s:"c",a:3,em:"🧱",q:"Tijolos, telhas e cimento usados nas construções vêm...",o:["Do solo e das rochas","Do mar","Das nuvens","Das folhas"],e:"Argila, areia e rochas viram material de construção."},
+{vol:4,s:"c",a:3,d:2,em:"🅿️",q:"Um terreno de terra vai virar um estacionamento todo de asfalto. O que acontece com a água da chuva?",o:["Não entra no solo e escorre para a rua","Entra ainda mais no solo","Vira nascente","Some no ar"],e:"Cobrir o solo muda o caminho da água e pode causar alagamentos."},
+{vol:4,s:"c",a:4,em:"☂️",q:"Impermeável é o material que...",o:["Não deixa a água passar","Deixa a água passar rápido","Muda de cor","Derrete"],e:"Asfalto, concreto e plástico são impermeáveis."},
+{vol:4,s:"c",a:4,em:"🌼",q:"Qual destes é permeável?",o:["Terra de jardim","Asfalto","Concreto","Plástico"],e:"A terra tem espaços por onde a água entra."},
+{vol:4,s:"c",a:4,d:2,em:"🧩",q:"Na calçada da escola vão trocar o cimento por blocos com grama no meio. Por quê?",o:["Para a água da chuva entrar no solo","Para a calçada esquentar mais","Para juntar mais lixo","Para a água correr mais rápido para a rua"],e:"Calçadas permeáveis ajudam a evitar alagamentos."},
+{vol:4,s:"c",a:5,em:"🫗",q:"Óleo de cozinha usado deve ser...",o:["Guardado numa garrafa e levado a um ponto de coleta","Jogado na terra do quintal","Jogado no ralo da pia","Enterrado no jardim"],e:"O óleo contamina o solo e a água. Ele pode até virar sabão!"},
+{vol:4,s:"c",a:5,em:"💧",k:"vf",q:"Lixo enterrado sem cuidado pode contaminar a água que fica debaixo da terra.",v:true,e:"Isso mesmo! As substâncias descem com a chuva."},
+{vol:4,s:"c",a:5,d:2,em:"🥬",q:"Uma horta foi plantada onde antes havia um lixão. Qual é o risco?",o:["Os alimentos podem absorver substâncias contaminadas","As plantas crescem mais saudáveis","Nenhum risco","O solo fica mais limpo"],e:"O solo contaminado passa as substâncias para as plantas."},
+{vol:4,s:"c",a:6,em:"⬇️",q:"A erosão leva pedaços do solo de lugares altos para lugares...",o:["Mais baixos","Mais altos","Para o céu","Para dentro das nuvens"],e:"A água e o vento carregam o solo morro abaixo."},
+{vol:4,s:"c",a:6,em:"🌍",k:"vf",q:"A erosão também acontece de forma natural, sem o ser humano.",v:true,e:"Isso mesmo! Vento, chuva, rios e mar causam erosão. O ser humano pode acelerar."},
+{vol:4,s:"c",a:6,d:2,em:"🏔️",q:"Uma família quer plantar num morro sem causar erosão. O que ajuda?",o:["Plantar em degraus e manter plantas cobrindo a terra","Tirar toda a vegetação","Deixar a terra descoberta","Fazer queimadas"],e:"Degraus diminuem a força da água, e as plantas seguram o solo."},
+{vol:4,s:"c",a:7,em:"🪓",q:"O desmatamento é...",o:["O corte de muitas árvores de uma área","O plantio de árvores","A limpeza do rio","A reciclagem do lixo"],e:"O desmatamento deixa o solo desprotegido."},
+{vol:4,s:"c",a:7,em:"💦",k:"vf",q:"Plantar árvores em volta das nascentes ajuda a proteger a água.",v:true,e:"Isso mesmo! As raízes seguram o solo e a água fica limpa."},
+{vol:4,s:"c",a:7,d:2,em:"🌊",q:"Uma cidade cresceu perto de um rio e cobriu tudo de asfalto. O que pode acontecer nas chuvas fortes?",o:["Enchentes","Seca","Neve","Terremoto"],e:"Sem terra para absorver, a água sobe e invade ruas e casas."},
+{vol:4,s:"c",a:8,em:"🌞",q:"Para o experimento com feijão dar certo, as plantas precisam receber...",o:["Água, luz e cuidado","Só escuridão","Refrigerante","Nada"],e:"Todos os copinhos recebem os mesmos cuidados."},
+{vol:4,s:"c",a:8,em:"📏",q:"Como comparamos o crescimento das plantas depois de alguns dias?",o:["Medindo e observando cada copinho","Adivinhando","Jogando as plantas fora","Trocando o nome dos copos"],e:"Registrar é parte importante do trabalho científico."},
+{vol:4,s:"c",a:8,d:2,em:"🥀",q:"No copinho com areia, a planta murchou porque a água escorreu. Que conclusão a turma pode tirar?",o:["O solo arenoso segura pouca água","A areia tem água demais","A planta não gosta de luz","O solo humoso é ruim para plantas"],e:"A areia deixa a água passar direto."},
+/* Geografia Vol. 3 */
+{vol:3,s:"g",a:1,em:"🏠",q:"Para que usamos a água em casa?",o:["Beber, cozinhar, tomar banho e limpar","Só para beber","Só para regar plantas","Para nada"],e:"A água está em quase tudo o que fazemos."},
+{vol:3,s:"g",a:1,em:"🚰",k:"vf",q:"A água da torneira já passou por uma estação de tratamento.",v:true,e:"Isso mesmo! Ela foi limpa antes de chegar às casas."},
+{vol:3,s:"g",a:1,d:2,em:"🌧️",q:"Uma fábrica guarda a água da chuva para lavar o chão. Qual é a vantagem?",o:["Economiza a água tratada para beber","Gasta mais água potável","Polui o rio","Deixa o chão mais sujo"],e:"Água de chuva serve para limpeza e rega, e sobra água tratada para beber."},
+{vol:3,s:"g",a:2,em:"🔌",q:"Qual destes aparelhos gasta energia elétrica?",o:["Geladeira","Bicicleta","Livro","Bola"],e:"Geladeira, chuveiro elétrico e TV usam energia."},
+{vol:3,s:"g",a:2,em:"🌬️",q:"Além da água, qual destas é outra fonte de energia elétrica?",o:["O vento","A areia","A sombra","A pedra"],e:"A energia dos ventos se chama eólica."},
+{vol:3,s:"g",a:2,d:2,em:"🏞️",q:"Para fazer uma usina hidrelétrica, uma grande área é inundada. Qual é um impacto disso?",o:["Animais e famílias precisam sair do lugar","Aparecem mais florestas","Nada muda","O rio seca"],e:"Toda grande obra muda a paisagem e a vida das pessoas."},
+{vol:3,s:"g",a:3,em:"🪴",q:"Qual é o melhor jeito de regar as plantas economizando água?",o:["Com regador, de manhã cedo ou no fim da tarde","Com a mangueira aberta o dia todo","No sol do meio-dia","A cada minuto"],e:"Com o sol mais fraco, a água evapora menos."},
+{vol:3,s:"g",a:3,em:"🚿",q:"Uma torneira pingando...",o:["Desperdiça muita água ao longo do dia","Não gasta nada","Economiza água","Limpa o cano"],e:"Gota a gota, muitos litros vão embora."},
+{vol:3,s:"g",a:3,d:2,em:"🧮",q:"Imagine uma torneira que perde 40 litros de água por dia. Quantos litros ela perde em 3 dias?",o:["120 litros","43 litros","40 litros","80 litros"],e:"40 + 40 + 40 = 120 litros. Conserte o vazamento!"},
+{vol:3,s:"g",a:4,em:"🔥",q:"Queimadas nas plantações podem causar...",o:["Fumaça, morte de animais e solo pobre","Mais animais","Ar mais puro","Chuva"],e:"O fogo destrói a vegetação e prejudica o solo."},
+{vol:3,s:"g",a:4,em:"🌳",k:"vf",q:"Plantar árvores na beira do rio ajuda a protegê-lo.",v:true,e:"Isso mesmo! É a mata ciliar."},
+{vol:3,s:"g",a:4,d:2,em:"🚜",q:"Um agricultor quer produzir sem prejudicar o rio da fazenda. O que ele deve fazer?",o:["Manter a mata ciliar e usar menos agrotóxico","Cortar a mata ciliar","Jogar agrotóxico no rio","Queimar a beira do rio"],e:"Dá para produzir alimentos cuidando da natureza."},
+{vol:3,s:"g",a:5,em:"🔊",q:"Poluição sonora é...",o:["Barulho em excesso que incomoda e faz mal","Lixo no rio","Fumaça das fábricas","Esgoto na rua"],e:"Buzinas, obras e som alto demais prejudicam a saúde."},
+{vol:3,s:"g",a:5,em:"⛰️",k:"vf",q:"Deslizamentos de terra podem atingir casas construídas em morros.",v:true,e:"Isso mesmo! Principalmente em chuvas fortes e onde não há vegetação."},
+{vol:3,s:"g",a:5,d:2,em:"🦠",q:"Por que uma enchente num bairro sem esgoto tratado é ainda mais perigosa?",o:["A água suja pode espalhar doenças","Porque a água fica limpa","Porque esfria as casas","Não é perigosa"],e:"A água da enchente se mistura com o esgoto."},
+{vol:3,s:"g",a:6,em:"☀️",q:"Uma seca muito longa pode causar...",o:["Falta de água e perda das plantações","Enchentes","Neve","Mais peixes"],e:"É um impacto causado pela natureza."},
+{vol:3,s:"g",a:6,em:"🧍",k:"vf",q:"Só o ser humano causa impactos ambientais.",v:false,e:"A natureza também causa, como chuvas muito fortes e secas."},
+{vol:3,s:"g",a:6,d:2,em:"🎣",q:"A lama de uma barragem chegou ao rio. Quem é afetado?",o:["Peixes, animais, pescadores e cidades que usam o rio","Só os peixes","Ninguém","Só a empresa da barragem"],e:"Um impacto ambiental atinge a natureza e as pessoas."},
+{vol:3,s:"g",a:7,em:"🌲",q:"Numa imagem de satélite, as áreas verde-escuras costumam ser...",o:["Florestas","Cidades","Rios","Estradas"],e:"Cidades aparecem cinzentas, e rios em azul ou marrom."},
+{vol:3,s:"g",a:7,em:"🛰️",k:"vf",q:"Os satélites ficam girando em volta da Terra, lá no espaço.",v:true,e:"Isso mesmo! De lá, eles fotografam o planeta."},
+{vol:3,s:"g",a:7,d:2,em:"🟩",q:"Numa imagem de satélite, longe da cidade, aparecem quadradinhos de cores diferentes, lado a lado. O que provavelmente são?",o:["Plantações","Prédios","Lagos","Nuvens"],e:"Cada cultivo forma um retângulo de cor diferente."},
+{vol:3,s:"g",a:8,em:"📺",q:"Qual atitude economiza energia?",o:["Desligar a TV quando ninguém está assistindo","Dormir com a luz acesa","Abrir a geladeira várias vezes","Deixar o carregador na tomada à toa"],e:"Pequenos gestos fazem diferença."},
+{vol:3,s:"g",a:8,em:"🪣",q:"Guardar a água da chuva para regar as plantas é uma ação...",o:["Boa para a natureza","Ruim para a natureza","Proibida","Sem efeito"],e:"É reaproveitar um recurso precioso."},
+{vol:3,s:"g",a:8,d:2,em:"🌳",q:"Uma escola plantou 20 árvores. Depois de alguns anos, qual é uma reação provável?",o:["Mais sombra, ar mais fresco e casa para os pássaros","Mais calor","Menos pássaros","Mais poluição"],e:"Uma boa ação gera uma boa reação."},
+/* Geografia Vol. 4 */
+{vol:4,s:"g",a:1,em:"📱",q:"Resíduos eletrônicos são...",o:["Celulares, pilhas e aparelhos quebrados","Cascas de frutas","Folhas secas","Papéis"],e:"Eles precisam ir para pontos de coleta especiais."},
+{vol:4,s:"g",a:1,em:"🏫",k:"vf",q:"Na escola também produzimos lixo, como papel e restos de lanche.",v:true,e:"Isso mesmo! Por isso a escola também precisa separar o lixo."},
+{vol:4,s:"g",a:1,d:2,em:"⏳",q:"Qual destes lixos demora MAIS para se decompor na natureza?",o:["Garrafa de plástico","Casca de banana","Folha de papel","Resto de pão"],e:"O plástico pode levar centenas de anos; a casca de banana, poucas semanas."},
+{vol:4,s:"g",a:2,em:"🏭",q:"Na estação de tratamento de esgoto, a água suja...",o:["É limpa antes de voltar para o rio","Vira água mineral na hora","Vai para o lixão","É congelada"],e:"A água passa por vários tanques de limpeza."},
+{vol:4,s:"g",a:2,em:"📉",q:"Reduzir é...",o:["Diminuir o que a gente consome e joga fora","Jogar mais coisas fora","Comprar o dobro","Fazer papel reciclado"],e:"Menos consumo, menos lixo."},
+{vol:4,s:"g",a:2,d:2,em:"🪜",q:"Qual ordem dos “Rs” evita mais lixo, do primeiro ao último?",o:["Recusar → reduzir → reutilizar → reciclar","Reciclar → recusar → reduzir → reutilizar","Reutilizar → reciclar → recusar → reduzir","Reduzir → reciclar → recusar → reutilizar"],e:"O melhor lixo é aquele que nem chega a existir. Reciclar é a última opção."},
+{vol:4,s:"g",a:3,em:"🧃",k:"bin",q:"Garrafa de suco de vidro",b:"vidro",e:"Vidro vai na lixeira verde."},
+{vol:4,s:"g",a:3,em:"🔩",k:"bin",q:"Tampinha de metal e papel-alumínio limpo",b:"metal",e:"Metais vão na lixeira amarela."},
+{vol:4,s:"g",a:3,em:"🛍️",k:"bin",q:"Sacola plástica e copo plástico",b:"plastico",e:"Plásticos vão na lixeira vermelha."},
+{vol:4,s:"g",a:3,em:"✉️",k:"bin",q:"Folhas de caderno e envelope",b:"papel",e:"Papel vai na lixeira azul."},
+{vol:4,s:"g",a:3,em:"🥚",k:"bin",q:"Borra de café e casca de ovo",b:"organico",e:"Restos orgânicos podem virar adubo."},
+{vol:4,s:"g",a:3,d:2,em:"🧼",q:"Antes de colocar um pote de iogurte na reciclagem, o que é bom fazer?",o:["Tirar os restos de comida","Encher de terra","Misturar com vidro","Nada"],e:"Embalagens limpas são mais fáceis de reciclar."},
+{vol:4,s:"g",a:4,em:"📺",q:"A propaganda serve para...",o:["Convencer as pessoas a comprar","Ensinar a economizar","Proteger o meio ambiente","Reciclar o lixo"],e:"Por isso é bom pensar antes de comprar."},
+{vol:4,s:"g",a:4,em:"♻️",k:"vf",q:"Antes de comprar, é bom ver se o produto pode ser reutilizado ou reciclado.",v:true,e:"Isso mesmo! Pensar no descarte faz parte do consumo consciente."},
+{vol:4,s:"g",a:4,d:2,em:"🧸",q:"João quer um brinquedo novo, mas já tem um igual. Qual pergunta e resposta mostram que ele não deve comprar?",o:["Eu preciso? Não.","Eu quero? Sim.","Eu posso? Sim.","Tem na loja? Sim."],e:"Querer não é o mesmo que precisar."},
+{vol:4,s:"g",a:5,em:"👚",q:"O que fazer com roupas que não servem mais?",o:["Doar ou trocar com outras pessoas","Jogar no rio","Queimar","Jogar na rua"],e:"Assim elas continuam sendo usadas."},
+{vol:4,s:"g",a:5,em:"💻",k:"vf",q:"Desligar o computador quando não está usando economiza energia.",v:true,e:"Isso mesmo!"},
+{vol:4,s:"g",a:5,d:2,em:"🔄",q:"O objetivo 12 da ONU fala em consumir com responsabilidade. Qual atitude da turma combina com ele?",o:["Fazer uma feira de troca de brinquedos","Comprar um estojo novo todo mês","Usar copos descartáveis","Imprimir tudo só de um lado"],e:"Trocar é reutilizar e evita comprar coisas novas."},
+{vol:4,s:"g",a:6,em:"🥕",q:"Reaproveitar talos e cascas dos alimentos ajuda a...",o:["Evitar o desperdício de comida","Aumentar o lixo","Gastar mais dinheiro","Sujar a cozinha"],e:"Como o bolinho de casca de banana!"},
+{vol:4,s:"g",a:6,em:"👀",k:"vf",q:"Comprar só porque o amigo comprou é consumo consciente.",v:false,e:"Consumo consciente é comprar o que precisamos."},
+{vol:4,s:"g",a:6,d:2,em:"🎒",q:"Duas mochilas custam o mesmo. Uma dura 1 ano; a outra, 3 anos. Qual é a escolha mais consciente?",o:["A que dura 3 anos","A que dura 1 ano","Comprar as duas","Comprar uma por mês"],e:"Produto que dura mais gera menos lixo."},
+{vol:4,s:"g",a:7,em:"🏘️",q:"A rua da escola, os quarteirões e as casas vizinhas fazem parte do...",o:["Bairro","País","Continente","Planeta"],e:"O bairro é formado por várias quadras."},
+{vol:4,s:"g",a:7,em:"🏥",q:"Escola, posto de saúde e hospital são...",o:["Serviços de que o bairro precisa","Fábricas","Lojas de brinquedos","Plantações"],e:"Eles atendem os moradores."},
+{vol:4,s:"g",a:7,d:2,em:"🕐",q:"Por que um bairro comercial tem mais movimento de dia do que à noite?",o:["As lojas abrem de dia e as pessoas vão às compras","Porque à noite as lojas abrem","Porque é proibido sair de dia","Porque as fábricas ficam fechadas"],e:"O movimento acompanha o horário do comércio."},
+{vol:4,s:"g",a:8,em:"🛣️",q:"Na maquete, as ruas podem ser feitas com...",o:["Papel ou papelão pintado","Asfalto de verdade","Água","Comida"],e:"Materiais simples e reaproveitados funcionam bem."},
+{vol:4,s:"g",a:8,em:"🗝️",k:"vf",q:"A legenda da maquete ajuda a entender o que cada cor ou objeto representa.",v:true,e:"Isso mesmo! Igual à legenda dos mapas."},
+{vol:4,s:"g",a:8,d:2,em:"🗑️",q:"Na maquete, a turma quer mostrar que o bairro tem coleta seletiva. O que colocar?",o:["Pequenas lixeiras coloridas nas calçadas","Uma fábrica soltando fumaça","Lixo espalhado na rua","Um rio poluído"],e:"Os detalhes da maquete contam como é o bairro."},
+/* História Vol. 3 */
+{vol:3,s:"h",a:1,em:"🗣️",q:"Qual destes grupos tem palavras que vêm de línguas indígenas?",o:["Mandioca, pipoca e jabuti","Computador e televisão","Futebol e shopping","Pizza e hambúrguer"],e:"Muitas palavras do nosso dia a dia vêm do tupi."},
+{vol:3,s:"h",a:1,em:"🛶",k:"vf",q:"Os povos indígenas já viviam aqui antes da chegada dos portugueses.",v:true,e:"Isso mesmo! Eles foram os primeiros habitantes."},
+{vol:3,s:"h",a:1,d:2,em:"🗺️",q:"Por que cada povo indígena tem costumes diferentes?",o:["Cada um tem sua história, sua língua e o ambiente onde vive","Porque copiaram os portugueses","Porque são todos iguais","Porque moram todos na mesma aldeia"],e:"A diversidade é uma marca dos povos indígenas."},
+{vol:3,s:"h",a:2,em:"📅",q:"Qual é o Dia dos Povos Indígenas no Brasil?",o:["19 de abril","22 de abril","7 de setembro","20 de novembro"],e:"É um dia para conhecer e valorizar essas culturas."},
+{vol:3,s:"h",a:2,em:"🤝",k:"vf",q:"Respeitar os povos indígenas é conhecer e valorizar a cultura deles.",v:true,e:"Isso mesmo!"},
+{vol:3,s:"h",a:2,d:2,em:"📖",q:"A escola quer combater estereótipos sobre os indígenas. Qual atividade ajuda MAIS?",o:["Ouvir e ler relatos de pessoas indígenas de hoje","Fantasiar todo mundo com cocar","Dizer que todos moram em ocas","Mostrar só desenhos antigos"],e:"Conhecer as pessoas de verdade desfaz os estereótipos."},
+{vol:3,s:"h",a:3,em:"💬",q:"Qual destes grupos tem palavras que vêm de línguas africanas?",o:["Caçula, moleque e cafuné","Computador e internet","Pizza e lasanha","Shopping e delivery"],e:"As línguas africanas estão no nosso jeito de falar."},
+{vol:3,s:"h",a:3,em:"🪘",q:"Qual instrumento de origem africana é muito usado na capoeira?",o:["Berimbau","Piano","Violino","Flauta doce"],e:"A capoeira é patrimônio cultural do Brasil."},
+{vol:3,s:"h",a:3,d:2,em:"🌍",q:"Por que está errado dizer “a língua africana”?",o:["A África tem muitos povos e centenas de línguas","Porque na África ninguém fala","Porque todos falam português","Porque a África é um país só"],e:"Como no Brasil indígena, a diversidade é enorme."},
+{vol:3,s:"h",a:4,em:"📻",q:"Antigamente, as notícias chegavam ao campo principalmente por...",o:["Rádio, jornal e cartas","Internet","Celular","Aplicativo"],e:"Hoje a internet chega a muitas áreas rurais."},
+{vol:3,s:"h",a:4,em:"📶",k:"vf",q:"Hoje, muitas pessoas que moram no campo usam internet e celular.",v:true,e:"Isso mesmo! O campo está mais conectado."},
+{vol:3,s:"h",a:4,d:2,em:"🌾",q:"Comparando campo e cidade, o que costuma ter MAIS no campo?",o:["Plantações e criação de animais","Prédios altos","Trânsito de carros","Shoppings"],e:"Na cidade predominam construções, comércio e serviços."},
+{vol:3,s:"h",a:5,em:"🐎",q:"O trabalho de cuidar de bois, vacas e cavalos faz parte da...",o:["Pecuária","Mineração","Informática","Pesca"],e:"A pecuária é a criação de animais."},
+{vol:3,s:"h",a:5,em:"🪡",k:"vf",q:"Antigamente, muitas roupas eram feitas à mão, em casa.",v:true,e:"Isso mesmo! Costureiras e alfaiates faziam roupas sob medida."},
+{vol:3,s:"h",a:5,d:2,em:"🏭",q:"Por que, com as fábricas, as roupas passaram a ser feitas mais rápido?",o:["As máquinas faziam muitas peças ao mesmo tempo","As costureiras pararam de trabalhar","As roupas ficaram menores","Porque não precisavam mais de tecido"],e:"A produção têxtil mudou com as máquinas."},
+{vol:3,s:"h",a:6,em:"🛵",q:"Qual destas profissões surgiu com a internet?",o:["Entregador por aplicativo","Ferreiro","Leiteiro","Alfaiate"],e:"O comércio digital criou novos trabalhos."},
+{vol:3,s:"h",a:6,em:"☀️",q:"As placas que transformam a luz do Sol em energia se chamam...",o:["Placas solares","Telhas de barro","Janelas","Espelhos d’água"],e:"É uma energia renovável."},
+{vol:3,s:"h",a:6,d:2,em:"🛒",q:"Se o mercado do bairro passar a vender só pela internet, o que muda nos trabalhos?",o:["Menos pessoas no caixa e mais entregadores","Mais leiteiros","Mais alfaiates","Nada muda"],e:"As profissões mudam junto com o jeito de comprar."},
+{vol:3,s:"h",a:7,em:"💧",q:"A irrigação serve para...",o:["Levar água às plantações","Colher os frutos","Espantar os pássaros","Vender os produtos"],e:"Hoje existe até irrigação por gotejamento."},
+{vol:3,s:"h",a:7,em:"🛸",k:"vf",q:"Hoje, drones podem ajudar o agricultor a observar a plantação de cima.",v:true,e:"Isso mesmo! É a agricultura de precisão."},
+{vol:3,s:"h",a:7,d:2,em:"🚜",q:"Uma colheitadeira faz em um dia o trabalho de muitas pessoas. Que mudança isso trouxe?",o:["Produção maior com menos trabalhadores no campo","Menos comida","Mais trabalho manual","O fim da agricultura"],e:"A tecnologia mudou o trabalho no campo."},
+{vol:3,s:"h",a:8,em:"🏭",q:"Indústria é a atividade que...",o:["Transforma matérias-primas em produtos","Planta alimentos","Cria animais","Vende na feira"],e:"Exemplo: a laranja vira suco na fábrica."},
+{vol:3,s:"h",a:8,em:"👩‍🏫",q:"Serviços são trabalhos como...",o:["Ensinar, cuidar da saúde e transportar","Plantar milho","Criar galinhas","Tirar ferro da terra"],e:"A maioria dos serviços fica na cidade."},
+{vol:3,s:"h",a:8,d:2,em:"🍊",q:"A laranja colhida no interior vira suco numa fábrica e é vendida para outros países. Quais atividades participam?",o:["Agricultura, indústria e comércio","Só agricultura","Só comércio","Pesca e mineração"],e:"Campo e cidade trabalham juntos."},
+/* História Vol. 4 */
+{vol:4,s:"h",a:1,em:"🏙️",q:"A cidade de São Paulo é a capital de qual estado?",o:["São Paulo","Rio de Janeiro","Minas Gerais","Paraná"],e:"É a maior cidade do Brasil."},
+{vol:4,s:"h",a:1,em:"⛪",k:"vf",q:"O Pátio do Colégio fica no centro de São Paulo.",v:true,e:"Isso mesmo! Foi ali que a cidade começou."},
+{vol:4,s:"h",a:1,d:2,em:"🧮",q:"O MASP foi inaugurado em 1947 e a Avenida Paulista em 1891. Quantos anos depois veio o MASP?",o:["56 anos","47 anos","100 anos","91 anos"],e:"1947 − 1891 = 56 anos."},
+{vol:4,s:"h",a:2,em:"🚇",q:"O metrô anda principalmente...",o:["Debaixo da terra, sobre trilhos","No mar","No céu","Puxado por burros"],e:"Ele leva muita gente sem pegar o trânsito das ruas."},
+{vol:4,s:"h",a:2,em:"🏭",k:"vf",q:"Com o crescimento das fábricas, muitas pessoas foram morar em São Paulo.",v:true,e:"Isso mesmo! A cidade cresceu muito."},
+{vol:4,s:"h",a:2,d:2,em:"🌉",q:"Por que a cidade precisou abrir avenidas largas e construir viadutos?",o:["Para dar conta de mais carros e pessoas","Para ter menos carros","Para plantar café","Para os bondes de burro"],e:"São transformações urbanas."},
+{vol:4,s:"h",a:3,em:"🧹",q:"Quem usa um espaço público deve...",o:["Cuidar dele e respeitar as regras","Sujar","Levar os bancos para casa","Pichar"],e:"O espaço público é de todos."},
+{vol:4,s:"h",a:3,em:"🛝",k:"vf",q:"Em espaços públicos, como as praças, todas as pessoas podem entrar.",v:true,e:"Isso mesmo!"},
+{vol:4,s:"h",a:3,d:2,em:"🔧",q:"Um banco da praça pública quebrou. A quem a turma pode pedir o conserto?",o:["À prefeitura","Ao dono da padaria","Aos vizinhos","A ninguém"],e:"O poder público cuida dos espaços públicos."},
+{vol:4,s:"h",a:4,em:"💧",q:"O Sistema Cantareira abastece cerca de quantas pessoas?",o:["8 milhões","8 pessoas","800","80 mil"],e:"É um dos maiores sistemas de água do mundo."},
+{vol:4,s:"h",a:4,em:"⛲",k:"vf",q:"Antes da água encanada, as pessoas buscavam água em rios, poços e chafarizes.",v:true,e:"Isso mesmo! Era preciso carregar a água até em casa."},
+{vol:4,s:"h",a:4,d:2,em:"🚇",q:"Qual destes serviços chegou ao Brasil mais recentemente?",o:["Metrô (1972)","Hospital (1543)","Escola (1550)","Iluminação elétrica (1879)"],e:"O metrô é o mais novo da lista."},
+{vol:4,s:"h",a:5,em:"🧑‍⚕️",q:"Quem tem direito aos serviços públicos de saúde e educação?",o:["Todas as pessoas","Só os ricos","Só os adultos","Só quem mora no centro"],e:"São direitos de todos."},
+{vol:4,s:"h",a:5,em:"🌃",k:"vf",q:"Uma rua escura à noite pode ser mais perigosa para quem caminha.",v:true,e:"Isso mesmo! Por isso a iluminação pública é importante."},
+{vol:4,s:"h",a:5,d:2,em:"🏫",q:"Um bairro novo ainda não tem escola. O que acontece com as crianças?",o:["Precisam ir longe ou podem ficar sem estudar","Estudam mais","Nada muda","Ganham férias para sempre"],e:"Por isso o bairro precisa de serviços públicos."},
+{vol:4,s:"h",a:6,em:"🧩",q:"Qual destas é uma forma de lazer em casa?",o:["Montar quebra-cabeça com a família","Lavar o banheiro","Pagar a conta de luz","Fazer as compras do mês"],e:"O lazer também acontece em casa."},
+{vol:4,s:"h",a:6,em:"🪀",k:"vf",q:"Brincadeiras antigas, como pião e amarelinha, ainda são formas de lazer.",v:true,e:"Isso mesmo! Elas passam de geração em geração."},
+{vol:4,s:"h",a:6,d:2,em:"🌳",q:"Por que praças e parques públicos são importantes para o lazer de todos?",o:["São gratuitos e abertos a todas as pessoas","Cobram entrada cara","Só ricos podem entrar","Ficam sempre fechados"],e:"Eles garantem o direito ao lazer."},
+{vol:4,s:"h",a:7,em:"📺",q:"Hoje, muitos filmes são vistos em casa pela...",o:["Internet (streaming)","Fita cassete de música","Rádio","Carta"],e:"O jeito de ver filmes mudou muito."},
+{vol:4,s:"h",a:7,em:"🎞️",k:"vf",q:"Os primeiros filmes eram em preto e branco.",v:true,e:"Isso mesmo! As cores vieram depois."},
+{vol:4,s:"h",a:7,d:2,em:"📜",q:"No cinema mudo, como o público entendia as falas?",o:["Pelos gestos dos atores e por textos escritos na tela","Pelo som em 3D","Lendo no celular","Não entendia nada"],e:"Às vezes, um pianista tocava ao vivo na sala."},
+{vol:4,s:"h",a:8,em:"🌳",q:"Qual destes é um espaço aberto de lazer?",o:["Parque","Cinema","Shopping","Teatro"],e:"Parques e jardins são espaços ao ar livre."},
+{vol:4,s:"h",a:8,em:"🌺",k:"vf",q:"Nos jardins botânicos, é possível conhecer plantas de muitos lugares.",v:true,e:"Isso mesmo! Nativas e exóticas."},
+{vol:4,s:"h",a:8,d:2,em:"🫘",q:"Uma planta nativa está ameaçada de extinção. Como um jardim botânico pode ajudar?",o:["Cultivando a planta e guardando suas sementes","Arrancando todas","Vendendo como lenha","Trocando por capim exótico"],e:"Os jardins botânicos pesquisam e protegem as plantas."}
+];
+QM.forEach(q=>Q.push(q));
+
+const vol = q => q.vol===3 ? 3 : 4;
+const slot = q => (vol(q)===3?0:8) + q.a - 1;
+const MOVES = [
+  {em:"🪱",t:"Minhocas no solo!",d:"Todo mundo de pé: mexam o corpo como minhocas cavando a terra por 10 segundos."},
+  {em:"🌳",t:"Raízes firmes!",d:"Fiquem de pé como árvores, com os pés bem plantados. A professora vira o vento e sopra. Ninguém pode cair!"},
+  {em:"🌱",t:"Do grão à planta!",d:"Todos se encolhem bem pequenos como uma semente no solo. Bem devagar, cresçam até virar uma árvore enorme."},
+  {em:"♻️",t:"Separa, separa!",d:"De pé! Papel: mãos para cima. Plástico: mãos na cabeça. Vidro: mãos nos ombros. Metal: mãos na cintura. A professora fala bem rápido!"},
+  {em:"🎬",t:"Cinema mudo!",d:"A equipe da vez imita uma cena só com gestos, como Charlie Chaplin. A turma tenta adivinhar o que é."},
+  {em:"🪁",t:"Estátua do lazer!",d:"Cada um imita uma forma de lazer: pipa, bicicleta, pular corda, nadar... A professora fala “Estátua!” e todos congelam."},
+  {em:"🚋",t:"Bonde de burro!",d:"A equipe da vez forma um bondinho, um atrás do outro, e dá uma volta pela sala sem soltar as mãos."},
+  {em:"🏥",t:"Mímica dos serviços!",d:"A equipe da vez imita alguém que trabalha num serviço essencial: médico, motorista de ônibus, gari, professora... A turma adivinha."},
+  {em:"⚡",t:"Desafio relâmpago!",d:"Em 15 segundos, a equipe da vez fala 5 coisas que podem ir para a reciclagem."},
+  {em:"🌬️",t:"Erosão do vento!",d:"Todos assopram juntos, bem forte, como o vento carregando a areia das dunas. Depois, silêncio total!"},
+  {em:"🌧️",t:"Chuva na sala!",d:"Esfreguem as mãos, estalem os dedos, batam nas pernas... e façam a chuva parar aos pouquinhos."},
+  {em:"🌍",t:"Dia e noite!",d:"Todos de pé giram bem devagar no lugar, como a Terra na rotação. Quando a professora disser “Noite!”, todos fecham os olhos; “Dia!”, abrem."},
+  {em:"🦘",t:"Salto Maasai!",d:"A equipe da vez faz o salto dos guerreiros Maasai: pular bem alto e bem reto, sem dobrar o corpo. Quem pula mais alto?"},
+  {em:"🚿",t:"Banho rápido!",d:"Em 10 segundos, todos fazem a mímica de um banho bem rápido, fechando o chuveiro na hora de se ensaboar."},
+  {em:"☀️",t:"Sistema Solar humano!",d:"Um aluno da equipe da vez é o Sol, no meio. Os outros são planetas e giram em volta dele, devagar e sem esbarrar."},
+  {em:"🌠",t:"Estrela cadente!",d:"Todos agachados. Quando a professora apontar para alguém, essa pessoa levanta rápido e risca o céu com o braço. Ninguém mais pode se mexer!"},
+  {em:"✨",t:"Constelação viva!",d:"A equipe da vez forma um desenho de estrelas com o corpo, cada um sendo uma estrela. A turma conta quantas estrelas tem a constelação."},
+  {em:"⚡",t:"Usina hidrelétrica!",d:"Braços girando como turbinas! Quando a professora falar “Muita água!”, girem rápido. “Seca!”, girem bem devagar. “Parou!”, congelem."},
+  {em:"🍂",t:"Quatro estações!",d:"Verão: abanem o rosto. Inverno: tremam de frio. Outono: dedos caindo como folhas. Primavera: mãos abrindo como flores. A professora vai trocando!"},
+  {em:"🌋",t:"Vulcão!",d:"Todos agachados como o magma lá no manto. Bem devagar, subam... subam... e explodam com os braços para cima! Depois, silêncio de pedra."},
+  {em:"📈",t:"Terremoto e sismógrafo!",d:"A turma treme como a crosta da Terra. Um aluno da equipe da vez é o sismógrafo e desenha no ar as ondas do tremor: fracas, fortes, fracas."},
+  {em:"🏞️",t:"Mata ciliar!",d:"A equipe da vez é o rio e balança os braços como água. O resto da turma fica em volta, de mãos dadas, como as árvores protegendo a margem."},
+  {em:"🧑‍🌾",t:"Mímica do campo!",d:"A equipe da vez imita um trabalho do campo: plantar, colher café, tirar leite da vaca, dirigir o trator... A turma adivinha."},
+  {em:"🤖",t:"Robô ou leiteiro?",d:"A professora fala uma profissão. Se for antiga (leiteiro, alfaiate), todos andam devagar no lugar. Se for moderna (programador, piloto de drone), andam como robôs!"},
+  {em:"🚛",t:"Caminhão da coleta!",d:"A equipe da vez forma um caminhão, um atrás do outro, e passa pelas carteiras “recolhendo o lixo reciclável”, fazendo o barulho do caminhão."},
+  {em:"🔢",t:"Conta e pula!",d:"A professora fala uma conta, como 3 + 4 ou 2 × 3. Todos pulam o número de vezes do resultado, contando em voz alta."},
+  {em:"🧶",t:"Tecido kente!",d:"Em duplas, cruzem os braços e deem as mãos, como os fios trançados do kente. Depois a turma toda forma uma grande trama, sem soltar!"},
+  {em:"🖼️",t:"Estátuas do museu!",d:"Todos viram estátuas de um quadro do museu. Quem se mexer, rir ou piscar muito perde. A professora é a guia do museu!"},
+  {em:"🐄",t:"Campo ou cidade?",d:"A professora fala uma coisa. Se for do campo (vaca, plantação), todos agacham. Se for da cidade (prédio, metrô), todos ficam na ponta dos pés!"},
+  {em:"🚲",t:"Domingo na Paulista!",d:"Todos sentados pedalam uma bicicleta imaginária pela Avenida Paulista. Subida! Descida! Freia!"}
+];
+
+/* ---------- roleta ---------- */
+const C = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SPECIALS = [
+  {l:"Todos!", t:"all", pts:10, c:"--sun"},
+  {l:"Mexa-se!", t:"move", pts:10, c:"--violet"},
+  {l:"Estrela +10", t:"bonus", pts:10, c:"--rose"},
+  {l:"Passa a vez", t:"pass", c:"--slate"},
+  {l:"Desafio 40", t:"dbl", pts:40, c:"--sky"},
+  {l:"Você escolhe", t:"pick", pts:20, c:"--ink"}
+];
+let SEGS = [];
+function buildSegs(){
+  const subs = activeSubs(); SEGS = [];
+  if(!subs.length) return;
+  for(let i=0;i<6;i++){
+    const s = subs[i%subs.length], pts = i%2? 20 : 10;
+    SEGS.push({l:SUBJ[s].nome+" "+pts, t:"q", s, pts, c:SUBJ[s].cor});
+    SEGS.push(SPECIALS[i]);
+  }
+}
+const DEFAULT_NAMES = ["Minhocas Sabidas","Guardiões do Solo","Patrulha da Reciclagem","Exploradores da Cidade","Turma do Lazer","Caçadores de Pistas"];
+const LS = "roleta-exploradores-v1";
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const mk = (v3,v4) => [...Array(8).fill(v3), ...Array(8).fill(v4)];
+const allOn = () => ({c:mk(true,true), g:mk(true,true), h:mk(true,true)});
+const fixOn = on => { ["c","g","h"].forEach(s=>{ if(!on[s]) on[s]=mk(true,true); else if(on[s].length===8) on[s]=[...Array(8).fill(false), ...on[s]]; }); return on; };
+
+let S = null, cur = null, angle = 0, spinning = false, landed = null, timerId = null, muted = false;
+let setup = { on: allOn(), n: 4, names: DEFAULT_NAMES.slice(), time: 45, read: false, preset: "tudo", level: "misto" };
+const LEVELS = [["misto","Normais + difíceis"],["normal","Só normais"],["dificil","Só difíceis"]];
+const levelOk = (q,lv) => lv==="normal" ? q.d!==2 : lv==="dificil" ? q.d===2 : true;
+const PRESETS = {
+  aula1:{b:"Aula 1", d:"Vol. 4: Ciências + Geografia", on:()=>({c:mk(false,true), g:mk(false,true), h:mk(false,false)})},
+  aula2:{b:"Aula 2", d:"Vol. 4: História + revisão", on:()=>({c:mk(false,true), g:mk(false,true), h:mk(false,true)})},
+  vol3:{b:"Volume 3", d:"Revisão do 3º bimestre", on:()=>({c:mk(true,false), g:mk(true,false), h:mk(true,false)})},
+  tudo:{b:"Tudo", d:"Volumes 3 e 4, 48 aulas", on:allOn}
+};
+function activeSubs(on){ on = on || (S? S.on : setup.on); return ["c","g","h"].filter(s=>on[s].some(Boolean)); }
+
+function save(skipHist){
+  if(S && S.teams){
+    const now=S.teams.map(t=>t.score);
+    if(!skipHist && S.last && S.last.length===now.length && S.last.some((v,i)=>v!==now[i])){ S.hist=(S.hist||[]).concat([S.last]).slice(-30); }
+    S.last=now;
+  }
+  try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){}
+}
+function loadSaved(){ try{ return JSON.parse(localStorage.getItem(LS)); }catch(e){ return null; } }
+function clearSaved(){ try{ localStorage.removeItem(LS); }catch(e){} }
+
+/* ---------- som e voz ---------- */
+let ac = null;
+function audio(){ if(!ac){ try{ ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac && ac.state==="suspended") ac.resume(); }
+function beep(f=880, d=.05, type="square", vol=.05){ if(muted||!ac) return; const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.value=f; o.connect(g); g.connect(ac.destination); const t=ac.currentTime; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.start(t); o.stop(t+d); }
+const tick = () => beep(1200,.03,"square",.03);
+const win = () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,"triangle",.08),i*110)); };
+const lose = () => { [330,247].forEach((f,i)=>setTimeout(()=>beep(f,.25,"sawtooth",.05),i*180)); };
+const canSpeak = () => { try{ return "speechSynthesis" in window; }catch(e){ return false; } };
+function speak(txt){
+  if(!canSpeak() || muted) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt.replace(/[“”]/g,""));
+    u.lang = "pt-BR"; u.rate = .92;
+    const v = speechSynthesis.getVoices().find(v=>/pt[-_]BR/i.test(v.lang)) || speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang));
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function hush(){ try{ if(canSpeak()) speechSynthesis.cancel(); }catch(e){} }
+
+/* ---------- desenho da roleta ---------- */
+const lightText = c => ["--slate","--violet","--rose","--sky"].includes(c);
+function drawWheel(cv, rot){
+  if(!cv || !SEGS.length) return;
+  const dpr = window.devicePixelRatio||1, w = cv.clientWidth||300;
+  if(cv.width !== Math.round(w*dpr)){ cv.width = cv.height = Math.round(w*dpr); }
+  const ctx = cv.getContext("2d"), R = cv.width/2, n = SEGS.length, seg = 2*Math.PI/n;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.save(); ctx.translate(R,R);
+  ctx.beginPath(); ctx.arc(0,0,R-2,0,2*Math.PI); ctx.fillStyle = C("--ink"); ctx.fill();
+  for(let i=0;i<n;i++){
+    const a0 = rot + i*seg - Math.PI/2, a1 = a0 + seg;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R*0.95,a0,a1); ctx.closePath();
+    ctx.fillStyle = C(SEGS[i].c); ctx.fill();
+    ctx.strokeStyle = C("--bg"); ctx.lineWidth = R*0.012; ctx.stroke();
+    const mid = a0 + seg/2, flip = Math.cos(mid) < 0;
+    ctx.save(); ctx.rotate(flip ? mid + Math.PI : mid);
+    ctx.fillStyle = lightText(SEGS[i].c) ? C("--ink") : C("--dark-ink");
+    ctx.font = `800 ${R*0.068}px "Bricolage Grotesque", system-ui, sans-serif`;
+    ctx.textAlign = flip ? "left" : "right"; ctx.textBaseline = "middle";
+    ctx.fillText(SEGS[i].l, flip ? -R*0.88 : R*0.88, 0);
+    ctx.restore();
+  }
+  for(let i=0;i<n;i++){ const a = rot + i*seg - Math.PI/2; ctx.beginPath(); ctx.arc(Math.cos(a)*R*0.975, Math.sin(a)*R*0.975, R*0.018, 0, 2*Math.PI); ctx.fillStyle = C("--sun"); ctx.fill(); }
+  ctx.restore();
+}
+const segAt = r => { const n=SEGS.length, seg=2*Math.PI/n; const x=((-r)%(2*Math.PI)+2*Math.PI)%(2*Math.PI); return Math.floor(x/seg)%n; };
+
+/* ---------- tela de configuração ---------- */
+function renderSetup(){
+  stopTimer(); hush(); cur=null; landed=null;
+  const saved = loadSaved();
+  const counts = s => setup.on[s].map((on,i)=>Q.filter(q=>q.s===s&&slot(q)===i).length);
+  const sel = () => Q.filter(q=>setup.on[q.s][slot(q)] && levelOk(q,setup.level)).length;
+  app.innerHTML = `
+  <div class="setup">
+    <div class="hero">
+      <div class="eyebrow">3º ano · Volumes 3 e 4 · Ciências · Geografia · História</div>
+      <h1>Roleta dos <span>Exploradores</span></h1>
+      <p>Jogo de equipes para projetar. Na sua vez, a equipe gira a roleta e pode tirar pergunta de Ciências, Geografia ou História, desafio de movimento, estrela de presente ou rodada para todos. Quem errar dá chance de rebote para outra equipe.</p>
+      <canvas class="mini" id="mini" aria-hidden="true"></canvas>
+    </div>
+    <div class="form">
+      ${saved && saved.teams ? `<div class="saved"><p><strong>Tem um placar salvo</strong><br><span class="hint">${saved.teams.map(t=>esc(t.name)+" "+t.score).join(" · ")}</span></p><button class="btn" id="resume">Continuar o placar</button></div>` : ""}
+      <section style="display:flex;flex-direction:column;gap:10px">
+        <h2>1. O que vai cair hoje</h2>
+        <div class="presets">${Object.entries(PRESETS).map(([k,p])=>`<button class="preset" data-p="${k}" aria-pressed="${setup.preset===k}"><b>${p.b}</b><span>${p.d}</span></button>`).join("")}</div>
+        ${["c","g","h"].map(s=>{ const S2=SUBJ[s], nq=counts(s), any=setup.on[s].some(Boolean); return `
+        <div class="subj ${any?"":"off"}">
+          <header><span class="dot" style="background:var(${S2.cor})"></span><h3>${S2.nome}<small>Vol. 3: ${esc(S2.t3)} · Vol. 4: ${esc(S2.t4)}</small></h3>
+            <button class="btn sec small" data-all="${s}">${any?"Tirar":"Incluir"}</button></header>
+          ${[3,4].map(v=>`<div class="volrow"><span class="vlabel">Vol. ${v}</span><div class="chips">${S2["a"+v].map((t,j)=>{ const i=(v===3?0:8)+j; return `<button class="chip" data-s="${s}" data-i="${i}" aria-pressed="${setup.on[s][i]}">Aula ${j+1} · ${esc(t)} <span style="opacity:.7">(${nq[i]})</span></button>`; }).join("")}</div></div>`).join("")}
+        </div>`; }).join("")}
+        <p class="hint" id="count"></p>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:10px">
+        <div class="row"><h2 style="flex:1">2. Equipes</h2>
+          <label for="nteams" class="hint">Quantas?</label>
+          <select id="nteams">${[2,3,4,5,6].map(n=>`<option ${n===setup.n?"selected":""}>${n}</option>`).join("")}</select></div>
+        <div class="teams">${Array.from({length:setup.n},(_,i)=>`<input id="team-${i}" value="${esc(setup.names[i]||("Equipe "+(i+1)))}" aria-label="Nome da equipe ${i+1}" maxlength="26">`).join("")}</div>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:12px">
+        <div class="row"><h2 style="flex:1">3. Nível das perguntas</h2>
+          <select id="level" aria-label="Nível das perguntas">${LEVELS.map(([v,l])=>`<option value="${v}" ${v===setup.level?"selected":""}>${l}</option>`).join("")}</select></div>
+        <p class="hint">A casa “Desafio 40” da roleta sempre sorteia uma pergunta difícil.</p>
+        <div class="row"><h2 style="flex:1">4. Tempo para responder</h2>
+          <select id="time" aria-label="Tempo por pergunta">${[[30,"30 s"],[45,"45 s"],[60,"60 s"],[90,"90 s"],[0,"Sem cronômetro"]].map(([v,l])=>`<option value="${v}" ${v===setup.time?"selected":""}>${l}</option>`).join("")}</select></div>
+        ${canSpeak()?`<label class="switch" for="read"><input type="checkbox" id="read" ${setup.read?"checked":""}><span>Ler cada pergunta em voz alta quando abrir</span></label>`:""}
+      </section>
+      <button class="btn" id="start" style="align-self:flex-start;font-size:1.2rem;padding:14px 32px">Começar o jogo</button>
+    </div>
+  </div>`;
+  buildSegs(); requestAnimationFrame(()=>drawWheel(document.getElementById("mini"), 0.3));
+  const updCount = ()=>{ const k = sel(); document.getElementById("count").textContent = `${k} perguntas selecionadas`; document.getElementById("start").disabled = k===0; };
+  updCount();
+  const keepNames = ()=>{ for(let i=0;i<setup.n;i++){ const el=document.getElementById("team-"+i); if(el) setup.names[i]=el.value; } };
+  app.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{ keepNames(); setup.preset=b.dataset.p; setup.on=PRESETS[b.dataset.p].on(); renderSetup(); });
+  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ keepNames(); const s=b.dataset.s, i=+b.dataset.i; setup.on[s][i]=!setup.on[s][i]; setup.preset=null; renderSetup(); });
+  app.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{ keepNames(); const s=b.dataset.all, any=setup.on[s].some(Boolean); setup.on[s]=mk(!any,!any); setup.preset=null; renderSetup(); });
+  document.getElementById("nteams").onchange=e=>{ keepNames(); setup.n=+e.target.value; renderSetup(); };
+  document.getElementById("time").onchange=e=>{ setup.time=+e.target.value; };
+  document.getElementById("level").onchange=e=>{ setup.level=e.target.value; updCount(); };
+  const rd=document.getElementById("read"); if(rd) rd.onchange=e=>{ setup.read=e.target.checked; };
+  document.getElementById("start").onclick=()=>{
+    keepNames(); audio();
+    S = { on: JSON.parse(JSON.stringify(setup.on)), time:setup.time, read:setup.read, level:setup.level, turn:0, used:[],
+      teams: Array.from({length:setup.n},(_,i)=>({name:(setup.names[i]||"").trim()||("Equipe "+(i+1)), score:0})) };
+    save(); renderGame();
+  };
+  const r = document.getElementById("resume");
+  if(r) r.onclick=()=>{ audio(); S=saved; S.on=fixOn(S.on||allOn()); if(!S.used) S.used=[]; if(!S.level) S.level="misto"; renderGame(); };
+}
+
+/* ---------- jogo ---------- */
+function renderGame(){
+  buildSegs();
+  const subs = activeSubs().map(s=>SUBJ[s].nome).join(" · ");
+  app.innerHTML = `
+  <div class="top">
+    <h1>Roleta dos <span>Exploradores</span></h1>
+    <span class="tag alt">${esc(subs)}</span>
+    <span class="sp"></span>
+    <button class="btn sec small" id="mute">${muted?"Som: desligado":"Som: ligado"}</button>
+    <button class="btn sec small" id="adjust">Ajustar placar</button>
+    <button class="btn sec small" id="undo" title="Desfazer a última mudança no placar">Desfazer</button>
+    <button class="btn sec small" id="menu">Configurar</button>
+    <span id="endwrap"><button class="btn sec small" id="end">Encerrar e ver pódio</button></span>
+  </div>
+  <div class="stage">
+    <div class="board" id="board"></div>
+    <div class="wheelbox">
+      <div class="wheelwrap"><div class="pointer"></div><canvas id="wheel" aria-label="Roleta"></canvas><button class="hub" id="hub">GIRAR</button></div>
+      <div class="result" id="result"></div>
+      <div class="legend"><span><b>Matéria 10 ou 20</b> pergunta valendo os pontos</span><span><b>Todos!</b> todas as equipes respondem</span><span><b>Mexa-se!</b> desafio de movimento</span><span><b>Você escolhe</b> a equipe escolhe a matéria</span><span><b>Desafio 40</b> pergunta difícil</span></div>
+    </div>
+  </div>`;
+  renderBoard(); renderIdle();
+  const cv = document.getElementById("wheel");
+  requestAnimationFrame(()=>drawWheel(cv, angle));
+  document.getElementById("hub").onclick = spin;
+  document.getElementById("mute").onclick = e=>{ muted=!muted; if(muted) hush(); e.target.textContent = muted?"Som: desligado":"Som: ligado"; };
+  document.getElementById("menu").onclick = ()=>{ setup.on=JSON.parse(JSON.stringify(S.on)); setup.time=S.time; setup.read=!!S.read; setup.level=S.level||"misto"; setup.n=S.teams.length; setup.names=S.teams.map(t=>t.name); renderSetup(); };
+  document.getElementById("end").onclick = askEnd;
+  document.getElementById("adjust").onclick = openAdjust;
+  document.getElementById("undo").onclick = undoScore;
+  document.getElementById("undo").disabled = !(S.hist&&S.hist.length);
+}
+function askEnd(){
+  const w = document.getElementById("endwrap");
+  w.innerHTML = `<span class="confirm">Encerrar o jogo? <button class="btn small" id="yes">Sim, ver pódio</button><button class="btn sec small" id="no">Voltar</button></span>`;
+  document.getElementById("yes").onclick = podium;
+  document.getElementById("no").onclick = ()=>{ w.innerHTML=`<button class="btn sec small" id="end">Encerrar e ver pódio</button>`; document.getElementById("end").onclick=askEnd; };
+}
+function renderBoard(){
+  const b = document.getElementById("board"); if(!b) return;
+  b.innerHTML = S.teams.map((t,i)=>`
+    <div class="team ${i===S.turn?"on":""}">
+      <div class="nm">${i===S.turn?'<div class="turn">Vez de</div>':""}${esc(t.name)}</div>
+      <button class="pts" data-open="${i}" title="Ajustar o placar" aria-label="${esc(t.name)}: ${t.score} pontos. Ajustar placar" style="background:none;border:0;color:inherit">${t.score}</button>
+      <div class="adj"><button data-i="${i}" data-d="-10" aria-label="Tirar 10 de ${esc(t.name)}">−10</button><button data-i="${i}" data-d="10" aria-label="Dar 10 a ${esc(t.name)}">+10</button></div>
+    </div>`).join("");
+  b.querySelectorAll(".adj button").forEach(x=>x.onclick=()=>{ const t=S.teams[+x.dataset.i]; t.score=Math.max(0,t.score+ +x.dataset.d); save(); renderBoard(); });
+  b.querySelectorAll("[data-open]").forEach(x=>x.onclick=openAdjust);
+  const u=document.getElementById("undo"); if(u) u.disabled = !(S.hist&&S.hist.length);
+}
+/* ---------- ajuste manual do placar ---------- */
+function undoScore(){
+  if(!S.hist || !S.hist.length) return;
+  const prev = S.hist.pop();
+  S.teams.forEach((t,i)=>{ if(prev[i]!==undefined) t.score=prev[i]; });
+  S.last = S.teams.map(t=>t.score); save(true); renderBoard();
+  const ov=document.getElementById("adjov"); if(ov) renderAdjust();
+}
+function openAdjust(){
+  if(document.getElementById("adjov")) return;
+  const ov=document.createElement("div"); ov.className="ov"; ov.id="adjov"; ov.style.zIndex=30;
+  document.body.appendChild(ov); renderAdjust();
+}
+function renderAdjust(){
+  const ov=document.getElementById("adjov"); if(!ov) return;
+  ov.innerHTML = `<div class="ovin">
+    <div class="qtop"><h2 style="font-size:clamp(1.8rem,3.5vw,2.6rem);flex:1">Ajustar o placar</h2>
+      <button class="btn sec" id="adjundo" ${S.hist&&S.hist.length?"":"disabled"}>Desfazer última mudança</button>
+      <button class="btn" id="adjclose">Pronto</button></div>
+    <p class="hint" style="font-size:1rem">Use os botões ou digite a pontuação certa no quadro. Tudo é salvo na hora.</p>
+    <div class="adjrows">${S.teams.map((t,i)=>`
+      <div class="adjrow ${i===S.turn?"on":""}">
+        <div class="nm">${esc(t.name)}</div>
+        <div class="steps">
+          <button class="minus" data-i="${i}" data-d="-10">−10</button><button class="minus" data-i="${i}" data-d="-5">−5</button>
+          <button class="plus" data-i="${i}" data-d="5">+5</button><button class="plus" data-i="${i}" data-d="10">+10</button>
+        </div>
+        <input type="number" inputmode="numeric" min="0" step="5" id="adj-${i}" value="${t.score}" aria-label="Pontos de ${esc(t.name)}">
+        <label class="turnpick" for="turn-${i}"><input type="radio" name="turnpick" id="turn-${i}" value="${i}" ${i===S.turn?"checked":""}> É a vez desta equipe</label>
+      </div>`).join("")}</div>
+  </div>`;
+  const sync=()=>{ S.teams.forEach((t,i)=>{ const el=document.getElementById("adj-"+i); if(el && document.activeElement!==el) el.value=t.score; }); const u=document.getElementById("adjundo"); if(u) u.disabled=!(S.hist&&S.hist.length); };
+  ov.querySelectorAll(".steps button").forEach(b=>b.onclick=()=>{
+    const t=S.teams[+b.dataset.i]; t.score=Math.max(0,t.score+ +b.dataset.d); save(); renderBoard(); sync();
+  });
+  ov.querySelectorAll('input[type="number"]').forEach(inp=>inp.onchange=()=>{
+    const i=+inp.id.split("-")[1], v=Math.max(0,Math.round(+inp.value||0));
+    inp.value=v; S.teams[i].score=v; save(); renderBoard(); sync();
+  });
+  ov.querySelectorAll('input[name="turnpick"]').forEach(r=>r.onchange=()=>{
+    if(cur || landed!==null) return;
+    S.turn=+r.value; save(); renderBoard(); renderIdle(); renderAdjust();
+  });
+  document.getElementById("adjundo").onclick=undoScore;
+  document.getElementById("adjclose").onclick=()=>{ ov.remove(); if(document.querySelector(".podium")) podium(true); };
+}
+function renderIdle(){
+  const r = document.getElementById("result"); if(!r) return;
+  r.innerHTML = `<div class="eyebrow">Vez de</div><div class="big">${esc(S.teams[S.turn].name)}</div><p>Clique em GIRAR ou aperte a barra de espaço.</p>`;
+  const h = document.getElementById("hub"); if(h) h.disabled=false;
+}
+function spin(){
+  if(spinning || landed!==null || cur) return;
+  audio(); spinning = true;
+  document.getElementById("hub").disabled = true;
+  document.getElementById("result").innerHTML = `<div class="big" style="color:var(--muted)">Girando...</div>`;
+  const n=SEGS.length, seg=2*Math.PI/n, target=Math.floor(Math.random()*n);
+  const off=(target+0.15+Math.random()*0.7)*seg;
+  let end=-off; while(end < angle + 2*Math.PI*6) end += 2*Math.PI;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start=angle, dur=reduce?700:4800, t0=performance.now(); let last=segAt(angle);
+  const cv=document.getElementById("wheel");
+  function frame(t){
+    const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,4);
+    angle=start+(end-start)*e; drawWheel(cv,angle);
+    const s=segAt(angle); if(s!==last){ tick(); last=s; }
+    if(p<1) requestAnimationFrame(frame); else { spinning=false; angle=angle%(2*Math.PI); land(target); }
+  }
+  requestAnimationFrame(frame);
+}
+function land(i){
+  landed = i;
+  const sg = SEGS[i], team = S.teams[S.turn], r = document.getElementById("result");
+  const subs = activeSubs();
+  const desc = {
+    q: () => `Pergunta de <b>${SUBJ[sg.s].nome}</b> valendo <b>${sg.pts}</b> pontos para ${esc(team.name)}.`,
+    all: () => `Todas as equipes respondem ao mesmo tempo! Cada equipe que acertar ganha <b>10</b>.`,
+    move: () => `Desafio de movimento! Se a turma toda cumprir, ${esc(team.name)} ganha <b>10</b>.`,
+    bonus: () => `${esc(team.name)} ganha <b>10 pontos</b> de presente!`,
+    pass: () => `Que azar! A vez passa para a próxima equipe.`,
+    dbl: () => `Pergunta <b>difícil</b>, de qualquer matéria, valendo <b>40</b> pontos!`,
+    pick: () => `${esc(team.name)} escolhe a matéria. A pergunta vale <b>20</b>.`
+  }[sg.t]();
+  const title = sg.t==="q" ? `${SUBJ[sg.s].nome} · ${sg.pts}` : sg.l;
+  let btns = "";
+  if(sg.t==="pick") btns = `<div class="subpick">${subs.map(s=>`<button data-s="${s}" style="background:var(${SUBJ[s].cor})">${SUBJ[s].nome}</button>`).join("")}</div>`;
+  else btns = `<button class="btn" id="go">${sg.t==="pass"||sg.t==="bonus"?"Próxima equipe":sg.t==="move"?"Ver o desafio":"Abrir pergunta"}</button>`;
+  r.innerHTML = `<div class="big" style="color:var(${sg.c==="--ink"?"--sun":sg.c})">${esc(title)}</div><p>${desc}</p>${btns}`;
+  if(sg.t==="bonus"){ team.score+=sg.pts; save(); renderBoard(); win(); confetti(); }
+  else if(sg.t==="pass"){ lose(); }
+  else beep(660,.12,"triangle",.07);
+  if(sg.t==="pick"){
+    r.querySelectorAll(".subpick button").forEach(b=>b.onclick=()=>openQ({...sg, s:b.dataset.s, c:SUBJ[b.dataset.s].cor}));
+    const f=r.querySelector(".subpick button"); if(f) f.focus({preventScroll:true});
+    return;
+  }
+  const go=document.getElementById("go");
+  go.onclick = ()=> (sg.t==="pass"||sg.t==="bonus") ? nextTurn() : sg.t==="move" ? openMove(sg) : openQ(sg);
+  go.focus({preventScroll:true});
+}
+function nextTurn(){
+  stopTimer(); hush(); cur=null; landed=null;
+  const ov=document.getElementById("ov"); if(ov) ov.remove();
+  S.turn=(S.turn+1)%S.teams.length; save(); renderBoard(); renderIdle();
+}
+function pickQuestion(sub, hard){
+  const base = i => S.on[Q[i].s][slot(Q[i])] && (!sub || Q[i].s===sub);
+  let ok = i => base(i) && levelOk(Q[i], S.level||"misto");
+  if(hard && Q.some((q,i)=>base(i) && q.d===2)) ok = i => base(i) && Q[i].d===2;
+  if(!Q.some((q,i)=>ok(i))) ok = base;
+  let pool = Q.map((q,i)=>i).filter(i=>ok(i) && !S.used.includes(i));
+  let recycled = false;
+  if(!pool.length){ S.used = S.used.filter(i=>!ok(i)); pool = Q.map((q,i)=>i).filter(ok); recycled = true; }
+  const qi = pool[Math.floor(Math.random()*pool.length)];
+  S.used.push(qi); save();
+  return {qi, recycled};
+}
+function openMove(sg){
+  const m = MOVES[Math.floor(Math.random()*MOVES.length)], team = S.teams[S.turn];
+  cur = {sg, move:true, done:false};
+  const ov = document.createElement("div"); ov.className="ov"; ov.id="ov";
+  ov.innerHTML = `<div class="move">
+    <div class="emo" aria-hidden="true">${m.em}</div>
+    <div class="eyebrow">Mexa-se! · ${esc(team.name)}</div>
+    <h2>${esc(m.t)}</h2>
+    <p>${esc(m.d)}</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="mok" style="font-size:1.25rem;padding:14px 30px">Missão cumprida! +10</button>
+      <button class="btn sec" id="mno">Seguir sem pontos</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  if(S.read) speak(m.t+" "+m.d);
+  document.getElementById("mok").onclick=()=>{ team.score+=10; save(); renderBoard(); win(); confetti(); setTimeout(nextTurn,700); };
+  document.getElementById("mno").onclick=nextTurn;
+  document.getElementById("mok").focus({preventScroll:true});
+}
+function questionText(q){
+  const kind = q.k==="vf" ? "Verdadeiro ou falso?" : q.k==="bin" ? "Em qual lixeira vai?" : "";
+  return {kind, txt:q.q};
+}
+function openQ(sg){
+  const {qi, recycled} = pickQuestion(sg.t==="q"||sg.t==="pick" ? sg.s : null, sg.t==="dbl");
+  const q = Q[qi], sj = SUBJ[q.s];
+  let opts, cls = "";
+  if(q.k==="vf"){ opts = [{txt:"Verdadeiro", ok:q.v===true},{txt:"Falso", ok:q.v===false}]; cls="vf"; }
+  else if(q.k==="bin"){ opts = BINS.map(b=>({txt:b.nome, ok:b.id===q.b, bin:b})); cls="bins"; }
+  else opts = shuffle(q.o.map((txt,j)=>({txt, ok:j===0})));
+  cur = { sg, q, opts, done:false, left:S.time };
+  const team = S.teams[S.turn];
+  const who = sg.t==="all" ? "Todas as equipes" : esc(team.name);
+  const tagTxt = sg.t==="all" ? "Todos! +10" : sg.t==="dbl" ? "Desafio · 40" : sg.pts+" pontos";
+  const {kind, txt} = questionText(q);
+  const optHtml = opts.map((o,k)=>{
+    if(o.bin) return `<button class="opt" data-k="${k}"><span class="bin ${o.bin.dark?"dark":""}" style="background:var(${o.bin.cor})" aria-hidden="true">${o.bin.em}</span><span>${k+1} · ${esc(o.txt)}</span></button>`;
+    if(cls==="vf") return `<button class="opt" data-k="${k}"><span>${k===0?"✔":"✘"} ${esc(o.txt)}</span></button>`;
+    return `<button class="opt" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o.txt)}</span></button>`;
+  }).join("");
+  const ov = document.createElement("div"); ov.className="ov"; ov.id="ov";
+  ov.innerHTML = `<div class="ovin">
+    <div class="qtop">
+      <span class="tag" style="background:var(${sj.cor})">${sj.nome}</span>
+      <span class="tag" style="background:var(${sg.c==="--ink"?"--sun":sg.c});${lightText(sg.c)?"color:var(--ink)":""}">${tagTxt}</span>
+      ${q.d===2?`<span class="tag" style="background:var(--rose);color:var(--ink)">⭐ Difícil</span>`:""}
+      <span class="tag alt">${who}</span>
+      <span class="eyebrow">Vol. ${vol(q)} · Aula ${q.a} · ${esc(sj["a"+vol(q)][q.a-1])}</span>
+      ${S.time?`<span class="clock" id="clock">${S.time}</span>`:""}
+    </div>
+    ${S.time?`<div class="tbar"><i id="tbar"></i></div>`:""}
+    ${recycled?`<p class="hint">As perguntas dessa matéria acabaram, então elas voltaram para o sorteio.</p>`:""}
+    <div class="qhead">
+      <div class="emo" aria-hidden="true">${q.em||sj.em}</div>
+      <div class="qbox">
+        ${kind?`<div class="kind">${kind}</div>`:""}
+        <p class="q">${esc(txt)}</p>
+        ${canSpeak()?`<button class="say" id="say">🔊 Ouvir a pergunta</button>`:""}
+      </div>
+    </div>
+    <div class="opts ${cls}">${optHtml}</div>
+    <div id="after"></div>
+    <div class="actions" id="acts">${sg.t==="all"?`<span class="hint" style="align-self:center">Cada equipe mostra a resposta com os dedos (1, 2, 3 ou 4).</span><button class="btn" id="reveal">Revelar resposta</button>`:`<span class="hint" style="align-self:center">Clique na resposta que a equipe escolheu.</span>`}</div>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  const rv=document.getElementById("reveal"); if(rv) rv.onclick=()=>choose(-1);
+  const readQ = ()=>{
+    let t = (kind? kind+" ":"") + txt;
+    if(cls==="") t += " " + opts.map((o,k)=>`${"ABCD"[k]}: ${o.txt}.`).join(" ");
+    else if(cls==="bins") t += " Papel, plástico, vidro, metal ou orgânico?";
+    speak(t);
+  };
+  const sy=document.getElementById("say"); if(sy) sy.onclick=readQ;
+  if(S.read) readQ();
+  startTimer();
+}
+function startTimer(){
+  stopTimer(); if(!S.time) return;
+  const bar=document.getElementById("tbar"), clk=document.getElementById("clock");
+  timerId = setInterval(()=>{
+    if(!cur || cur.done){ stopTimer(); return; }
+    cur.left--; if(clk){ clk.textContent=Math.max(0,cur.left); clk.classList.toggle("low",cur.left<=5); }
+    if(bar) bar.style.width = Math.max(0,cur.left/S.time*100)+"%";
+    if(cur.left<=5 && cur.left>0) beep(900,.06,"square",.04);
+    if(cur.left<=0){ stopTimer(); beep(220,.5,"sawtooth",.06); if(clk) clk.textContent="Tempo!"; }
+  },1000);
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function choose(k){
+  if(!cur || cur.done || cur.move) return;
+  cur.done = true; stopTimer(); hush();
+  const ov=document.getElementById("ov"), sg=cur.sg, team=S.teams[S.turn];
+  const rightK = cur.opts.findIndex(o=>o.ok);
+  const rightLabel = cur.q.k==="bin" ? `lixeira do ${cur.opts[rightK].txt.toLowerCase()}` : cur.q.k==="vf" ? cur.opts[rightK].txt : `${"ABCD"[rightK]}, ${cur.opts[rightK].txt}`;
+  ov.querySelectorAll(".opt").forEach((b,j)=>{ b.disabled=true; if(j===rightK) b.classList.add("right"); else if(j===k) b.classList.add("wrong"); else b.classList.add("dim"); });
+  const after=document.getElementById("after"), acts=document.getElementById("acts");
+  const exp = `<p>${esc(cur.q.e)}</p>`;
+  if(sg.t==="all"){
+    after.innerHTML = `<div class="fb info"><b>Resposta: ${esc(rightLabel)}</b>${exp}</div>
+      <div class="picks"><span class="hint">Quem acertou? Toque nas equipes:</span>${S.teams.map((t,i)=>`<button class="pick" data-i="${i}" aria-pressed="false">${esc(t.name)}</button>`).join("")}</div>`;
+    after.querySelectorAll(".pick").forEach(p=>p.onclick=()=>p.setAttribute("aria-pressed", p.getAttribute("aria-pressed")!=="true"));
+    acts.innerHTML = `<button class="btn" id="give">Dar 10 a quem acertou e seguir</button>`;
+    if(S.read) speak("A resposta é: "+rightLabel+". "+cur.q.e);
+    document.getElementById("give").onclick = ()=>{
+      let any=false; after.querySelectorAll('.pick[aria-pressed="true"]').forEach(p=>{ S.teams[+p.dataset.i].score+=10; any=true; });
+      save(); renderBoard(); if(any){ win(); confetti(); } setTimeout(nextTurn, any?700:0);
+    };
+    return;
+  }
+  const ok = k===rightK;
+  if(ok){
+    team.score += sg.pts;
+    save(); renderBoard(); win(); confetti();
+    after.innerHTML = `<div class="fb ok"><b>Acertou! ${esc(team.name)} ganha ${sg.pts}.</b>${exp}</div>`;
+    if(S.read) speak("Acertou! "+cur.q.e);
+  } else {
+    lose();
+    const half = Math.max(5, Math.round(sg.pts/2));
+    after.innerHTML = `<div class="fb no"><b>Não foi dessa vez! A resposta certa é: ${esc(rightLabel)}.</b>${exp}</div>
+      ${S.teams.length>1?`<div class="picks" id="reb"><span class="hint">Rebote: outra equipe sabia a resposta? Vale ${half}.</span>${S.teams.map((t,i)=>i===S.turn?"":`<button class="pick" data-i="${i}" aria-pressed="false">${esc(t.name)}</button>`).join("")}</div>`:""}`;
+    after.querySelectorAll("#reb .pick").forEach(p=>p.onclick=()=>{
+      S.teams[+p.dataset.i].score += half; save(); renderBoard(); win(); confetti();
+      after.querySelectorAll("#reb .pick").forEach(x=>x.disabled=true); p.setAttribute("aria-pressed","true");
+    });
+    if(S.read) speak("Não foi dessa vez. A resposta certa é: "+rightLabel+". "+cur.q.e);
+  }
+  acts.innerHTML = `<button class="btn" id="nx">Próxima equipe</button>`;
+  const nx=document.getElementById("nx"); nx.onclick=nextTurn; nx.focus({preventScroll:true});
+}
+
+/* ---------- pódio ---------- */
+function podium(quiet){
+  stopTimer(); hush(); const ov=document.getElementById("ov"); if(ov) ov.remove();
+  const ranked = S.teams.map(t=>({...t})).sort((a,b)=>b.score-a.score);
+  const tie = ranked.length>1 && ranked[0].score===ranked[1].score;
+  app.innerHTML = `<div class="podium">
+    <div class="eyebrow">Resultado final</div>
+    <h1>${tie?"Deu empate no topo!":esc(ranked[0].name)+" venceu!"}</h1>
+    ${ranked.map((t,i)=>`<div class="rank"><span class="pos">${i+1}º</span><span>${esc(t.name)}</span><span class="pts">${t.score}</span></div>`).join("")}
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn sec" id="back">Voltar ao jogo</button>
+      <button class="btn sec" id="fix">Corrigir placar</button>
+      <button class="btn" id="new">Novo jogo</button>
+    </div>
+  </div>`;
+  if(!quiet){ win(); confetti(true); }
+  document.getElementById("back").onclick = renderGame;
+  document.getElementById("fix").onclick = openAdjust;
+  document.getElementById("new").onclick = ()=>{ clearSaved(); S=null; renderSetup(); };
+}
+
+/* ---------- confete ---------- */
+function confetti(big){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv=document.getElementById("confetti"), ctx=cv.getContext("2d");
+  cv.width=innerWidth; cv.height=innerHeight;
+  const cols=["--sun","--coral","--teal","--blue","--violet","--rose"].map(C);
+  const ps=Array.from({length:big?220:120},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,s:6+Math.random()*7,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6}));
+  const t0=performance.now();
+  (function f(t){ const el=t-t0; ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{ p.vy+=.45; p.x+=p.vx; p.y+=p.vy; p.r+=.2; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if(el<(big?3200:1800)) requestAnimationFrame(f); else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+
+/* ---------- teclado e início ---------- */
+document.addEventListener("keydown", e=>{
+  if(!S || !document.getElementById("wheel") || document.getElementById("adjov")) return;
+  if(/INPUT|SELECT/.test(e.target.tagName)) return;
+  if(e.code==="Space" && !cur && landed===null){ e.preventDefault(); spin(); }
+  else if(cur && !cur.done && !cur.move && cur.sg.t!=="all"){
+    const n="12345".indexOf(e.key), m="abcd".indexOf(e.key.toLowerCase());
+    const k = n>=0 ? n : (cur.q.k ? -1 : m);
+    if(k>=0 && k<cur.opts.length) choose(k);
+  }
+});
+addEventListener("resize", ()=>{ const w=document.getElementById("wheel"); if(w) drawWheel(w,angle); });
+try{ if(canSpeak()) speechSynthesis.getVoices(); }catch(e){}
+document.fonts && document.fonts.ready.then(()=>{ const m=document.getElementById("mini"); if(m) drawWheel(m,0.3); const w=document.getElementById("wheel"); if(w) drawWheel(w,angle); });
+renderSetup();
+</script>
+
+</body>
+</html>
