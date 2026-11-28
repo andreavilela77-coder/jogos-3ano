@@ -217,8 +217,8 @@ const BINS = [
   {id:"organico", nome:"Orgânico", cor:"--b-org"}
 ];
 const ROOMS = [
-  { nome:"Laboratório do Solo e do Céu", mat:"Ciências", cor:"--teal", ic:"🧪",
-    intro:"Vocês entram no laboratório. Há caixas de terra, um globo e um telescópio. No quadro está escrito: “Só sai daqui quem pensar como cientista.”",
+  { nome:"Laboratório de Ciências", mat:"Ciências", cor:"--teal", ic:"🧪",
+    intro:"Vocês entram no laboratório. Há caixas de terra, um globo, um telescópio, aquários com bichinhos, instrumentos musicais e lanternas. No quadro está escrito: “Só sai daqui quem pensar como cientista.”",
     doors:[
       { q:"Sou a camada de terra onde as plantas crescem e muitos bichinhos vivem. Quem sou eu?", o:["O solo","A nuvem","O rio","O asfalto"], h1:"Pensem onde as minhocas moram.", h2:"A resposta é: o solo." },
       { q:"Sou uma estrela, tenho luz e calor próprios e ilumino o dia. Quem sou eu?", o:["O Sol","A Lua","Marte","Um cometa"], h1:"A Lua só reflete a luz de outro astro.", h2:"A resposta é: o Sol." },
@@ -247,8 +247,8 @@ const ROOMS = [
         items:[{t:"Troposfera",sub:"chuva e nuvens",em:"⛅"},{t:"Estratosfera",sub:"camada de ozônio",em:"🛡️"},{t:"Mesosfera",sub:"onde muitos meteoros queimam",em:"☄️"},{t:"Termosfera",sub:"muito alta",em:"🌡️"},{t:"Exosfera",sub:"vai virando espaço",em:"🚀"}],
         h1:"A primeira é aquela onde acontece a chuva.", h2:"Ordem certa: troposfera, estratosfera, mesosfera, termosfera e exosfera." }
     ] },
-  { nome:"Galpão da Reciclagem", mat:"Geografia", cor:"--blue", ic:"♻️",
-    intro:"O galpão está uma bagunça! Um robô de limpeza pisca: “Organizem tudo no lugar certo e eu entrego a chave.”",
+  { nome:"Galpão da Geografia", mat:"Geografia", cor:"--blue", ic:"♻️",
+    intro:"O galpão está uma bagunça! Há lixo misturado, mapas, caixas de alimentos e fotos de paisagens. Um robô de limpeza pisca: “Organizem tudo no lugar certo e eu entrego a chave.”",
     doors:[
       { q:"Tenho três setas que correm uma atrás da outra, em círculo. Que símbolo sou eu?", o:["O símbolo da reciclagem","Um semáforo","Um relógio","Uma bússola"], h1:"Apareço nas embalagens que podem virar coisa nova.", h2:"A resposta é: o símbolo da reciclagem." },
       { q:"Sou a lixeira azul. Que material eu recebo?", o:["Papel","Vidro","Metal","Plástico"], h1:"Jornais e caixas de papelão moram em mim.", h2:"A resposta é: papel." },
@@ -583,6 +583,146 @@ ROOMS[4].vf.push(...[
   [V("9 × 2 = 18",true),V("12 ÷ 3 = 4",true),V("35 + 15 = 40",false),V("O dobro de 25 é 50.",true)],
   [V("6 × 6 = 36",true),V("40 ÷ 8 = 5",true),V("70 − 35 = 45",false),V("11 + 12 = 23",true)]
 ].map(mkVF));
+
+/* ---------- Volumes 1 e 2 (Ciências, Geografia e História) ---------- */
+const SRT=(q,digit,key,bins,items,h1,h2)=>({type:"sort",q,digit,key,bins,items,h1,h2});
+const ORD=(q,digit,key,items,h1,h2)=>({type:"order",q,digit,key,items,h1,h2});
+const it=(t,em,b)=>b?{t,em,b}:{t,em};
+/* Sala 1 – Ciências */
+ROOMS[0].doors.push(
+  D("Já fui ovo, lagarta e pupa. Agora tenho asas coloridas. Quem sou eu?",["A borboleta","O sapo","A minhoca","O passarinho"],"Eu passei por uma metamorfose.","A resposta é: a borboleta."),
+  D("Sou o órgão que recebe os sons do ambiente. Quem sou eu?",["A orelha","O nariz","A boca","O olho"],"Fico dos dois lados da cabeça.","A resposta é: a orelha."),
+  D("Sou uma superfície lisa e polida e mostro a sua imagem. Quem sou eu?",["O espelho","A madeira","O papelão","O vidro fosco"],"A luz bate em mim e volta.","A resposta é: o espelho."),
+  D("Sou um mamífero brasileiro e carrego meus filhotes numa bolsa. Quem sou eu?",["O gambá","A capivara","O tatu","O macaco"],"Sou um marsupial.","A resposta é: o gambá."),
+  D("Sou o filhote do sapo. Vivo na água e tenho rabinho. Quem sou eu?",["O girino","A lagarta","O pintinho","A pupa"],"Meu nome começa com G.","A resposta é: o girino."),
+  D("Sou o tubo do pescoço onde nasce a sua voz. Quem sou eu?",["A laringe","O estômago","O pulmão","A orelha"],"Minhas pregas vocais vibram.","A resposta é: a laringe."),
+  D("Sou o excesso de luz artificial que esconde as estrelas da cidade. Quem sou eu?",["A poluição luminosa","A poluição sonora","O arco-íris","A sombra"],"Letreiros e postes demais me causam.","A resposta é: a poluição luminosa."),
+  D("Não tenho coluna vertebral, tenho 8 pernas e faço teias. Quem sou eu?",["A aranha","O sapo","O peixe","A cobra"],"Sou um invertebrado com exoesqueleto.","A resposta é: a aranha.")
+);
+ROOMS[0].puzzles.push(
+  ORD("O ciclo da borboleta se embaralhou! Coloquem as fases na ordem certa.",4,"A borboleta tem 4 fases: a chave tem o número 4.",
+    [it("Ovo","🥚"),it("Lagarta","🐛"),it("Crisálida (pupa)","📦"),it("Borboleta","🦋")],"Tudo começa num ovo, na folha.","Ordem certa: ovo, lagarta, crisálida e borboleta."),
+  ORD("Coloquem as fases da vida humana na ordem certa.",5,"5 fases da vida: a chave tem o número 5.",
+    [it("Bebê","👶"),it("Criança","🧒"),it("Adolescente","🧑"),it("Adulto","🧔"),it("Idoso","👴")],"Comecem pelo mais novinho.","Ordem certa: bebê, criança, adolescente, adulto e idoso."),
+  SRT("O biólogo perdeu as fichas! Separem os animais em vertebrados e invertebrados.",2,"2 grupos de animais: a chave tem o número 2.",
+    [{id:"ver",nome:"Vertebrados",cor:"--teal",em:"🦴",dark:true},{id:"inv",nome:"Invertebrados",cor:"--coral",em:"🪱",dark:true}],
+    [it("Cachorro","🐕","ver"),it("Sapo","🐸","ver"),it("Peixe","🐟","ver"),it("Arara","🦜","ver"),it("Minhoca","🪱","inv"),it("Aranha","🕷️","inv"),it("Borboleta","🦋","inv"),it("Caranguejo","🦀","inv")],
+    "Vertebrado tem coluna vertebral.","Cachorro, sapo, peixe e arara têm coluna. Minhoca, aranha, borboleta e caranguejo não têm."),
+  SRT("Hora do lanche no zoológico! Separem os animais pelo que comem.",3,"3 tipos de alimentação: a chave tem o número 3.",
+    [{id:"her",nome:"Herbívoro",cor:"--teal",em:"🌿",dark:true},{id:"car",nome:"Carnívoro",cor:"--coral",em:"🥩",dark:true},{id:"oni",nome:"Onívoro",cor:"--brass",em:"🍽️",dark:true}],
+    [it("Coelho","🐇","her"),it("Elefante","🐘","her"),it("Arara","🦜","her"),it("Leão","🦁","car"),it("Onça","🐆","car"),it("Jacaré","🐊","car"),it("Porco","🐖","oni"),it("Macaco","🐒","oni")],
+    "Herbívoro come plantas; carnívoro come outros animais; onívoro come os dois.","Porco e macaco são onívoros. Leão, onça e jacaré são carnívoros."),
+  SRT("Ovo ou barriga da mãe? Separem os animais.",8,"A chave do laboratório tem o número 8.",
+    [{id:"ovi",nome:"Ovíparo",cor:"--brass",em:"🥚",dark:true},{id:"viv",nome:"Vivíparo",cor:"--blue",em:"🤰"}],
+    [it("Galinha","🐔","ovi"),it("Tartaruga","🐢","ovi"),it("Joaninha","🐞","ovi"),it("Peixe","🐟","ovi"),it("Cachorro","🐕","viv"),it("Leão","🦁","viv"),it("Vaca","🐄","viv"),it("Gato","🐈","viv")],
+    "Ovíparos nascem de ovos.","Galinha, tartaruga, joaninha e peixe são ovíparos. Os mamíferos daqui são vivíparos."),
+  SRT("A banda do laboratório se perdeu! Separem os instrumentos em corda, sopro e percussão.",3,"3 grupos de instrumentos: a chave tem o número 3.",
+    [{id:"cor",nome:"Corda",cor:"--coral",em:"🎸",dark:true},{id:"sop",nome:"Sopro",cor:"--blue",em:"🎺"},{id:"per",nome:"Percussão",cor:"--brass",em:"🥁",dark:true}],
+    [it("Violão","🎸","cor"),it("Violino","🎻","cor"),it("Piano","🎹","cor"),it("Flauta","🪈","sop"),it("Trompete","🎺","sop"),it("Saxofone","🎷","sop"),it("Bateria","🥁","per"),it("Pandeiro","🪘","per")],
+    "Sopro: o ar vibra dentro. Percussão: tocamos com as mãos ou baquetas.","Violão, violino e piano têm cordas. Flauta, trompete e saxofone são de sopro."),
+  SRT("A lanterna apagou! Separem os materiais: a luz passa toda, passa um pouco ou não passa?",7,"A chave do laboratório tem o número 7.",
+    [{id:"tra",nome:"Transparente",cor:"--blue",em:"🪟"},{id:"trl",nome:"Translúcido",cor:"--brass",em:"🌫️",dark:true},{id:"opa",nome:"Opaco",cor:"--slate",em:"⬛"}],
+    [it("Vidro liso","🪟","tra"),it("Lente dos óculos","👓","tra"),it("Papel vegetal","📃","trl"),it("Vidro fosco","🚿","trl"),it("Papel-manteiga","🧈","trl"),it("Madeira","🪵","opa"),it("Papelão","📦","opa"),it("Espelho","🪞","opa")],
+    "Translúcido: vemos o que está atrás, mas sem nitidez.","Vidro liso e lentes são transparentes. Madeira, papelão e espelho são opacos."),
+  SRT("Separem as fontes de luz em naturais e artificiais.",6,"A chave do laboratório tem o número 6.",
+    [{id:"nat",nome:"Natural",cor:"--teal",em:"☀️",dark:true},{id:"art",nome:"Artificial",cor:"--coral",em:"💡",dark:true}],
+    [it("Sol","☀️","nat"),it("Relâmpago","⚡","nat"),it("Estrelas","⭐","nat"),it("Lâmpada","💡","art"),it("Vela","🕯️","art"),it("Lanterna","🔦","art"),it("Tela do celular","📱","art")],
+    "Artificial é o que foi feito pelo ser humano.","Sol, relâmpago e estrelas são naturais.")
+);
+ROOMS[0].vf.push(...[
+  [V("A minhoca é invertebrada.",true),V("Todas as aves voam.",false),V("A vaca é um animal doméstico.",true),V("O leão é herbívoro.",false)],
+  [V("O sapo passa por metamorfose.",true),V("A galinha é vivípara.",false),V("O gambá é um marsupial.",true),V("A lagarta vira borboleta.",true)],
+  [V("O canto do passarinho é um som agudo.",true),V("A nossa voz nasce na laringe.",true),V("O decibel mede a luz.",false),V("Libras é uma língua oficial do Brasil.",true)],
+  [V("O vidro liso é transparente.",true),V("O espelho reflete a luz.",true),V("A vela é uma fonte natural de luz.",false),V("O arco-íris é a dispersão da luz.",true)]
+].map(mkVF));
+/* Sala 2 – Geografia */
+ROOMS[1].doors.push(
+  D("Sou uma comida que chegou com os imigrantes italianos e é muito comida em São Paulo. Quem sou eu?",["A pizza","O sushi","O acarajé","A tapioca"],"Sou redonda e vou ao forno.","A resposta é: a pizza."),
+  D("Sou um município paulista famoso pelos moinhos holandeses e pelas flores. Quem sou eu?",["Holambra","Barretos","Santos","Jundiaí"],"Meu nome lembra a Holanda.","A resposta é: Holambra."),
+  D("Fui o grande líder do Quilombo dos Palmares. Quem sou eu?",["Zumbi","Dom Pedro I","José de Anchieta","Pedro Álvares Cabral"],"Sou lembrado no dia 20 de novembro.","A resposta é: Zumbi."),
+  D("Sou a visão de quem olha um lugar totalmente de cima, como um drone. Quem sou eu?",["A visão vertical","A visão frontal","A visão oblíqua","A visão lateral"],"É como olhar do telhado para o chão.","A resposta é: a visão vertical."),
+  D("Sou o processo que aquece e resfria o leite para eliminar as bactérias. Quem sou eu?",["A pasteurização","A ordenha","A colheita","A reciclagem"],"Aconteço na indústria do leite.","A resposta é: a pasteurização."),
+  D("Sou a criação de animais, como vacas, porcos e galinhas. Quem sou eu?",["A pecuária","A agricultura","O extrativismo","A indústria"],"Produzo carne, leite e ovos.","A resposta é: a pecuária."),
+  D("Sou o profissional que cria abelhas e produz mel. Quem sou eu?",["O apicultor","O tratorista","O pecuarista","O padeiro"],"Trabalho com colmeias.","A resposta é: o apicultor."),
+  D("Sou a paisagem transformada pelo ser humano, com ruas, prédios e lavouras. Quem sou eu?",["A paisagem antrópica","A paisagem natural","A floresta","O oceano"],"Meu nome começa com A.","A resposta é: a paisagem antrópica.")
+);
+ROOMS[1].puzzles.push(
+  SRT("De onde vem? Separem os alimentos em agricultura, pecuária ou extrativismo.",3,"3 atividades do campo: a chave tem o número 3.",
+    [{id:"agr",nome:"Agricultura",cor:"--teal",em:"🌱",dark:true},{id:"pec",nome:"Pecuária",cor:"--brass",em:"🐄",dark:true},{id:"ext",nome:"Extrativismo",cor:"--blue",em:"🎣"}],
+    [it("Feijão","🫘","agr"),it("Milho","🌽","agr"),it("Laranja","🍊","agr"),it("Leite","🥛","pec"),it("Ovo","🥚","pec"),it("Queijo","🧀","pec"),it("Peixe pescado no rio","🎣","ext"),it("Frutas coletadas na mata","🫐","ext")],
+    "Extrativismo é coletar da natureza sem plantar nem criar.","Leite, ovo e queijo vêm da pecuária. Feijão, milho e laranja, da agricultura."),
+  SRT("Olhem pela janela do galpão! Separem os elementos em naturais e antrópicos.",2,"2 tipos de elemento: a chave tem o número 2.",
+    [{id:"nat",nome:"Natural",cor:"--teal",em:"🌳",dark:true},{id:"ant",nome:"Antrópico",cor:"--slate",em:"🏗️"}],
+    [it("Rio","🏞️","nat"),it("Montanha","⛰️","nat"),it("Floresta","🌳","nat"),it("Cachoeira","💦","nat"),it("Prédio","🏢","ant"),it("Ponte","🌉","ant"),it("Lavoura plantada","🌾","ant"),it("Semáforo","🚦","ant")],
+    "Antrópico é o que foi feito pelo ser humano.","A lavoura foi plantada pelas pessoas: é antrópica."),
+  SRT("De onde vem a matéria-prima? Separem em animal, vegetal ou mineral.",1,"A chave do galpão tem o número 1.",
+    [{id:"ani",nome:"Animal",cor:"--coral",em:"🐮",dark:true},{id:"veg",nome:"Vegetal",cor:"--teal",em:"🌿",dark:true},{id:"min",nome:"Mineral",cor:"--slate",em:"🪨"}],
+    [it("Leite em pó","🥛","ani"),it("Ovo cozido","🥚","ani"),it("Camisa de algodão","👕","veg"),it("Pão francês","🥖","veg"),it("Cookie","🍪","veg"),it("Vidro","🫙","min"),it("Corrente de prata","⛓️","min")],
+    "O vidro é feito de areia; a prata vem de um mineral.","Pão e cookie vêm do trigo, que é vegetal."),
+  SRT("Quem trabalha onde? Separem os profissionais do campo e da indústria.",4,"A chave do galpão tem o número 4.",
+    [{id:"cam",nome:"Campo",cor:"--teal",em:"🚜",dark:true},{id:"ind",nome:"Indústria",cor:"--slate",em:"🏭"}],
+    [it("Apicultor","🐝","cam"),it("Tratorista","🚜","cam"),it("Agricultor","🧑‍🌾","cam"),it("Pecuarista","🐄","cam"),it("Engenheiro de alimentos","👨‍🔬","ind"),it("Operador de máquinas","⚙️","ind"),it("Técnico em controle da qualidade","✅","ind"),it("Analista de logística","🚚","ind")],
+    "Quem cria animais ou planta trabalha no campo.","Engenheiro, operador, técnico e analista trabalham na indústria."),
+  ORD("Montem o caminho do leite achocolatado, da fazenda até o mercado.",5,"5 etapas: a chave tem o número 5.",
+    [it("Ordenha da vaca","🐄"),it("Pasteurização na indústria","🏭"),it("Mistura com chocolate","🍫"),it("Embalagem","📦"),it("Supermercado","🛒")],"Tudo começa no campo.","Ordem certa: ordenha, pasteurização, chocolate, embalagem e supermercado."),
+  ORD("Montem o caminho do cookie, do campo até a boca.",6,"A chave do galpão tem o número 6.",
+    [it("Colheita do trigo","🌾"),it("Caminhão leva o trigo","🚚"),it("Indústria faz a farinha","🏭"),it("Indústria faz os cookies","🍪"),it("Pessoas comem","😋")],"Primeiro vem o trigo, depois a farinha.","Ordem certa: colheita, caminhão, farinha, cookies e pessoas comendo.")
+);
+ROOMS[1].vf.push(...[
+  [V("A pizza chegou com os imigrantes italianos.",true),V("O samba veio dos povos japoneses.",false),V("A peteca é de origem indígena.",true),V("O Dia da Consciência Negra é 20 de novembro.",true)],
+  [V("Uma paisagem natural tem prédios e ruas.",false),V("Visão vertical é ver de cima.",true),V("A legenda explica os símbolos do croqui.",true),V("Enchentes podem mudar a paisagem do bairro.",true)],
+  [V("O leite é pasteurizado na indústria.",true),V("A maçã é um alimento ultraprocessado.",false),V("O chocolate vem do cacau.",true),V("O vidro é feito de areia.",true)],
+  [V("O apicultor cria abelhas.",true),V("Piscicultura é a criação de peixes.",true),V("O queijo vem da agricultura.",false),V("O veterinário trabalha no campo e na cidade.",true)]
+].map(mkVF));
+/* Sala 3 – História */
+ROOMS[2].doors.push(
+  D("Sou a primeira cidade do Brasil, fundada em 1532. Quem sou eu?",["São Vicente","São Paulo","Salvador","Brasília"],"Fico no litoral paulista.","A resposta é: São Vicente."),
+  D("Saí de outro país e vim morar no Brasil. Para o Brasil, quem sou eu?",["Um imigrante","Um emigrante","Um turista","Um prefeito"],"Imigrar é entrar num país.","A resposta é: um imigrante."),
+  D("Fui a primeira mulher a reger uma orquestra no Brasil. Quem sou eu?",["Chiquinha Gonzaga","Rebeca Andrade","Enedina Alves Marques","Anita Garibaldi"],"Eu tocava piano e compunha músicas.","A resposta é: Chiquinha Gonzaga."),
+  D("Sou um alimento nativo da Amazônia, também chamado de aipim ou macaxeira. Quem sou eu?",["A mandioca","O trigo","A batata","O arroz"],"Sou herança dos povos indígenas.","A resposta é: a mandioca."),
+  D("Sou o museu de São Paulo que celebra a Independência do Brasil. Quem sou eu?",["O Museu do Ipiranga","O MASP","O Mercadão","A Estação da Luz"],"Sou a sede do Museu Paulista.","A resposta é: o Museu do Ipiranga."),
+  D("Proclamei a Independência do Brasil às margens do riacho Ipiranga. Quem sou eu?",["Dom Pedro I","Pedro Álvares Cabral","Zumbi","José de Anchieta"],"Foi em 7 de setembro de 1822.","A resposta é: Dom Pedro I."),
+  D("Sou um monumento alto, com base larga e ponta fina, como o do Ibirapuera. Quem sou eu?",["O obelisco","O busto","A estátua","O mercado"],"Marco o lugar de um acontecimento importante.","A resposta é: o obelisco."),
+  D("Sou a menor divisão política do Brasil, com prefeito e vereadores. Quem sou eu?",["O município","O estado","O país","O continente"],"O estado de São Paulo tem 645 de mim.","A resposta é: o município.")
+);
+ROOMS[2].puzzles.push(
+  ORD("A linha do tempo do Brasil caiu no chão! Coloquem do mais antigo para o mais recente.",4,"4 acontecimentos: a chave tem o número 4.",
+    [it("Chegada dos portugueses (1500)","⛵"),it("Fundação de São Vicente (1532)","🏖️"),it("Fundação de São Paulo (1554)","⛪"),it("Independência do Brasil (1822)","🇧🇷")],"Olhem os anos entre parênteses.","Ordem certa: 1500, 1532, 1554 e 1822."),
+  ORD("Coloquem as conquistas das mulheres do Brasil na ordem em que aconteceram.",5,"5 conquistas: a chave tem o número 5.",
+    [it("Meninas na escola (1827)","🏫"),it("Direito à faculdade (1879)","🎓"),it("Direito de votar (1932)","🗳️"),it("Futebol feminino (1979)","⚽"),it("Lei Maria da Penha (2006)","⚖️")],"Comecem pela escola.","Ordem certa: 1827, 1879, 1932, 1979 e 2006."),
+  SRT("Para onde as pessoas foram? Separem em imigração, emigração ou migração interna.",3,"3 tipos de migração: a chave tem o número 3.",
+    [{id:"imi",nome:"Imigração (chegou ao Brasil)",cor:"--teal",em:"🛬",dark:true},{id:"emi",nome:"Emigração (saiu do Brasil)",cor:"--coral",em:"🛫",dark:true},{id:"int",nome:"Migração interna",cor:"--brass",em:"🚌",dark:true}],
+    [it("Da Índia para o Brasil","🛬","imi"),it("Do Japão para o Brasil","🗾","imi"),it("Do Brasil para Portugal","✈️","emi"),it("Do Brasil para o Canadá","🍁","emi"),it("Da Bahia para São Paulo","🚌","int"),it("De Minas Gerais para São Paulo","🚌","int")],
+    "Migração interna acontece dentro do próprio país.","Bahia e Minas para São Paulo é migração interna."),
+  SRT("O museu precisa organizar os patrimônios! Separem em material e imaterial.",2,"2 tipos de patrimônio: a chave tem o número 2.",
+    [{id:"mat",nome:"Material",cor:"--brass",em:"🏛️",dark:true},{id:"ima",nome:"Imaterial",cor:"--teal",em:"🎶",dark:true}],
+    [it("Theatro Municipal","🎭","mat"),it("Cristo Redentor","✝️","mat"),it("Centro Histórico de Ouro Preto","⛪","mat"),it("Museu do Ipiranga","🏛️","mat"),it("Capoeira","🥋","ima"),it("Jongo","🥁","ima"),it("Fandango Caiçara","🎻","ima"),it("Ofício das baianas de acarajé","🍤","ima")],
+    "Imaterial são saberes, danças, festas e modos de fazer.","Construções e cidades são patrimônio material."),
+  SRT("Nossa herança! Separem em influência indígena ou africana.",9,"A chave do salão tem o número 9.",
+    [{id:"ind",nome:"Indígena",cor:"--teal",em:"🪶",dark:true},{id:"afr",nome:"Africana",cor:"--coral",em:"🥁",dark:true}],
+    [it("Mandioca","🍠","ind"),it("Peteca","🏸","ind"),it("Dormir em rede","🛌","ind"),it("A palavra “tatu”","🐾","ind"),it("Samba","🎶","afr"),it("Acarajé","🍤","afr"),it("Azeite de dendê","🫒","afr"),it("Maracatu","🪘","afr")],
+    "Samba e maracatu têm batidas africanas.","Mandioca, peteca, rede e “tatu” vêm dos indígenas."),
+  SRT("Área urbana ou rural? Separem as características do município.",8,"A chave do salão tem o número 8.",
+    [{id:"urb",nome:"Área urbana",cor:"--slate",em:"🏙️"},{id:"rur",nome:"Área rural",cor:"--teal",em:"🌾",dark:true}],
+    [it("Trânsito intenso","🚗","urb"),it("Prédios altos","🏢","urb"),it("Iluminação pública","💡","urb"),it("Muitas lojas","🏬","urb"),it("Plantações","🌽","rur"),it("Criação de abelhas","🐝","rur"),it("Casas distantes","🏡","rur"),it("Pasto com gado","🐄","rur")],
+    "Na área rural há muito verde e poucas construções.","Trânsito, prédios, iluminação e lojas são da área urbana.")
+);
+ROOMS[2].vf.push(...[
+  [V("O município tem prefeito e vereadores.",true),V("São Vicente foi a primeira cidade do Brasil.",true),V("Emigrar é chegar em um país.",false),V("São Paulo foi fundada em 1554.",true)],
+  [V("A mandioca é herança indígena.",true),V("A África tem 54 países.",true),V("O samba surgiu no Japão.",false),V("Rebeca Andrade é ginasta.",true)],
+  [V("A capoeira é patrimônio imaterial.",true),V("O Theatro Municipal é patrimônio imaterial.",false),V("Restaurar é recuperar uma obra antiga.",true),V("O Iphan avalia os patrimônios do Brasil.",true)],
+  [V("Dom Pedro I proclamou a Independência.",true),V("Os vereadores votam os nomes das ruas.",true),V("O busto mostra a pessoa de corpo inteiro.",false),V("O Carnaval faz parte da memória coletiva.",true)]
+].map(mkVF));
+/* Sala 4 – Códigos */
+ROOMS[3].puzzles.push(
+  C("Decifrem a mensagem! É o animal que vira girino antes de crescer.",[19,1,16,15],["SAPO","SOPA","SACO","PATO"],4,"O terceiro número é 16, que é a letra P."),
+  C("Decifrem a mensagem! É o que a lâmpada e o Sol nos dão.",[12,21,26],["LUZ","LUA","LAR","PAZ"],3,"O último número é 26, que é a letra Z."),
+  C("Decifrem a mensagem! É o que a nossa orelha escuta.",[19,15,13],["SOM","SOL","SAL","SIM"],3,"O último número é 13, que é a letra M."),
+  C("Decifrem a mensagem! Superfície polida que reflete a sua imagem.",[5,19,16,5,12,8,15],["ESPELHO","ESTRELA","ESCOLA","ESPINHO"],7,"O sexto número é 8, que é a letra H."),
+  C("Decifrem a mensagem! Comunidade de resistência, como Palmares.",[17,21,9,12,15,13,2,15],["QUILOMBO","QUINTAL","QUADRADO","QUIOSQUE"],8,"O primeiro número é 17, que é a letra Q."),
+  C("Decifrem a mensagem! Inseto que passa por metamorfose e tem asas coloridas.",[2,15,18,2,15,12,5,20,1],["BORBOLETA","BICICLETA","BANDEIRA","BOLACHA"],9,"O primeiro número é 2, que é a letra B."),
+  C("Decifrem a mensagem! É a fruta de onde vem o chocolate.",[3,1,3,1,21],["CACAU","CAJU","CAQUI","CAFÉ"],5,"O último número é 21, que é a letra U.")
+);
 
 /* sorteio que evita repetir o que já saiu nas partidas anteriores */
 const LSU = "fuga-do-museu-usados";
