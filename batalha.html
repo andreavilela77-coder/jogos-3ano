@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Batalha Naval das Palavras</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --deep:#06223A; --sea:#0B3B5C; --sea2:#0F4C75; --foam:#E8F4F8; --ink:#06223A;
+  --sand:#F6E7C8; --brass:#F2B33D; --coral:#FF6B5B; --green:#3DDC97; --muted:#9FC3D8;
+  --line:rgba(232,244,248,.16); --card:#0E3554;
+  --fh:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --fb:"Atkinson Hyperlegible","Verdana",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#0F4C75 0%,#06223A 70%) fixed,var(--deep);color:var(--foam);font-family:var(--fb);font-size:17px;line-height:1.45;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--deep);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.45}
+.wrap{max-width:1500px;margin:0 auto;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--fh);margin:0;text-wrap:balance;letter-spacing:.2px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.btn{background:var(--brass);color:var(--ink);font-family:var(--fh);font-weight:600;padding:11px 20px;border-radius:999px;font-size:1.05rem;box-shadow:0 3px 0 #9c6c12;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #9c6c12}
+.btn.sec{background:rgba(232,244,248,.1);color:var(--foam);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{padding:7px 14px;font-size:.92rem}
+.btn.go{background:var(--green);box-shadow:0 3px 0 #1d8c5d}
+.btn.red{background:var(--coral);box-shadow:0 3px 0 #a8382c}
+.hint{color:var(--muted);font-size:.92rem}
+/* ---------- abertura ---------- */
+.setup{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:start}
+.hero h1{font-size:clamp(2.4rem,5.2vw,4.4rem);line-height:1;margin:.25em 0 .3em}
+.hero h1 span{color:var(--brass)}
+.hero p{max-width:60ch;color:#cfe3ee;font-size:1.06rem}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.lg{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 10px;min-width:0}
+.lg b{font-family:var(--fh);font-size:1.25rem;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--ink);flex:none}
+.lg span{font-size:.95rem;min-width:0}
+.rules{margin-top:18px;background:rgba(255,255,255,.05);border-radius:16px;padding:14px 16px;font-size:.96rem}
+.rules li{margin:.2em 0}
+.form{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;gap:18px}
+.form h2{font-size:1.25rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=text]{font:inherit;background:#0A2A44;color:var(--foam);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.teams input{width:100%}
+.switch{display:flex;gap:10px;align-items:center;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--brass)}
+.saved{background:rgba(242,179,61,.12);border:1.5px solid rgba(242,179,61,.5);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+/* ---------- jogo ---------- */
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.top h1{font-size:1.6rem;flex:1;min-width:220px}
+.top h1 span{color:var(--brass)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.board{max-width:max(320px,calc(100vh - 120px));margin:0 auto;background:linear-gradient(#0d4569,#0a3655);border-radius:22px;padding:14px;box-shadow:0 0 0 1px var(--line),0 20px 40px rgba(0,0,0,.25)}
+.grid{display:grid;grid-template-columns:34px repeat(8,minmax(0,1fr));gap:6px}
+.ch{border-radius:10px;padding:6px 2px 7px;text-align:center;color:var(--ink);min-width:0}
+.ch b{display:block;font-family:var(--fh);font-size:1.5rem;line-height:1}
+.ch small{display:block;font-size:.68rem;font-weight:700;line-height:1.1;margin-top:2px;overflow-wrap:anywhere}
+.rh{display:grid;place-items:center;font-family:var(--fh);font-size:1.35rem;color:var(--muted)}
+.cell{aspect-ratio:1/1;border-radius:10px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,rgba(255,255,255,0) 8px 16px),#145A86;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);display:grid;place-items:center;font-family:var(--fh);position:relative;transition:transform .1s,background .2s;min-width:0}
+.cell .co{font-size:clamp(.7rem,1.1vw,1rem);color:rgba(232,244,248,.38);font-weight:600}
+.cell:not(:disabled):hover{transform:scale(1.05);background:#1B72A8}
+.cell.pick{outline:4px solid var(--brass);outline-offset:1px;z-index:2}
+.cell.water{background:#0B3350;box-shadow:none}
+.cell.water::after{content:"";width:34%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(232,244,248,.35)}
+.cell.hit{background:var(--sand);color:var(--ink);box-shadow:inset 0 -4px 0 #d3bb8b}
+.cell.hit .lt{font-size:clamp(1.2rem,2.6vw,2.3rem);font-weight:700;line-height:1}
+.cell.hit .fx{position:absolute;top:3px;right:5px;font-size:.8rem}
+.cell.sunk{background:#7a5a37;color:#fff3dc;box-shadow:inset 0 -4px 0 #4f3a22}
+.cell.spec{background:#173f5e;font-size:clamp(1.2rem,2.4vw,2.1rem)}
+.cell.boom{animation:boom .55s}
+@keyframes boom{0%{transform:scale(1.35);filter:brightness(1.8)}100%{transform:scale(1)}}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 0 0 1px var(--line)}
+.panel h3{font-size:1.1rem;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.team{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;margin-bottom:6px;background:rgba(255,255,255,.04)}
+.team .em{font-size:1.5rem}
+.team .nm{flex:1;font-family:var(--fh);font-size:1.08rem;min-width:0;overflow-wrap:anywhere}
+.team .sc{font-family:var(--fh);font-size:1.6rem;font-weight:700;min-width:2.2ch;text-align:right}
+.team.on{background:rgba(242,179,61,.16);box-shadow:inset 0 0 0 2px var(--brass)}
+.team.on .nm::before{content:"Vez de ";display:block;font-family:var(--fb);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.adj{display:flex;gap:4px}
+.adj button{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);font-size:.8rem;font-weight:700}
+.ship{width:100%;text-align:left;display:block;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:6px}
+.ship:not(:disabled):hover{background:rgba(242,179,61,.12)}
+.ship .slots{display:flex;gap:4px;flex-wrap:wrap}
+.ship .sl{width:28px;height:32px;border-radius:6px;background:#0A2A44;display:grid;place-items:center;font-family:var(--fh);font-weight:700;font-size:1.1rem;box-shadow:inset 0 -2px 0 rgba(255,255,255,.12)}
+.ship .sl.on{background:var(--sand);color:var(--ink)}
+.ship .cl{font-size:.82rem;color:var(--muted);margin-top:4px;display:block}
+.ship.sunk{opacity:.75}
+.ship.sunk .sl{background:#7a5a37;color:#fff3dc}
+.ship .by{font-size:.78rem;color:var(--brass);font-weight:700}
+.msg{font-family:var(--fh);font-size:1.15rem;min-height:1.6em;text-align:center;margin:10px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- desafio ---------- */
+.modal{position:fixed;inset:0;background:rgba(3,18,31,.78);display:grid;place-items:center;z-index:20;padding:16px;padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.card{background:#FFFDF6;color:var(--ink);border-radius:26px;width:min(980px,100%);max-height:100%;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.cardh{display:flex;gap:12px;align-items:center;padding:16px 22px;border-radius:26px 26px 0 0;flex-wrap:wrap}
+.cardh .tag{font-family:var(--fh);font-weight:700;font-size:1.15rem;flex:1;min-width:0}
+.cardh .who{font-weight:700;background:rgba(6,34,58,.12);border-radius:999px;padding:4px 12px}
+.timer{font-family:var(--fh);font-size:1.6rem;font-weight:700;min-width:2.5ch;text-align:right}
+.cardb{padding:20px 26px 24px}
+.qt{font-family:var(--fh);font-size:clamp(1.4rem,2.6vw,2.15rem);line-height:1.2;font-weight:600;margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:#EEF4F7;border-radius:16px;padding:14px 16px;font-size:clamp(1.1rem,2vw,1.5rem);font-weight:700;box-shadow:inset 0 0 0 2px #d3e1e8;min-width:0}
+.opt span:last-child{min-width:0;overflow-wrap:anywhere}
+.opt .L{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;font-family:var(--fh);font-size:1.3rem}
+.opt:not(:disabled):hover{box-shadow:inset 0 0 0 3px var(--sea2)}
+.opt.ok{background:#D4F7E6;box-shadow:inset 0 0 0 3px #1d9c63}
+.opt.no{background:#FFE0DC;box-shadow:inset 0 0 0 3px #d64535}
+.opt:disabled{opacity:1}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;font-size:1.1rem}
+.fb.ok{background:#D4F7E6}
+.fb.no{background:#FFE7E3}
+.fb b{font-family:var(--fh);font-size:1.3rem;display:block}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.acts .btn.sec{color:var(--ink);background:#E4EDF2;box-shadow:inset 0 0 0 1.5px #c5d5de}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
+.tile{width:62px;height:66px;border-radius:14px;background:var(--brass);color:var(--ink);font-family:var(--fh);font-size:2rem;font-weight:700;box-shadow:0 4px 0 #9c6c12}
+.tile:disabled{opacity:.25}
+.answer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.answer .sl{width:58px;height:62px;border-radius:12px;background:#EEF4F7;box-shadow:inset 0 -3px 0 #c9d8e0;display:grid;place-items:center;font-family:var(--fh);font-size:2rem;font-weight:700}
+.answer.ok .sl{background:#D4F7E6}
+.answer.no .sl{background:#FFE0DC}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.word{background:#EEF4F7;border-radius:16px;padding:16px;font-family:var(--fh);font-size:clamp(1.4rem,2.6vw,2rem);font-weight:700;position:relative;box-shadow:inset 0 0 0 2px #d3e1e8}
+.word .n{position:absolute;top:8px;right:10px;width:34px;height:34px;border-radius:50%;background:var(--sea2);color:#fff;display:grid;place-items:center;font-size:1.1rem}
+.word.ok{background:#D4F7E6}.word.no{background:#FFE0DC}
+.clue{background:#FFF4D6;border-radius:14px;padding:10px 14px;font-size:1.15rem;margin-bottom:12px}
+.bigres{font-family:var(--fh);font-size:clamp(2.4rem,6vw,4.6rem);text-align:center;font-weight:700;line-height:1.05;margin:4px 0 6px}
+.bigem{font-size:clamp(3rem,8vw,6rem);text-align:center;line-height:1}
+.center{text-align:center}
+/* ---------- fim ---------- */
+.podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:26px 0}
+.pod{background:var(--card);border-radius:18px 18px 8px 8px;padding:16px 18px;text-align:center;min-width:150px;box-shadow:0 0 0 1px var(--line)}
+.pod .p{font-family:var(--fh);font-size:2.4rem;color:var(--brass)}
+.pod .n{font-family:var(--fh);font-size:1.25rem}
+.pod .s{font-size:1.6rem;font-family:var(--fh);font-weight:700}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (max-width:1100px){ .game{grid-template-columns:1fr} }
+@media (max-width:860px){ .setup{grid-template-columns:1fr} .legend{grid-template-columns:1fr} }
+@media (max-width:620px){ .opts,.words{grid-template-columns:1fr} .grid{gap:3px;grid-template-columns:22px repeat(8,minmax(0,1fr))} .ch small{display:none} .ch b{font-size:1.05rem} .board{padding:8px} .teams{grid-template-columns:1fr} .tile{width:48px;height:52px;font-size:1.5rem} .answer .sl{width:42px;height:48px;font-size:1.5rem} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+<link rel="icon" href="icone.svg">
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* Desafios de Língua Portuguesa – 3º ano (Livro do Estudante, Vol. 1 a 4).
+   o: alternativas, a 1ª é a certa · e: explicação curta */
+const BANK = {
+ort: [
+ {q:"Qual palavra está escrita corretamente?",o:["carroça","caroça","carrosa","karroça"],e:"Entre vogais, o som forte do R se escreve com RR: car-ro-ça."},
+ {q:"Complete: CA__O (veículo com rodas)",o:["RR","R","S","SS"],e:"CARRO: entre vogais, som forte é RR."},
+ {q:"Complete: CA__O (o mesmo que de preço alto)",o:["R","RR","SS","Z"],e:"CARO: um R só tem som fraco entre vogais."},
+ {q:"Qual palavra está escrita corretamente?",o:["pássaro","pásaro","páçaro","pásarro"],e:"Entre vogais, o som de S se escreve com SS: pás-sa-ro."},
+ {q:"Complete: PÁ__ARO",o:["SS","S","Ç","Z"],e:"Entre duas vogais, para soar como S, usamos SS."},
+ {q:"Complete: CABE__A",o:["Ç","SS","S","C"],e:"CABEÇA: o Ç tem som de S antes de A, O e U."},
+ {q:"Antes de qual vogal NUNCA usamos o Ç?",o:["E e I","A","O","U"],e:"Antes de E e I, o C já tem som de S: cebola, cinema."},
+ {q:"Complete: GALI__A",o:["NH","LH","CH","N"],e:"GALINHA se escreve com NH."},
+ {q:"Complete: ABE__A (inseto que faz mel)",o:["LH","NH","CH","L"],e:"ABELHA se escreve com LH."},
+ {q:"Complete: __UVA (cai das nuvens)",o:["CH","X","NH","LH"],e:"CHUVA se escreve com CH."},
+ {q:"Complete: __EIJO (comida feita de leite)",o:["QU","C","K","G"],e:"QUEIJO: antes de E e I, o som de K se escreve com QU."},
+ {q:"Complete: FO__UETE",o:["G","GU","J","Q"],e:"FOGUETE: antes de E e I, o som de G (de gato) se escreve com GU."},
+ {q:"Qual palavra está escrita corretamente?",o:["guitarra","gitarra","guitara","quitarra"],e:"GUI dá o som de G de gato antes do I; e entre vogais o R forte é RR."},
+ {q:"Antes de P e B, usamos sempre:",o:["M","N","L","R"],e:"É a regrinha: antes de P e B, só M. Ex.: campo, bombom."},
+ {q:"Complete: CA__PO",o:["M","N","L","S"],e:"Antes de P, usamos M: campo."},
+ {q:"Complete: SA__BA (dança brasileira)",o:["M","N","R","L"],e:"Antes de B, usamos M: samba."},
+ {q:"Complete: CA__TO (cantar)",o:["N","M","L","R"],e:"Antes de T, usamos N: canto."},
+ {q:"Qual palavra está escrita corretamente?",o:["jacaré","giacaré","jacarré","jakaré"],e:"JACARÉ se escreve com J."},
+ {q:"Complete: __IRAFA",o:["G","J","X","Z"],e:"GIRAFA: o G tem som de J antes de E e I."},
+ {q:"Na palavra GELO, a letra G tem som de:",o:["J","G de gato","K","S"],e:"Antes de E e I, o G tem som de J: gelo, girafa."},
+ {q:"Na palavra CEGONHA, a letra C tem som de:",o:["S","K","G","X"],e:"Antes de E e I, o C tem som de S."},
+ {q:"Complete: CA__A (lugar onde moramos)",o:["S","Z","SS","Ç"],e:"CASA: entre vogais, o S tem som de Z."},
+ {q:"Qual palavra está escrita corretamente?",o:["zebra","sebra","zébra","xebra"],e:"ZEBRA começa com Z."},
+ {q:"Qual palavra está escrita corretamente?",o:["xícara","chícara","xícarra","shícara"],e:"XÍCARA se escreve com X."},
+ {q:"Acrescente H depois do C em CAPA e forme outra palavra:",o:["CHAPA","CHAPÉU","CAPAZ","CHAVE"],e:"C + H = CH: capa vira chapa."},
+ {q:"Qual destas palavras tem o dígrafo LH?",o:["olho","óleo","bola","lua"],e:"Em OLHO, as letras L e H juntas fazem um só som."},
+ {q:"Qual palavra está escrita corretamente?",o:["formiga","furmiga","formica","fourmiga"],e:"FORMIGA, como na fábula A formiga e a cigarra."},
+ {q:"Qual palavra está escrita corretamente?",o:["cigarra","cigara","sigarra","cigarrra"],e:"CIGARRA: começa com C e tem RR."},
+ {q:"Qual palavra precisa de til (~)?",o:["leão","sapo","bolo","mesa"],e:"LEÃO tem o som nasal do ÃO."},
+ {q:"Qual palavra está escrita corretamente?",o:["exagero","ezagero","exajero","esagero"],e:"EXAGERO: com X e com G."}
+],
+sil: [
+ {q:"Quantas sílabas tem a palavra BORBOLETA?",o:["4","3","5","2"],e:"bor-bo-le-ta: 4 sílabas."},
+ {q:"Quantas sílabas tem a palavra SOL?",o:["1","2","3","4"],e:"SOL tem uma sílaba só."},
+ {q:"Quantas sílabas tem a palavra JACARÉ?",o:["3","2","4","5"],e:"ja-ca-ré: 3 sílabas."},
+ {q:"Quantas sílabas tem a palavra BILHETE?",o:["3","2","4","5"],e:"bi-lhe-te: 3 sílabas."},
+ {q:"Quantas sílabas tem a palavra CURUPIRA?",o:["4","3","5","6"],e:"cu-ru-pi-ra: 4 sílabas."},
+ {q:"Quantas sílabas tem a palavra PÁSSARO?",o:["3","2","4","5"],e:"pás-sa-ro: o SS se separa."},
+ {q:"Quantas sílabas tem a palavra FORMIGA?",o:["3","2","4","5"],e:"for-mi-ga: 3 sílabas."},
+ {q:"Quantas sílabas tem a palavra TARTARUGA?",o:["4","3","5","6"],e:"tar-ta-ru-ga: 4 sílabas."},
+ {q:"Quantas sílabas tem a palavra CARRO?",o:["2","1","3","4"],e:"car-ro: o RR se separa."},
+ {q:"Quantas sílabas tem a palavra GOLFINHO?",o:["3","2","4","5"],e:"gol-fi-nho: o NH fica junto."},
+ {q:"Qual é a separação certa de GALINHA?",o:["ga-li-nha","gal-in-ha","ga-lin-ha","g-a-li-nha"],e:"O NH nunca se separa: ga-li-nha."},
+ {q:"Qual é a separação certa de CARROÇA?",o:["car-ro-ça","ca-rro-ça","carr-o-ça","ca-r-ro-ça"],e:"O RR se separa: car-ro-ça."},
+ {q:"Qual é a separação certa de PÁSSARO?",o:["pás-sa-ro","pá-ssa-ro","páss-a-ro","pá-s-sa-ro"],e:"O SS se separa: pás-sa-ro."},
+ {q:"Qual é a separação certa de CHUVEIRO?",o:["chu-vei-ro","c-hu-vei-ro","chuv-ei-ro","chu-ve-i-ro"],e:"O CH fica junto e EI fica na mesma sílaba."},
+ {q:"Qual é a primeira sílaba de FOCA?",o:["FO","F","OC","CA"],e:"fo-ca: a primeira sílaba é FO."},
+ {q:"Qual é a última sílaba de SEREIA?",o:["IA","A","REI","SE"],e:"se-rei-a: a última sílaba é A."},
+ {q:"Junte as sílabas: PI + PO + CA",o:["PIPOCA","POCAPI","CAPIPO","PIPACO"],e:"PI-PO-CA forma pipoca."},
+ {q:"Junte as sílabas: FA + RI + NHA",o:["FARINHA","FANHARI","RINHAFA","FARIA"],e:"FA-RI-NHA forma farinha."},
+ {q:"Tirando a primeira sílaba de SAPATO, que palavra sobra?",o:["PATO","SAPO","TOPA","PATA"],e:"sa-PA-TO: sobra PATO."},
+ {q:"Qual palavra tem 2 sílabas?",o:["BOLO","BANANA","SOL","CARAMELO"],e:"bo-lo: 2 sílabas."},
+ {q:"Qual palavra tem 4 sílabas?",o:["ABACAXI","UVA","MEL","CENOURA"],e:"a-ba-ca-xi: 4 sílabas. Ce-nou-ra tem 3."},
+ {q:"Sílaba tônica é a sílaba:",o:["Pronunciada com mais força","Que fica sempre no começo","Que tem só uma letra","Que nunca tem acento"],e:"É a sílaba mais forte da palavra."},
+ {q:"Qual é a sílaba tônica de JACARÉ?",o:["RÉ","JA","CA","Não tem"],e:"ja-ca-RÉ: a mais forte é a última."},
+ {q:"Qual é a sílaba tônica de PÁSSARO?",o:["PÁS","SA","RO","Não tem"],e:"PÁS-sa-ro: o acento mostra a sílaba forte."},
+ {q:"Qual é a sílaba tônica de BOLO?",o:["BO","LO","As duas","Nenhuma"],e:"BO-lo: falamos o BO mais forte."},
+ {q:"Qual é a sílaba tônica de CAFÉ?",o:["FÉ","CA","As duas","Nenhuma"],e:"ca-FÉ: o acento agudo marca a sílaba forte."},
+ {q:"Qual palavra tem uma sílaba só?",o:["MAR","MARÉ","MARTE","MARIA"],e:"MAR: uma sílaba."},
+ {q:"Trocando a primeira sílaba de GATO por PA, que palavra forma?",o:["PATO","PATA","GALO","RATO"],e:"GA-TO → PA-TO."}
+],
+rim: [
+ {q:"Qual palavra rima com FILÓ?",o:["SÓ","FOCA","FILA","FOLIA"],e:"Fi-LÓ e SÓ terminam com o mesmo som, como no poema A foca Filó."},
+ {q:"Qual palavra rima com JOÃO?",o:["FEIJÃO","JOANA","JOGO","JOIA"],e:"João e feijão terminam em ÃO."},
+ {q:"Qual palavra rima com GELADEIRA?",o:["CADEIRA","GELATINA","GELO","GIRAFA"],e:"geladEIRA e cadEIRA."},
+ {q:"Qual palavra rima com JANELA?",o:["PANELA","JANEIRO","JARRA","JUBA"],e:"janELA e panELA."},
+ {q:"Qual palavra rima com MACACO?",o:["BURACO","MACARRÃO","MALA","MACIO"],e:"macACO e burACO."},
+ {q:"Qual palavra rima com ANEL?",o:["PAPEL","ANO","AREIA","ANTA"],e:"anEL e papEL."},
+ {q:"Qual palavra NÃO rima com as outras: BALÃO, PIÃO, LIMÃO, LIVRO?",o:["LIVRO","BALÃO","PIÃO","LIMÃO"],e:"Balão, pião e limão terminam em ÃO."},
+ {q:"Qual palavra NÃO rima com as outras: CEIA, TEIA, FEIA, TOUCA?",o:["TOUCA","CEIA","TEIA","FEIA"],e:"Ceia, teia e feia terminam em EIA."},
+ {q:"Quais palavras rimam?",o:["Mão e pão","Mão e mesa","Pão e pé","Mesa e mala"],e:"Mão e pão terminam em ÃO."},
+ {q:"Na palavra PEIXE, o encontro vocálico é:",o:["EI","PE","XE","IX"],e:"EI: duas vogais juntas na mesma sílaba."},
+ {q:"Qual palavra tem o encontro vocálico OU?",o:["TOUCA","TUCANO","TATU","TOMATE"],e:"t-OU-ca."},
+ {q:"Qual palavra tem o encontro vocálico AU?",o:["SAUDADE","SAPO","SOFÁ","SUCO"],e:"s-AU-da-de."},
+ {q:"Qual destas palavras começa com o mesmo som de FOCA?",o:["FARINHA","VACA","PATO","BOLA"],e:"F de foca, F de farinha."},
+ {q:"Trava-língua: 'Farofa feita com muita farinha fofa'. Qual letra mais se repete?",o:["F","M","T","C"],e:"Os trava-línguas repetem sons para brincar com a fala."},
+ {q:"O que é uma onomatopeia?",o:["Palavra que imita um som","Palavra muito comprida","Um tipo de bilhete","Nome de pessoa"],e:"Ex.: au-au, tique-taque, atchim!"},
+ {q:"Qual destas é uma onomatopeia?",o:["TIQUE-TAQUE","RELÓGIO","HORA","PONTEIRO"],e:"Tique-taque imita o som do relógio."},
+ {q:"'HIC! HIC!' imita o som de quê?",o:["Soluço","Risada","Choro","Espirro"],e:"Hic! é o soluço."},
+ {q:"Qual palavra rima com CORAÇÃO?",o:["CANÇÃO","CORAGEM","CORDA","COLHER"],e:"coraÇÃO e canÇÃO."},
+ {q:"Qual palavra rima com ESTRELA?",o:["JANELA","ESTRADA","ESCOLA","ESTANTE"],e:"estrELA e janELA."},
+ {q:"Qual palavra começa com o mesmo som de GATO?",o:["GOLFINHO","GELO","GIRAFA","JACARÉ"],e:"GO tem som de G de gato. Em gelo e girafa, o G soa como J."},
+ {q:"Qual palavra tem a letra H no começo e ela não tem som?",o:["HORA","CHAVE","FILHO","GALINHA"],e:"No começo da palavra, o H não tem som: hora, hoje."},
+ {q:"Qual palavra rima com CHÃO?",o:["MÃO","CHAPÉU","CHUVA","CHEIO"],e:"chÃO e mÃO."},
+ {q:"Nas palavras SAPO, SUCO e SINO, qual letra começa todas?",o:["S","Z","C","Ç"],e:"Todas começam com S."},
+ {q:"Qual palavra tem o som de Z, mas é escrita com S?",o:["MESA","ZERO","ZEBRA","SAPO"],e:"Entre vogais, o S soa como Z: me-sa."}
+],
+gen: [
+ {q:"Mensagem curta, com nome de quem recebe e de quem escreve, para dar um recado rápido:",o:["Bilhete","Receita","Fábula","Verbete"],e:"O bilhete é curto e tem destinatário e remetente."},
+ {q:"Texto que ensina a preparar uma comida, com ingredientes e modo de preparo:",o:["Receita","Poema","Notícia","Carta"],e:"Como o Bolo de banana e o Bolo de cenoura do livro."},
+ {q:"História curta com animais que falam e uma moral no final:",o:["Fábula","Notícia","Bilhete","Verbete"],e:"Ex.: A raposa e as uvas; O leão e o rato."},
+ {q:"Qual é a moral de 'A formiga e a cigarra'?",o:["É preciso trabalhar e se preparar para o futuro","Cantar é proibido","Formigas são más","O inverno é quente"],e:"A formiga trabalhou no verão e teve comida no inverno."},
+ {q:"Na fábula 'O leão e o rato', quem ajuda o leão preso na rede?",o:["O rato","A raposa","O lobo","Ninguém"],e:"O ratinho roeu a rede: até os pequenos podem ajudar."},
+ {q:"Na fábula 'A lebre e a tartaruga', quem vence a corrida?",o:["A tartaruga","A lebre","As duas","Nenhuma"],e:"Devagar e sempre se chega longe."},
+ {q:"Texto do dicionário que explica o significado de uma palavra:",o:["Verbete","Anúncio","Diário","Tirinha"],e:"O verbete mostra a palavra e seus significados."},
+ {q:"Texto que conta um fato real e recente, com título e informações:",o:["Notícia","Fábula","Lenda","Parlenda"],e:"A notícia informa o que aconteceu, onde, quando e com quem."},
+ {q:"História em quadrinhos curta, com poucos quadros e balões de fala:",o:["Tirinha","Receita","Carta","Verbete"],e:"A tirinha usa desenhos e balões."},
+ {q:"Texto que conta a vida de uma pessoa:",o:["Biografia","Receita","Anúncio","Trava-língua"],e:"Bio = vida; grafia = escrita."},
+ {q:"Texto escrito para um amigo distante, com data, saudação e despedida:",o:["Carta","Verbete","Notícia","Receita"],e:"A carta pessoal tem local e data, saudação, mensagem e despedida."},
+ {q:"Texto com versos e rimas, que brinca com as palavras:",o:["Poema","Notícia","Receita","Verbete"],e:"Como o poema A foca Filó."},
+ {q:"Frases difíceis de falar rápido, feitas para brincar:",o:["Trava-língua","Bilhete","Biografia","Entrevista"],e:"Ex.: O rato roeu a roupa do rei de Roma."},
+ {q:"Texto com perguntas e respostas feito com uma pessoa:",o:["Entrevista","Fábula","Poema","Receita"],e:"Tem o entrevistador e o entrevistado."},
+ {q:"Texto em que a pessoa escreve o que viveu no dia, com data:",o:["Diário","Anúncio","Verbete","Lenda"],e:"No diário, contamos nossos dias."},
+ {q:"História tradicional que explica algo da natureza, contada há muito tempo:",o:["Lenda","Notícia","Receita","Anúncio"],e:"Ex.: a lenda do guaraná, a lenda do Curupira."},
+ {q:"Quem é o Curupira, personagem do folclore?",o:["Protetor das matas, com os pés virados para trás","Um peixe","Um rei europeu","Um robô"],e:"Ele confunde os caçadores com suas pegadas."},
+ {q:"Texto que tenta convencer as pessoas a comprar algo ou participar de algo:",o:["Anúncio","Diário","Fábula","Carta"],e:"O anúncio usa frases chamativas e imagens."},
+ {q:"Cartão com foto de um lugar de um lado e mensagem do outro:",o:["Cartão-postal","Receita","Tirinha","Verbete"],e:"Enviado em viagens."},
+ {q:"Para que serve um texto instrucional, como 'Como lavar as mãos'?",o:["Ensinar a fazer algo, passo a passo","Contar uma lenda","Fazer rir","Vender um produto"],e:"Ele usa verbos que dão ordens: lave, esfregue, enxágue."},
+ {q:"Quem escreveu o livro 'O Menino Maluquinho'?",o:["Ziraldo","Monteiro Lobato","Ruth Rocha","Mauricio de Sousa"],e:"O Menino Maluquinho usava uma panela na cabeça."},
+ {q:"Qual destas é uma característica de um conto de fadas?",o:["Começa com 'Era uma vez...'","Tem lista de ingredientes","Tem data de jornal","Tem preço"],e:"Ex.: A princesa e a ervilha."},
+ {q:"Em 'A princesa e a ervilha', como descobriram que ela era uma princesa de verdade?",o:["Ela sentiu uma ervilha embaixo de muitos colchões","Ela tinha uma coroa","Ela cantou bonito","Ela chegou de carruagem"],e:"Só uma princesa verdadeira seria tão delicada."},
+ {q:"Na receita, qual parte vem primeiro?",o:["Ingredientes","Modo de preparo","Hora de servir","Lavar a louça"],e:"Primeiro separamos os ingredientes."},
+ {q:"No bilhete 'Mamãe, fui à casa da tia. Volto à tarde. Beijos, Fabi', quem é o remetente?",o:["Fabi","Mamãe","A tia","Ninguém"],e:"Remetente é quem escreve: Fabi."},
+ {q:"Qual é a finalidade de um trava-língua?",o:["Divertir","Informar uma notícia","Ensinar uma receita","Vender"],e:"Ele brinca com os sons."}
+],
+gra: [
+ {q:"Qual palavra é um substantivo próprio?",o:["Maria","menina","bola","casa"],e:"Nome próprio de pessoa começa com letra maiúscula."},
+ {q:"Qual palavra é um substantivo comum?",o:["cachorro","Brasil","Pedro","São Paulo"],e:"Cachorro dá nome a qualquer cão."},
+ {q:"Qual palavra é um adjetivo (característica)?",o:["gulosa","foca","comer","Filó"],e:"Gulosa diz como a foca Filó é."},
+ {q:"Na frase 'O gato preto dormiu', qual é o adjetivo?",o:["preto","gato","dormiu","O"],e:"Preto é a característica do gato."},
+ {q:"Na frase 'A menina pulou corda', qual é o verbo?",o:["pulou","menina","corda","A"],e:"O verbo indica a ação."},
+ {q:"Qual destas palavras é um verbo?",o:["correr","feliz","mesa","azul"],e:"Correr é uma ação."},
+ {q:"Na receita 'Misture a farinha e asse o bolo', os verbos estão dando:",o:["Ordens (instruções)","Notícias","Nomes","Rimas"],e:"Verbos como misture e asse orientam o leitor."},
+ {q:"Qual é o sinônimo de ALEGRE?",o:["feliz","triste","bravo","cansado"],e:"Sinônimos têm o mesmo significado."},
+ {q:"Qual é o sinônimo de FACEIRA?",o:["alegre","zangada","chorona","preguiçosa"],e:"No poema, a foca Filó é faceira, isto é, alegre."},
+ {q:"Qual é o antônimo (contrário) de GRANDE?",o:["pequeno","enorme","alto","largo"],e:"Antônimos têm sentido contrário."},
+ {q:"Qual é o antônimo de DIA?",o:["noite","tarde","manhã","sol"],e:"Dia e noite são opostos."},
+ {q:"Sinônimos são palavras que têm:",o:["O mesmo significado","Significado contrário","O mesmo tamanho","As mesmas letras"],e:"Ex.: bonito e belo."},
+ {q:"Qual é o plural de LEÃO?",o:["leões","leãos","leãozes","leãoes"],e:"Um leão, dois leões."},
+ {q:"Qual é o plural de FLOR?",o:["flores","flors","floris","flor"],e:"Uma flor, duas flores."},
+ {q:"Qual é o plural de ANIMAL?",o:["animais","animals","animales","animal"],e:"Palavras terminadas em AL mudam para AIS."},
+ {q:"Qual é o feminino de MENINO?",o:["menina","meninas","meninão","menininho"],e:"Menino, menina."},
+ {q:"Qual é o feminino de BOI?",o:["vaca","boia","boa","boiada"],e:"Algumas palavras mudam totalmente: boi, vaca."},
+ {q:"Qual é o feminino de REI?",o:["rainha","reia","reina","princesa"],e:"O rei e a rainha."},
+ {q:"Qual é o diminutivo de CASA?",o:["casinha","casarão","casas","casada"],e:"O diminutivo indica tamanho pequeno ou carinho."},
+ {q:"Qual é o aumentativo de CASA?",o:["casarão","casinha","casebre","casas"],e:"O aumentativo indica tamanho grande."},
+ {q:"'Grandalhão' é o aumentativo de:",o:["grande","grandeza","grau","grama"],e:"Grandalhão = muito grande."},
+ {q:"Em 'Meu cachorro é fofo', qual palavra mostra a quem o cachorro pertence?",o:["Meu","cachorro","é","fofo"],e:"Meu é um pronome possessivo."},
+ {q:"Qual palavra é um numeral?",o:["três","bonito","correr","mesa"],e:"Numeral indica quantidade ou ordem."},
+ {q:"Quantas palavras há na frase 'A foca come peixe'?",o:["4","3","5","2"],e:"A / foca / come / peixe."},
+ {q:"Qual palavra dá nome a um sentimento?",o:["medo","correr","alto","rápido"],e:"Medo é um substantivo: nomeia um sentimento."},
+ {q:"Em 'Os pássaros cantam', o verbo está no plural porque:",o:["Fala de muitos pássaros","Fala de um pássaro só","Não tem verbo","Fala de uma pessoa"],e:"O verbo combina com quem faz a ação."}
+],
+pon: [
+ {q:"Qual sinal usamos no final de uma pergunta?",o:["?","!",".",","],e:"O ponto de interrogação marca perguntas."},
+ {q:"Qual sinal mostra surpresa, alegria ou medo?",o:["!","?",".",":"],e:"O ponto de exclamação: Que susto!"},
+ {q:"Qual sinal termina uma frase que afirma algo?",o:[".","?","!","—"],e:"O ponto-final indica o fim de um pensamento."},
+ {q:"Qual sinal indica o início da fala de um personagem no diálogo?",o:["Travessão (—)","Vírgula (,)","Ponto-final (.)","Til (~)"],e:"O travessão marca as falas."},
+ {q:"Qual sinal indica uma pequena pausa na leitura?",o:["Vírgula","Ponto de interrogação","Travessão","Ponto de exclamação"],e:"A vírgula separa elementos e faz pausas."},
+ {q:"Qual sinal aparece antes da fala de alguém, como em 'A raposa disse:'?",o:["Dois-pontos (:)","Vírgula (,)","Til (~)","Ponto-final (.)"],e:"Os dois-pontos anunciam que alguém vai falar."},
+ {q:"Complete com o sinal certo: 'Você gosta de pipoca__'",o:["?","!",".",","],e:"É uma pergunta."},
+ {q:"Complete com o sinal certo: 'Que bolo delicioso__'",o:["!","?",",",":"],e:"Mostra admiração."},
+ {q:"Complete com o sinal certo: 'O jacaré mora no rio__'",o:[".","?","—",","],e:"É uma afirmação."},
+ {q:"Na lista 'Comprei maçã__ banana e uva', qual sinal separa as frutas?",o:[",",".","?","!"],e:"A vírgula separa os itens de uma lista."},
+ {q:"Qual frase está escrita corretamente?",o:["Hoje é sábado.","hoje é sábado.","Hoje é sábado?.","hoje é Sábado"],e:"Começa com letra maiúscula e termina com ponto."},
+ {q:"Toda frase começa com:",o:["Letra maiúscula","Vírgula","Número","Ponto"],e:"A primeira letra da frase é maiúscula."},
+ {q:"Qual nome deve ser escrito com letra maiúscula?",o:["Rebeca","bola","gato","rua"],e:"Nomes próprios começam com maiúscula."},
+ {q:"O que é um parágrafo?",o:["Parte do texto que começa com um espacinho na linha","Uma letra sozinha","Um sinal de pergunta","O título do texto"],e:"O parágrafo começa um pouco afastado da margem."},
+ {q:"Na pergunta '— Quem comeu o bolo? — perguntou a mãe.', quantas vezes aparece o travessão?",o:["2","1","3","0"],e:"Um no começo da fala e outro antes de 'perguntou'."},
+ {q:"Qual frase é uma pergunta?",o:["Onde está o gato?","O gato está aqui.","Que gato lindo!","O gato dormiu."],e:"Termina com ponto de interrogação."},
+ {q:"Qual frase mostra espanto?",o:["Nossa, que susto!","Que horas são?","Eu tenho um gato.","Fui à escola."],e:"O ponto de exclamação mostra espanto."},
+ {q:"Qual sinal é um acento?",o:["´ (agudo) em café","? em quem?","! em oba!",", em sim, não"],e:"O acento agudo fica sobre a vogal: café."},
+ {q:"Qual palavra tem acento circunflexo (^)?",o:["vovô","café","sofá","jacaré"],e:"Vovô tem o acento circunflexo."},
+ {q:"Na carta, depois da saudação 'Querida vovó', usamos:",o:["Vírgula","Ponto de interrogação","Travessão","Nenhum sinal nunca"],e:"Ex.: Querida vovó,"},
+ {q:"Qual sinal termina 'Socorro, me ajude__'?",o:["!","?",".",":"],e:"Um pedido urgente pede exclamação."},
+ {q:"Qual frase está pontuada corretamente?",o:["— Bom dia! — disse o lobo.","Bom dia — disse! o lobo.","— Bom dia. disse o lobo?","Bom dia disse, o lobo!"],e:"Travessão na fala e exclamação no cumprimento animado."}
+],
+lei: [
+ {q:"Leia: 'Pedro, o cachorro fugiu pelo portão. Fui procurar na praça. Volto logo. Ana.' Para onde Ana foi?",o:["Para a praça","Para a escola","Para o mercado","Para a casa da avó"],e:"Ana escreveu: Fui procurar na praça."},
+ {q:"Leia: 'Pedro, o cachorro fugiu pelo portão. Fui procurar na praça. Volto logo. Ana.' Que texto é esse?",o:["Bilhete","Receita","Poema","Verbete"],e:"Recado curto, com destinatário e remetente."},
+ {q:"Leia: 'Bolo de caneca: 1 ovo, 4 colheres de leite, 4 de farinha. Misture e leve ao micro-ondas por 2 minutos.' Quantos ovos vão no bolo?",o:["1","2","4","Nenhum"],e:"A receita pede 1 ovo."},
+ {q:"Leia: 'Bolo de caneca: 1 ovo, 4 colheres de leite, 4 de farinha. Misture e leve ao micro-ondas por 2 minutos.' Quanto tempo no micro-ondas?",o:["2 minutos","4 minutos","1 hora","10 minutos"],e:"Está no modo de preparo."},
+ {q:"Leia: 'Lia tem uma gata chamada Pipoca. Pipoca é branca e adora dormir no sofá.' De que cor é a gata?",o:["Branca","Preta","Amarela","Cinza"],e:"O texto diz: Pipoca é branca."},
+ {q:"Leia: 'Lia tem uma gata chamada Pipoca. Pipoca é branca e adora dormir no sofá.' Quem é Pipoca?",o:["A gata de Lia","A irmã de Lia","Uma comida","Um sofá"],e:"Pipoca é o nome da gata."},
+ {q:"Leia: 'Convite! Festa do Lucas. Sábado, às 15h, no salão do prédio. Traga seu sorriso!' Quando é a festa?",o:["No sábado, às 15h","No domingo","Na segunda, às 8h","Não diz"],e:"Convites informam dia, hora e lugar."},
+ {q:"Leia: 'Convite! Festa do Lucas. Sábado, às 15h, no salão do prédio. Traga seu sorriso!' Onde será a festa?",o:["No salão do prédio","Na escola","No parque","Na praia"],e:"O lugar está no convite."},
+ {q:"Leia: 'Choveu tanto que o rio encheu. Os patos ficaram felizes.' Por que o rio encheu?",o:["Porque choveu muito","Porque os patos nadaram","Porque fez sol","Porque secou"],e:"Causa: a chuva forte."},
+ {q:"Leia: 'O sapo pulou na lagoa: tchibum!' A palavra 'tchibum' imita:",o:["O som do sapo caindo na água","O canto do sapo","Uma risada","Um trovão"],e:"É uma onomatopeia."},
+ {q:"Leia: 'A raposa não alcançou as uvas e disse: — Estão verdes!' Por que ela disse isso?",o:["Para disfarçar que não conseguiu pegar","Porque as uvas eram azuis","Porque estava com sono","Porque ganhou as uvas"],e:"Moral: desdenhar do que não se consegue."},
+ {q:"Leia: 'Querida vovó, estou com saudade. Na escola aprendi a fazer pipas! Um beijo, Bia.' Quem escreveu?",o:["Bia","A vovó","A professora","Não diz"],e:"Quem assina a carta é Bia."},
+ {q:"Leia: 'Querida vovó, estou com saudade. Na escola aprendi a fazer pipas! Um beijo, Bia.' O que Bia aprendeu?",o:["A fazer pipas","A cozinhar","A nadar","A dirigir"],e:"Está na carta."},
+ {q:"Leia: 'Antes de comer, lave as mãos com água e sabão por 20 segundos.' Por quanto tempo devemos lavar as mãos?",o:["20 segundos","2 segundos","20 minutos","1 hora"],e:"O texto instrucional dá o tempo."},
+ {q:"Leia: 'Tiago acordou, olhou pela janela e viu tudo branco. Pegou o casaco e as luvas.' Como estava o tempo?",o:["Muito frio, com neve","Muito quente","Com sol forte","Com vento morno"],e:"Tudo branco, casaco e luvas: neve e frio."},
+ {q:"Leia: 'O beija-flor bate as asas tão rápido que nem dá para ver.' O que o texto destaca?",o:["A rapidez das asas","A cor das penas","O tamanho do ninho","O canto"],e:"O texto fala da velocidade."},
+ {q:"Leia: 'Atenção! Sábado tem mutirão para limpar a praça. Participe!' Esse texto quer:",o:["Convidar as pessoas a participar","Contar uma lenda","Ensinar uma receita","Fazer uma pergunta de prova"],e:"É um anúncio ou cartaz de campanha."},
+ {q:"Leia: 'Era uma vez um rei que só comia doces...' Esse começo é típico de:",o:["Conto","Notícia","Receita","Bilhete"],e:"'Era uma vez' abre contos."},
+ {q:"Leia: 'Cão: animal mamífero, doméstico, que late.' Esse texto é um:",o:["Verbete","Bilhete","Poema","Diário"],e:"Explica o significado de uma palavra."},
+ {q:"Leia: 'Querido diário, hoje ganhei uma bicicleta azul!' Qual é a cor da bicicleta?",o:["Azul","Vermelha","Verde","Amarela"],e:"Leitura atenta: azul."}
+],
+};
+/* desafios montáveis: palavra embaralhada (monte) e ordem alfabética */
+const MONTE = [
+ ["FOCA","Personagem do poema que come farofa com filé"],["RAPOSA","Ela não alcançou as uvas"],["BILHETE","Recado curto com destinatário e remetente"],
+ ["SEREIA","Metade mulher, metade peixe"],["PIPOCA","Estoura na panela"],["CARTA","Tem saudação, mensagem e despedida"],["FORMIGA","Trabalhou o verão inteiro"],
+ ["CIGARRA","Cantou o verão inteiro"],["ZEBRA","Animal listrado"],["GOLFINHO","Animal do mar muito inteligente"],["CURUPIRA","Protetor das matas"],
+ ["LEBRE","Perdeu a corrida para a tartaruga"],["JACARÉ","Réptil com muitos dentes"],["POEMA","Texto com versos"],["FÁBULA","História com moral"],
+ ["RECEITA","Tem ingredientes e modo de preparo"],["NOTÍCIA","Conta um fato que aconteceu"],["BRUXA","Mexe o caldeirão"],["ERVILHA","Estava embaixo dos colchões"],
+ ["SORVETE","Doce gelado"],["ARARA","Ave azul do Pantanal"],["CISNE","Ave de pescoço comprido"],["MEL","Feito pelas abelhas"],["BOLO","Vai ao forno com farinha e ovos"],
+ ["TIRINHA","Quadrinhos curtos"],["VERBETE","Explica uma palavra no dicionário"],["LENDA","História antiga do povo"],["DIÁRIO","Onde contamos nosso dia"]
+];
+const ORDEM = [
+ ["ABELHA","BOLO","CASA","DADO"],["FOCA","GATO","PATO","RATO"],["ARARA","CISNE","LEÃO","ZEBRA"],["BALÃO","FADA","MALA","SAPO"],
+ ["CARTA","FÁBULA","POEMA","RECEITA"],["BRUXA","JACARÉ","LOBO","SEREIA"],["AMIGO","ESCOLA","LIVRO","TINTA"],["BANANA","CENOURA","MILHO","UVA"],
+ ["CAMA","CAPA","COPO","CUBO"],["MACACO","MALA","MEL","MOLA"],["PATO","PEIXE","PIPOCA","PULGA"],["GALO","GATO","GELO","GOTA"]
+];
+
+/* ================= Batalha Naval das Palavras ================= */
+const CATS=[
+ {k:"ort",L:"A",nome:"Ortografia",ic:"✏️",cor:"#FF8A5B"},
+ {k:"sil",L:"B",nome:"Sílabas",ic:"✂️",cor:"#FFC857"},
+ {k:"rim",L:"C",nome:"Rimas e sons",ic:"🎵",cor:"#7BD389"},
+ {k:"gen",L:"D",nome:"Gêneros textuais",ic:"📜",cor:"#5BC0EB"},
+ {k:"gra",L:"E",nome:"Gramática",ic:"🧩",cor:"#C3A2F2"},
+ {k:"pon",L:"F",nome:"Pontuação",ic:"❗",cor:"#F78FB3"},
+ {k:"lei",L:"G",nome:"Leitura",ic:"📖",cor:"#4ECDC4"},
+ {k:"des",L:"H",nome:"Desafio relâmpago",ic:"⚡",cor:"#F9F871"}
+];
+const SHIPWORDS=[
+ ["MEL","Doce feito pelas abelhas"],["FOCA","A gulosa do poema que come farofa com filé"],["LOBO","Uiva para a lua e aparece em duas fábulas do livro"],["LEÃO","Foi salvo por um ratinho"],["RATO","Roeu a roupa do rei de Roma"],["BOLO","Receita com farinha, ovos e forno"],
+ ["BRUXA","Mexe o caldeirão"],["CARTA","Tem saudação, mensagem e despedida"],["POEMA","Texto com versos e rimas"],["ZEBRA","Animal de listras"],["LEBRE","Dormiu e perdeu a corrida"],["CISNE","Ave elegante de pescoço comprido"],["ARARA","Ave azul do Pantanal"],["LENDA","História antiga do folclore"],
+ ["RAPOSA","Não alcançou as uvas"],["SEREIA","Metade mulher, metade peixe"],["PIPOCA","Estoura na panela"],["FÁBULA","História de bichos com moral"],["JACARÉ","Réptil de boca enorme que vive nos rios"],["DIÁRIO","Onde contamos o nosso dia"],["SOLUÇO","Hic! Hic!"],
+ ["BILHETE","Recado curto"],["FORMIGA","Trabalhou o verão inteiro"],["CIGARRA","Cantou o verão inteiro"],["ERVILHA","A princesa sentiu embaixo dos colchões"],["SORVETE","Doce gelado"],["NOTÍCIA","Informa um fato real"],["GUARANÁ","Fruto de uma lenda indígena"],["TIRINHA","Quadrinhos curtos"],["VERBETE","Explica uma palavra no dicionário"],
+ ["GOLFINHO","Animal do mar muito esperto"],["CURUPIRA","Protetor das matas, de pés virados"],["FANTASMA","Assombração que dá medo"],["UIRAPURU","Pássaro de canto lindo da Amazônia"]
+];
+const SPECIALS=[{t:"tesouro",em:"💎",n:2},{t:"bussola",em:"🧭",n:2},{t:"tempestade",em:"🌪️",n:2}];
+const TEAMS=[["Tubarões","🦈"],["Golfinhos","🐬"],["Polvos","🐙"],["Baleias","🐋"],["Tartarugas","🐢"],["Cavalos-marinhos","🐠"]];
+const PTS={acerto:5,fogo:10,afundou:15,tesouro:15,tempestade:5,palpiteLetra:5,palpiteBonus:15,erroPalpite:5};
+const LS="batalha-naval-palavras-v1", LSU="batalha-naval-palavras-usados";
+const N=8, COLS="ABCDEFGH";
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const LC=["#E4572E","#2E86AB","#3BB273","#8E44AD"];
+
+/* ---------- estado ---------- */
+let setup={n:4,names:TEAMS.map(t=>t[0]),time:0,read:true};
+let S=null, Q=null, hist=[], muted=false, timerId=null;
+let USED=new Set();try{USED=new Set(JSON.parse(localStorage.getItem(LSU)||"[]"));}catch(e){}
+function saveUsed(){try{localStorage.setItem(LSU,JSON.stringify([...USED]));}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(LS)||"null");}catch(e){return null;}}
+function clearSave(){try{localStorage.removeItem(LS);}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();}
+
+/* ---------- som e voz ---------- */
+let ac=null;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();}
+function tone(f,d=.12,type="triangle",vol=.07,delay=0){if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+delay;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02);}
+function noise(d=.5,vol=.25,lp=900){if(muted||!ac)return;const len=ac.sampleRate*d,b=ac.createBuffer(1,len,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=lp;const g=ac.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();}
+const sOk=()=>[523,659,784].forEach((f,i)=>tone(f,.16,"triangle",.07,i*.09));
+const sBad=()=>{tone(300,.25,"sawtooth",.04);tone(220,.3,"sawtooth",.04,.16);};
+const sSplash=()=>noise(.6,.22,1800);
+const sBoom=()=>{noise(.9,.5,400);tone(90,.5,"sine",.15);};
+const sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,"triangle",.08,i*.11));
+const sTick=()=>tone(1200,.03,"square",.03);
+const canSpeak=()=>{try{return "speechSynthesis" in window;}catch(e){return false;}};
+const SYM={"?":"ponto de interrogação","!":"ponto de exclamação",".":"ponto-final",",":"vírgula",":":"dois-pontos","—":"travessão"};
+function spoken(t){t=String(t);if(SYM[t.trim()])return SYM[t.trim()];
+  return t.replace(/__/g," lacuna ").replace(/\(—\)/g,"").replace(/\(,\)/g,"").replace(/\(\.\)/g,"").replace(/\(:\)/g,"").replace(/\(~\)/g,"").replace(/\(\^\)/g,"").replace(/[“”]/g,"").replace(/—/g,", ").replace(/\s+-\s*$/,"");}
+function speak(parts){if(!canSpeak()||muted)return;try{speechSynthesis.cancel();const v=speechSynthesis.getVoices();const voice=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang));(Array.isArray(parts)?parts:[parts]).forEach(p=>{if(!p)return;const u=new SpeechSynthesisUtterance(p);u.lang="pt-BR";u.rate=.9;if(voice)u.voice=voice;speechSynthesis.speak(u);});}catch(e){}}
+function hush(){try{if(canSpeak())speechSynthesis.cancel();}catch(e){}}
+
+/* ---------- mapa do mar ---------- */
+function makeSea(){
+  for(let tries=0;tries<800;tries++){
+    const strict=tries<500;
+    const byLen=l=>SHIPWORDS.filter(w=>[...w[0]].length===l);
+    const plan=[pick([7,8]),6,5,5,pick([3,4])];
+    const used=new Set(), words=plan.map(l=>{let w;do{w=pick(byLen(l));}while(used.has(w[0]));used.add(w[0]);return w;});
+    const occ=Array(N*N).fill(-1), ships=[]; let ok=true;
+    for(const [wi,w] of words.entries()){
+      const L=[...w[0]]; let placed=false;
+      for(let a=0;a<200&&!placed;a++){
+        const hor=Math.random()<.5, r=Math.floor(Math.random()*(hor?N:N-L.length+1)), c=Math.floor(Math.random()*(hor?N-L.length+1:N));
+        const cells=L.map((_,k)=>hor?r*N+c+k:(r+k)*N+c);
+        const bad=cells.some(i=>{if(occ[i]>=0)return true;if(!strict)return false;const rr=Math.floor(i/N),cc=i%N;return [[1,0],[-1,0],[0,1],[0,-1]].some(([dr,dc])=>{const r2=rr+dr,c2=cc+dc;return r2>=0&&r2<N&&c2>=0&&c2<N&&occ[r2*N+c2]>=0;});});
+        if(bad)continue;
+        cells.forEach((i,k)=>occ[i]=wi);ships.push({w:w[0],letters:L,clue:w[1],cells,hit:L.map(()=>false),sunk:false,by:null});placed=true;
+      }
+      if(!placed){ok=false;break;}
+    }
+    if(!ok)continue;
+    const cells=Array.from({length:N*N},(_,i)=>occ[i]>=0?{t:"ship",s:occ[i],k:ships[occ[i]].cells.indexOf(i),open:false}:{t:"water",open:false});
+    const free=shuffle(cells.map((c,i)=>c.t==="water"?i:-1).filter(i=>i>=0));
+    for(const sp of SPECIALS)for(let k=0;k<sp.n;k++)cells[free.pop()]={t:sp.t,open:false};
+    return {cells,ships};
+  }
+}
+
+/* ---------- desafios ---------- */
+function nextQ(cat){
+  if(cat==="des"){
+    const fleet=new Set(S.ships.map(s=>s.w));
+    const pool=[...MONTE.map((m,i)=>({id:"m-"+i,t:"monte",w:m[0],clue:m[1]})).filter(x=>!fleet.has(x.w)),...ORDEM.map((o,i)=>({id:"o-"+i,t:"ordem",ws:o}))];
+    return freshFrom(pool);
+  }
+  return freshFrom(BANK[cat].map((q,i)=>({id:cat+"-"+i,t:"mc",...q})));
+}
+function freshFrom(pool){
+  let free=pool.filter(x=>!USED.has(x.id));
+  if(!free.length){pool.forEach(x=>USED.delete(x.id));free=pool;}
+  const q=pick(free);USED.add(q.id);saveUsed();return q;
+}
+
+/* ---------- abertura ---------- */
+function renderSetup(){
+  stopTimer();hush();
+  const saved=load();
+  app.innerHTML=`
+  <div class="setup">
+    <div class="hero">
+      <div class="eyebrow">3º ano · Língua Portuguesa · Livro do Estudante, Volumes 1 a 4</div>
+      <h1>Batalha Naval <span>das Palavras</span></h1>
+      <p>Cinco navios inimigos estão escondidos no mar. Cada navio carrega uma <b>palavra secreta</b>, uma letra em cada casa. Para disparar o canhão, a equipe escolhe uma casa e precisa vencer o desafio de Língua Portuguesa daquela coluna. A cada letra descoberta, fica mais fácil adivinhar a palavra e afundar o navio de uma vez!</p>
+      <div class="legend">${CATS.map(c=>`<div class="lg"><b style="background:${c.cor}">${c.L}</b><span>${c.ic} ${c.nome}</span></div>`).join("")}</div>
+      <div class="rules"><b>Pontos</b>
+        <ul style="margin:.3em 0 0;padding-left:1.2em">
+          <li>Acertou o desafio: +${PTS.acerto} e o canhão dispara.</li>
+          <li>Fogo no navio: +${PTS.fogo} e a letra aparece. Afundou o navio: +${PTS.afundou}.</li>
+          <li>💎 Tesouro: +${PTS.tesouro} · 🧭 Bússola: mostra uma letra escondida · 🌪️ Tempestade: −${PTS.tempestade}.</li>
+          <li>Palpite: na sua vez, a equipe pode tentar adivinhar a palavra de um navio. Acertou: +${PTS.palpiteBonus} e +${PTS.palpiteLetra} por letra escondida. Errou: −${PTS.erroPalpite}.</li>
+        </ul></div>
+    </div>
+    <div class="form">
+      ${saved&&saved.teams?`<div class="saved"><span><b>Tem uma batalha salva</b><br><span class="hint">${saved.teams.map(t=>esc(t.name)+" "+t.score).join(" · ")}</span></span><button class="btn" id="resume" type="button">Continuar</button></div>`:""}
+      <div><div class="row"><h2 style="flex:1">1. Equipes</h2><label class="hint" for="n">Quantas?</label>
+        <select id="n">${[2,3,4,5,6].map(k=>`<option ${k===setup.n?"selected":""}>${k}</option>`).join("")}</select></div>
+        <div class="teams" style="margin-top:10px">${Array.from({length:setup.n},(_,i)=>`<input type="text" id="t${i}" maxlength="24" aria-label="Nome da equipe ${i+1}" value="${esc(setup.names[i]||"Equipe "+(i+1))}">`).join("")}</div></div>
+      <div class="row"><h2 style="flex:1">2. Tempo para responder</h2>
+        <select id="time">${[[0,"Sem cronômetro"],[30,"30 s"],[45,"45 s"],[60,"60 s"],[90,"90 s"]].map(([v,l])=>`<option value="${v}" ${v===setup.time?"selected":""}>${l}</option>`).join("")}</select></div>
+      ${canSpeak()?`<label class="switch"><input type="checkbox" id="read" ${setup.read?"checked":""}><span>Ler o desafio e as alternativas em voz alta</span></label>`:""}
+      <p class="hint" style="margin:0">Cada partida sorteia um mar novo, com navios e palavras diferentes. Os desafios não se repetem até acabarem todos.</p>
+      <button class="btn" id="start" type="button" style="align-self:flex-start;font-size:1.25rem;padding:14px 30px">⚓ Começar a batalha</button>
+    </div>
+  </div>`;
+  const keep=()=>{for(let i=0;i<setup.n;i++){const el=document.getElementById("t"+i);if(el)setup.names[i]=el.value;}};
+  document.getElementById("n").onchange=e=>{keep();setup.n=+e.target.value;renderSetup();};
+  document.getElementById("time").onchange=e=>{setup.time=+e.target.value;};
+  const rd=document.getElementById("read");if(rd)rd.onchange=e=>{setup.read=e.target.checked;};
+  document.getElementById("start").onclick=()=>{keep();audio();newGame();};
+  const r=document.getElementById("resume");if(r)r.onclick=()=>{audio();S=saved;hist=[];renderGame();};
+}
+function newGame(teams){
+  const sea=makeSea();
+  S={teams:teams||Array.from({length:setup.n},(_,i)=>({name:(setup.names[i]||"").trim()||("Equipe "+(i+1)),em:TEAMS[i][1],score:0})),
+     turn:0,time:setup.time,read:setup.read,cells:sea.cells,ships:sea.ships,msg:"",pick:null};
+  hist=[];save();renderGame();
+  say(`Começou a batalha! Vez da equipe ${S.teams[0].name}. Escolham uma casa do mar.`);
+}
+function say(t){if(S&&S.read)speak(t);}
+
+/* ---------- tabuleiro ---------- */
+const cellName=i=>COLS[i%N]+(Math.floor(i/N)+1);
+function cellHTML(c,i){
+  if(!c.open)return `<button class="cell${S.pick===i?" pick":""}" data-i="${i}" type="button" aria-label="Casa ${cellName(i)}"><span class="co">${cellName(i)}</span></button>`;
+  if(c.t==="water")return `<div class="cell water" data-i="${i}" aria-label="${cellName(i)}: água"></div>`;
+  if(c.t==="ship"){const sh=S.ships[c.s];return `<div class="cell hit ${sh.sunk?"sunk":""}" data-i="${i}"><span class="lt">${esc(sh.letters[c.k])}</span>${sh.sunk?"":`<span class="fx">🔥</span>`}</div>`;}
+  const sp=SPECIALS.find(x=>x.t===c.t);return `<div class="cell spec" data-i="${i}" title="${c.t}">${sp.em}</div>`;
+}
+function renderGame(){
+  stopTimer();
+  const t=S.teams[S.turn];
+  const left=S.ships.filter(s=>!s.sunk).length;
+  app.innerHTML=`
+  <div class="top"><h1>⚓ Batalha Naval <span>das Palavras</span></h1>
+    <button class="btn sec sm" id="mute" type="button">${muted?"🔇 Som desligado":"🔊 Som ligado"}</button>
+    <button class="btn sec sm" id="undo" type="button" ${hist.length?"":"disabled"}>↩ Desfazer</button>
+    <button class="btn sec sm" id="end" type="button">🏁 Encerrar</button>
+    <button class="btn sec sm" id="menu" type="button">Início</button></div>
+  <div class="game">
+    <div>
+      <div class="board"><div class="grid">
+        <div></div>${CATS.map(c=>`<div class="ch" style="background:${c.cor}" title="${c.nome}"><b>${c.L}</b><small>${c.ic} ${c.nome}</small></div>`).join("")}
+        ${Array.from({length:N},(_,r)=>`<div class="rh">${r+1}</div>`+Array.from({length:N},(_,c)=>cellHTML(S.cells[r*N+c],r*N+c)).join("")).join("")}
+      </div></div>
+      <p class="msg" id="msg">${S.msg?esc(S.msg):`Vez de <b style="color:var(--brass)">${esc(t.name)}</b>: escolham uma casa (letra da coluna + número da linha).`}</p>
+    </div>
+    <div class="side">
+      <div class="panel"><h3>Equipes</h3>
+        ${S.teams.map((x,i)=>`<div class="team ${i===S.turn?"on":""}"><span class="em">${x.em}</span><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}</span>
+          <span class="adj"><button type="button" data-adj="${i}" data-v="-5" aria-label="Tirar 5 pontos de ${esc(x.name)}">−5</button><button type="button" data-adj="${i}" data-v="5" aria-label="Dar 5 pontos para ${esc(x.name)}">+5</button></span></div>`).join("")}
+        <div class="tools" style="margin-top:8px"><button class="btn sec sm" id="pass" type="button">Passar a vez</button></div>
+      </div>
+      <div class="panel"><h3>Navios inimigos <span class="hint">${left} no mar</span></h3>
+        <p class="hint" style="margin:0 0 8px">Para dar um palpite, toque no navio.</p>
+        ${S.ships.map((s,i)=>`<button class="ship ${s.sunk?"sunk":""}" type="button" data-ship="${i}" ${s.sunk?"disabled":""}>
+          <span class="slots">${s.letters.map((l,k)=>`<span class="sl ${s.hit[k]||s.sunk?"on":""}">${s.hit[k]||s.sunk?esc(l):""}</span>`).join("")}</span>
+          <span class="cl">${s.sunk?`<span class="by">Afundado por ${esc(S.teams[s.by]?.name||"")}</span> · `:""}Dica: ${esc(s.clue)} · ${s.letters.length} letras</span></button>`).join("")}
+      </div>
+    </div>
+  </div>`;
+  app.querySelectorAll("button.cell").forEach(b=>b.onclick=()=>{audio();openCell(+b.dataset.i);});
+  app.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{snap();const tm=S.teams[+b.dataset.adj];tm.score=Math.max(0,tm.score+ +b.dataset.v);save();renderGame();});
+  app.querySelectorAll("[data-ship]").forEach(b=>b.onclick=()=>{audio();openGuess(+b.dataset.ship);});
+  document.getElementById("pass").onclick=()=>{snap();nextTurn("A vez passou.");};
+  document.getElementById("mute").onclick=()=>{muted=!muted;if(muted)hush();renderGame();};
+  document.getElementById("undo").onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();renderGame();};
+  document.getElementById("end").onclick=()=>confirmBox("Encerrar a batalha e ver o pódio?","Encerrar",()=>renderEnd());
+  document.getElementById("menu").onclick=()=>confirmBox("Voltar ao início? A batalha fica salva.","Voltar",()=>renderSetup());
+}
+function nextTurn(msg){
+  S.turn=(S.turn+1)%S.teams.length;S.pick=null;
+  S.msg=(msg?msg+" ":"")+`Agora é a vez de ${S.teams[S.turn].name}.`;
+  save();renderGame();say(S.msg);
+}
+function confirmBox(text,yes,fn){
+  const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:520px"><div class="cardb center"><p class="qt" style="font-size:1.5rem">${esc(text)}</p><div class="acts" style="justify-content:center"><button class="btn" id="cy" type="button">${esc(yes)}</button><button class="btn sec" id="cn" type="button">Cancelar</button></div></div></div>`;
+  document.body.appendChild(m);m.querySelector("#cn").onclick=()=>m.remove();m.querySelector("#cy").onclick=()=>{m.remove();fn();};
+}
+
+/* ---------- desafio da casa ---------- */
+function openCell(i){
+  const cat=CATS[i%N];S.pick=i;S.msg="";save();
+  Q={i,cat,q:nextQ(cat.k),done:false};
+  if(Q.q.t==="mc"){Q.opts=shuffle(Q.q.o);Q.ai=Q.opts.indexOf(Q.q.o[0]);}
+  if(Q.q.t==="monte"){Q.tiles=[...Q.q.w];let sh;do{sh=shuffle(Q.tiles.map((l,k)=>k));}while(Q.tiles.length>1&&sh.every((v,k)=>v===k));Q.order=sh;Q.picked=[];}
+  if(Q.q.t==="ordem"){Q.order=shuffle(Q.q.ws.map((w,k)=>k));Q.picked=[];}
+  renderGame();showQ();
+}
+function qHead(){const t=S.teams[S.turn];return `<div class="cardh" style="background:${Q.cat.cor}"><span class="tag">${Q.cat.ic} ${Q.cat.L} · ${Q.cat.nome} — casa ${cellName(Q.i)}</span><span class="who">${t.em} ${esc(t.name)}</span><span class="timer" id="tm"></span></div>`;}
+function showQ(){
+  let m=document.querySelector(".modal");if(!m){m=document.createElement("div");m.className="modal";document.body.appendChild(m);}
+  const q=Q.q;let body="";
+  if(q.t==="mc"){
+    body=`<p class="qt">${esc(q.q)}</p><div class="opts">${Q.opts.map((o,k)=>{let cls="";if(Q.done){if(k===Q.ai)cls="ok";else if(k===Q.ch)cls="no";}
+      return `<button class="opt ${cls}" type="button" data-k="${k}" ${Q.done?"disabled":""}><span class="L" style="background:${LC[k]}">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`;}).join("")}</div>`;
+  } else if(q.t==="monte"){
+    const full=Q.picked.length===Q.tiles.length, st=Q.done?(Q.right?"ok":"no"):"";
+    body=`<p class="qt">Monte a palavra! Toquem nas letras na ordem certa.</p><div class="clue">💡 ${esc(q.clue)}</div>
+      <div class="answer ${st}">${Q.tiles.map((_,k)=>`<span class="sl">${Q.picked[k]!==undefined?esc(Q.tiles[Q.picked[k]]):""}</span>`).join("")}</div>
+      <div class="tiles">${Q.order.map(k=>`<button class="tile" type="button" data-t="${k}" ${Q.picked.includes(k)||Q.done?"disabled":""}>${esc(Q.tiles[k])}</button>`).join("")}</div>
+      ${Q.done?"":`<div class="acts" style="justify-content:center"><button class="btn sec sm" id="del" type="button" ${Q.picked.length?"":"disabled"}>⌫ Apagar</button></div>`}`;
+    if(full&&!Q.done){}
+  } else {
+    body=`<p class="qt">Ordem alfabética! Toquem nas palavras de A até Z.</p>
+      <div class="words">${Q.order.map(k=>{const pos=Q.picked.indexOf(k);let cls="";if(Q.done)cls=(pos===k)?"ok":"no";
+        return `<button class="word ${cls}" type="button" data-w="${k}" ${pos>=0||Q.done?"disabled":""}>${esc(q.ws[k])}${pos>=0?`<span class="n">${pos+1}</span>`:""}</button>`;}).join("")}</div>
+      ${Q.done?"":`<div class="acts" style="justify-content:center"><button class="btn sec sm" id="del" type="button" ${Q.picked.length?"":"disabled"}>⌫ Apagar</button></div>`}`;
+  }
+  let fb="";
+  if(Q.done){
+    const ans=q.t==="mc"?q.o[0]:q.t==="monte"?q.w:q.ws.join(", ");
+    fb=`<div class="fb ${Q.right?"ok":"no"}"><b>${Q.right?"Acertou! Canhão carregado! 🎯":"Ops! O canhão falhou. 💨"}</b>${Q.right?"":`Resposta certa: <b style="display:inline;font-size:1.1rem">${esc(ans)}</b>. `}${q.e?esc(q.e):""}</div>
+      <div class="acts">${Q.right?`<button class="btn red" id="fire" type="button" style="font-size:1.25rem">💥 Disparar na casa ${cellName(Q.i)}!</button>`:`<button class="btn" id="next" type="button">Passar a vez</button>`}<button class="btn sec" id="say" type="button">🔊 Ouvir</button></div>`;
+  } else fb=`<div class="acts"><button class="btn sec" id="say" type="button">🔊 Ouvir</button><button class="btn sec" id="cancel" type="button">Escolher outra casa</button></div>`;
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${qHead()}<div class="cardb">${body}${fb}</div></div>`;
+  m.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answerMC(+b.dataset.k));
+  m.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{sTick();Q.picked.push(+b.dataset.t);if(Q.picked.length===Q.tiles.length){const w=Q.picked.map(k=>Q.tiles[k]).join("");finish(w===q.w);}else showQ();});
+  m.querySelectorAll(".word").forEach(b=>b.onclick=()=>{sTick();Q.picked.push(+b.dataset.w);if(Q.picked.length===q.ws.length){finish(Q.picked.every((k,p)=>k===p));}else showQ();});
+  const del=m.querySelector("#del");if(del)del.onclick=()=>{Q.picked.pop();showQ();};
+  const sy=m.querySelector("#say");if(sy)sy.onclick=()=>speak(readParts());
+  const cn=m.querySelector("#cancel");if(cn)cn.onclick=()=>{stopTimer();hush();Q=null;m.remove();S.pick=null;save();renderGame();};
+  const nx=m.querySelector("#next");if(nx)nx.onclick=()=>{hush();m.remove();Q=null;nextTurn("Que pena! O tiro não saiu.");};
+  const fi=m.querySelector("#fire");if(fi)fi.onclick=()=>{hush();m.remove();fire();};
+  if(!Q.shown){Q.shown=true;if(S.read)speak(readParts());if(S.time)startTimer(S.time);}
+}
+function readParts(){
+  const q=Q.q;
+  if(q.t==="mc")return [spoken(q.q),...Q.opts.map((o,k)=>`${"ABCD"[k]}: ${spoken(o)}.`)];
+  if(q.t==="monte")return ["Monte a palavra. Dica: "+q.clue];
+  return ["Ordem alfabética. Coloquem as palavras de A até Z: "+Q.order.map(k=>q.ws[k]).join(", ")];
+}
+function answerMC(k){if(Q.done)return;Q.ch=k;finish(k===Q.ai);}
+function finish(right){
+  stopTimer();Q.done=true;Q.right=right;snap();
+  if(right){S.teams[S.turn].score+=PTS.acerto;sOk();say("Acertou! Podem disparar.");}
+  else{sBad();say("Que pena, não foi dessa vez.");}
+  save();renderGame();showQ();
+}
+function fire(){
+  const i=Q.i, c=S.cells[i], t=S.teams[S.turn];Q=null;
+  c.open=true;S.pick=null;let big="",em="",line="",keep=false;
+  if(c.t==="water"){sSplash();em="🌊";big="Água!";line="O tiro caiu no mar.";}
+  else if(c.t==="ship"){
+    const sh=S.ships[c.s];sh.hit[c.k]=true;t.score+=PTS.fogo;sBoom();em="💥";big="Fogo!";line=`Acertaram um navio! A letra ${sh.letters[c.k]} apareceu. +${PTS.fogo}`;
+    if(sh.hit.every(Boolean)){sh.sunk=true;sh.by=S.turn;t.score+=PTS.afundou;big="Afundou!";em="🚢💥";line=`A palavra era ${sh.w}! +${PTS.fogo} e +${PTS.afundou} de bônus.`;}
+  } else if(c.t==="tesouro"){t.score+=PTS.tesouro;sWin();em="💎";big="Tesouro!";line=`Encontraram um baú de tesouro! +${PTS.tesouro}`;}
+  else if(c.t==="bussola"){sOk();em="🧭";big="Bússola!";
+    const hidden=[];S.ships.forEach((s,si)=>{if(!s.sunk)s.hit.forEach((h,k)=>{if(!h)hidden.push([si,k]);});});
+    if(hidden.length){const [si,k]=pick(hidden);const s=S.ships[si];s.hit[k]=true;S.cells[s.cells[k]].open=true;
+      line=`A bússola mostrou a letra ${s.letters[k]} na casa ${cellName(s.cells[k])}!`;
+      if(s.hit.every(Boolean)){s.sunk=true;s.by=S.turn;t.score+=PTS.afundou;line+=` E o navio ${s.w} afundou! +${PTS.afundou}`;}}
+    else line="Todos os navios já foram descobertos.";}
+  else if(c.t==="tempestade"){sBad();em="🌪️";big="Tempestade!";const lost=Math.min(PTS.tempestade,t.score);t.score-=lost;line=`O barco balançou: −${lost}.`;}
+  save();
+  const allSunk=S.ships.every(s=>s.sunk);
+  const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:640px"><div class="cardb center"><div class="bigem">${em}</div><div class="bigres">${big}</div><p class="qt" style="font-size:1.5rem;margin-bottom:6px">${esc(line)}</p><p class="hint" style="color:#47657a">Casa ${cellName(i)} · ${esc(t.name)}</p><div class="acts" style="justify-content:center"><button class="btn" id="ok" type="button">${allSunk?"Ver o pódio 🏆":"Continuar"}</button></div></div></div>`;
+  document.body.appendChild(m);renderGame();
+  const cel=app.querySelector(`.cell[data-i="${i}"]`);if(cel)cel.classList.add("boom");
+  say(big+" "+line);
+  m.querySelector("#ok").onclick=()=>{m.remove();hush();if(allSunk)renderEnd();else nextTurn();};
+}
+
+/* ---------- palpite ---------- */
+function openGuess(si){
+  const s=S.ships[si],t=S.teams[S.turn];if(s.sunk)return;
+  const m=document.createElement("div");m.className="modal";
+  const draw=(reveal)=>{m.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:760px"><div class="cardh" style="background:var(--brass)"><span class="tag">🎯 Palpite da palavra</span><span class="who">${t.em} ${esc(t.name)}</span></div>
+    <div class="cardb"><p class="qt">Qual é a palavra secreta deste navio?</p><div class="clue">💡 ${esc(s.clue)} · ${s.letters.length} letras</div>
+    <div class="answer">${s.letters.map((l,k)=>`<span class="sl" style="${s.hit[k]?"":"color:#9c6c12"}">${s.hit[k]||reveal?esc(l):"?"}</span>`).join("")}</div>
+    <p class="hint" style="color:#47657a;text-align:center">A equipe fala a palavra em voz alta. A professora confere.</p>
+    <div class="acts" style="justify-content:center"><button class="btn go" id="gy" type="button">✔ Acertaram</button><button class="btn red" id="gn" type="button">✘ Erraram</button><button class="btn sec" id="gc" type="button">Cancelar</button></div></div></div>`;
+    m.querySelector("#gc").onclick=()=>{m.remove();hush();};
+    m.querySelector("#gy").onclick=()=>{snap();const hidden=s.hit.filter(h=>!h).length;s.hit=s.hit.map(()=>true);s.cells.forEach(ci=>S.cells[ci].open=true);s.sunk=true;s.by=S.turn;const pts=PTS.palpiteBonus+PTS.palpiteLetra*hidden;t.score+=pts;save();sBoom();sWin();m.remove();
+      const allSunk=S.ships.every(x=>x.sunk);const r=document.createElement("div");r.className="modal";
+      r.innerHTML=`<div class="card" style="max-width:640px"><div class="cardb center"><div class="bigem">🚢💥</div><div class="bigres">${esc(s.w)}!</div><p class="qt" style="font-size:1.5rem">Navio afundado com o palpite! +${pts} pontos.</p><div class="acts" style="justify-content:center"><button class="btn" id="ok" type="button">${allSunk?"Ver o pódio 🏆":"Continuar"}</button></div></div></div>`;
+      document.body.appendChild(r);renderGame();say(`${s.w}! Navio afundado. Mais ${pts} pontos.`);
+      r.querySelector("#ok").onclick=()=>{r.remove();hush();if(allSunk)renderEnd();else nextTurn();};};
+    m.querySelector("#gn").onclick=()=>{snap();const lost=Math.min(PTS.erroPalpite,t.score);t.score-=lost;save();sBad();m.remove();nextTurn(`Palpite errado: −${lost}.`);};
+  };
+  document.body.appendChild(m);draw(false);say(`Palpite da equipe ${t.name}. Dica: ${s.clue}. ${s.letters.length} letras.`);
+}
+
+/* ---------- cronômetro ---------- */
+function startTimer(sec){stopTimer();let left=sec;const upd=()=>{const el=document.getElementById("tm");if(el)el.textContent=left;};upd();
+  timerId=setInterval(()=>{left--;upd();if(left<=5&&left>0)sTick();if(left<=0){stopTimer();tone(440,.6,"square",.06);const el=document.getElementById("tm");if(el)el.textContent="⏰";}},1000);}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+
+/* ---------- fim ---------- */
+function renderEnd(){
+  stopTimer();hush();document.querySelectorAll(".modal").forEach(x=>x.remove());
+  const rank=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const sunk=S.ships.filter(s=>s.sunk).length;
+  app.innerHTML=`<div class="center" style="padding-top:20px"><div class="eyebrow">Fim da batalha</div><h1 style="font-size:clamp(2.2rem,5vw,3.8rem);margin:.2em 0">🏆 ${esc(rank[0].name)} venceu!</h1>
+    <p class="hint" style="font-size:1.05rem">${sunk} de ${S.ships.length} navios afundados. Palavras secretas: ${S.ships.map(s=>`<b style="color:var(--sand)">${esc(s.w)}</b>`).join(", ")}.</p>
+    <div class="podium">${rank.map((t,k)=>`<div class="pod" style="padding-bottom:${k===0?46:k===1?30:16}px"><div class="p">${k+1}º</div><div style="font-size:2rem">${t.em}</div><div class="n">${esc(t.name)}</div><div class="s">${t.score}</div></div>`).join("")}</div>
+    <div class="row" style="justify-content:center"><button class="btn" id="again" type="button">⚓ Nova batalha com as mesmas equipes</button><button class="btn sec" id="menu" type="button">Início</button></div></div>`;
+  sWin();confetti();say(`Fim da batalha! A equipe ${rank[0].name} venceu com ${rank[0].score} pontos.`);
+  document.getElementById("again").onclick=()=>newGame(S.teams.map(t=>({...t,score:0})));
+  document.getElementById("menu").onclick=()=>{clearSave();renderSetup();};
+  clearSave();
+}
+function confetti(){
+  const cv=document.getElementById("confetti"),ctx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const P=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,v:2+Math.random()*4,r:4+Math.random()*6,c:pick(["#F2B33D","#FF6B5B","#3DDC97","#5BC0EB","#F78FB3","#FFFDF6"]),a:Math.random()*6}));
+  let f=0;(function step(){ctx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a+f/20);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.6);});f++;if(f<260)requestAnimationFrame(step);else ctx.clearRect(0,0,cv.width,cv.height);})();
+}
+document.addEventListener("keydown",e=>{if(!Q||Q.done||Q.q.t!=="mc")return;const k="abcd".indexOf(e.key.toLowerCase());if(k>=0&&k<Q.opts.length)answerMC(k);});
+try{if(canSpeak())speechSynthesis.getVoices();}catch(e){}
+window.__bn={S:()=>S,setS:x=>{S=x;},makeSea,BANK,MONTE,ORDEM};
+renderSetup();
+
+</script>
+
+</body>
+</html>
