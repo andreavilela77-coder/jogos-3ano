@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Passa ou Repassa do 3º ano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#130C3B; --bg2:#22126B; --ink:#FFFFFF; --soft:#C9C2FF; --card:#2A1A7A;
+  --A:#FFC531; --Ad:#C9930A; --B:#2EC4FF; --Bd:#1189BF; --pink:#FF4FA3; --ok:#3EE08A; --no:#FF5A5A;
+  --disp:"Bowlby One","Arial Black","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Verdana",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(70% 60% at 50% -10%,#5B2BD6 0%,rgba(91,43,214,0) 70%),repeating-conic-gradient(from 0deg at 50% 120%,#1B1150 0 6deg,#160D44 6deg 12deg) fixed,var(--bg);color:var(--ink);font-family:var(--body);font-weight:800;font-size:17px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.4}
+.wrap{max-width:1440px;margin:0 auto;padding-block:14px 26px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.5px}
+.hint{color:var(--soft);font-size:.93rem;font-weight:700}
+.btn{font-family:var(--disp);font-size:1.1rem;padding:12px 22px;border-radius:16px;background:#fff;color:var(--bg);box-shadow:0 5px 0 #9C95D9;transition:transform .08s;letter-spacing:.5px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #9C95D9}
+.btn.sm{font-family:var(--body);font-weight:900;font-size:.92rem;padding:8px 14px;border-radius:12px;box-shadow:0 3px 0 #9C95D9}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.btn.A{background:var(--A);color:#2B1B00;box-shadow:0 5px 0 var(--Ad)}
+.btn.B{background:var(--B);color:#00263A;box-shadow:0 5px 0 var(--Bd)}
+.btn.ok{background:var(--ok);color:#00341A;box-shadow:0 5px 0 #1E9D58}
+.btn.no{background:var(--no);color:#fff;box-shadow:0 5px 0 #B42F2F}
+.btn.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #B12A6E}
+/* abertura */
+.setup{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.logo{font-family:var(--disp);font-size:clamp(2.8rem,7vw,5.6rem);line-height:.92;text-shadow:0 6px 0 #0A0626}
+.logo .p1{color:var(--A)}.logo .p2{color:#fff;font-size:.55em;display:block;margin:.15em 0}.logo .p3{color:var(--B)}
+.rules{margin-top:16px;display:grid;gap:10px}
+.rules div{background:rgba(255,255,255,.07);border-radius:16px;padding:10px 14px;display:flex;gap:12px;align-items:flex-start}
+.rules b.i{font-size:1.6rem;line-height:1;flex:none}
+.form{background:var(--card);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.form h2{font-size:1.15rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],select{font:inherit;font-weight:900;background:#1A0F52;color:#fff;border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 12px}
+.tnames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tnames input{width:100%}
+.tnames input.a{border-color:var(--A)}.tnames input.b{border-color:var(--B)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;gap:8px;align-items:center;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08);cursor:pointer}
+.chip input{width:19px;height:19px;accent-color:var(--A)}
+.saved{background:rgba(255,197,49,.14);border:2px solid var(--A);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+/* palco */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:12px}
+.podium{border-radius:22px;padding:12px 16px;display:flex;gap:12px;align-items:center;position:relative;overflow:hidden;min-width:0}
+.podium.a{background:linear-gradient(135deg,#FFD45E,#F2A900);color:#2B1B00}
+.podium.b{background:linear-gradient(135deg,#6FD8FF,#1E9BE0);color:#00263A;flex-direction:row-reverse;text-align:right}
+.podium .nm{font-family:var(--disp);font-size:clamp(1.2rem,2.4vw,1.9rem);line-height:1.05;flex:1;min-width:0;overflow-wrap:break-word}
+.podium .pts{font-family:var(--disp);font-size:clamp(2.2rem,5vw,3.8rem);line-height:1;min-width:2ch;text-align:center}
+.podium.turn{box-shadow:0 0 0 5px #fff,0 0 40px rgba(255,255,255,.55)}
+.podium .adj{display:flex;flex-direction:column;gap:4px}
+.podium .adj button{background:rgba(0,0,0,.15);border-radius:8px;font-size:.8rem;padding:2px 8px}
+.pie{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.pie span{font-size:5rem;animation:splat 1.6s ease-out forwards}
+@keyframes splat{0%{transform:translateY(-140%) scale(.6) rotate(-30deg);opacity:1}35%{transform:translateY(0) scale(1.4) rotate(0)}60%{transform:scale(2.6);opacity:.95;filter:blur(0)}100%{transform:scale(3.4);opacity:0;filter:blur(3px)}}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:150px}
+.round{font-family:var(--disp);font-size:1rem;color:var(--soft);text-align:center}
+.val{font-family:var(--disp);font-size:2.2rem;color:#fff;background:var(--pink);border-radius:16px;padding:2px 16px;box-shadow:0 4px 0 #B12A6E}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.card{background:#fff;color:#1A1040;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden}
+.ch{display:flex;gap:10px;align-items:center;padding:12px 20px;flex-wrap:wrap}
+.ch .sub{font-family:var(--disp);font-size:1.05rem;color:#fff;padding:4px 14px;border-radius:999px}
+.ch .st{flex:1;font-weight:900;color:#5B5191;min-width:0}
+.ch .tm{font-family:var(--disp);font-size:1.8rem;min-width:2.2ch;text-align:right}
+.cb{padding:4px 26px 24px}
+.qt{font-family:var(--body);font-weight:900;font-size:clamp(1.6rem,3.4vw,2.8rem);line-height:1.15;margin:6px 0 16px}
+.ans{background:#F1EEFF;border-radius:18px;padding:14px 18px;font-size:clamp(1.3rem,2.6vw,2rem);font-weight:900}
+.ans small{display:block;font-size:.95rem;color:#5B5191;font-weight:800}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:6px}
+.big .btn{font-size:clamp(1.3rem,2.8vw,2.2rem);padding:18px 14px;border-radius:20px}
+.who{font-family:var(--disp);font-size:clamp(1.2rem,2.4vw,1.8rem);text-align:center;margin:4px 0 12px}
+.who.a{color:#B87F00}.who.b{color:#0F80B5}
+.res{border-radius:18px;padding:14px 18px;margin-top:14px;font-size:1.2rem}
+.res.ok{background:#DDFBEA}.res.no{background:#FFE2E2}.res.tie{background:#F1EEFF}
+.res b.t{font-family:var(--disp);font-weight:400;font-size:1.6rem;display:block}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.acts .btn.ghost{background:#EDE9FF;color:#1A1040;box-shadow:inset 0 0 0 2px #D5CEFF}
+.prova{background:linear-gradient(135deg,#FF4FA3,#8B3DFF);color:#fff}
+.prova .qt{font-family:var(--disp);font-weight:400}
+.flow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
+.flow span{font-family:var(--disp);font-size:.85rem;padding:4px 12px;border-radius:999px;background:#EDE9FF;color:#8D84C2}
+.flow span.on{background:var(--pink);color:#fff}
+.end{text-align:center;padding-top:16px}
+.end .cup{font-size:clamp(4rem,12vw,8rem);line-height:1}
+.end h1{font-size:clamp(2.2rem,6vw,4.4rem);margin:.15em 0}
+.scores{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.scores .s{border-radius:20px;padding:14px 26px;min-width:200px}
+.scores .s b{display:block;font-family:var(--disp);font-size:3rem;line-height:1.1}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (max-width:920px){ .setup{grid-template-columns:1fr} }
+@media (max-width:680px){ .stage{grid-template-columns:1fr} .podium.b{flex-direction:row;text-align:left} .big,.tnames{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+<link rel="icon" href="icone.svg">
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+/* Passa ou Repassa – 3º ano. Perguntas de resposta aberta: a equipe responde em voz alta.
+   q: pergunta · a: resposta · x: explicação curta (opcional) */
+const PR = {
+c: [
+ {q:"Qual é o nome da estrela que ilumina a Terra durante o dia?",a:"O Sol"},
+ {q:"Qual astro gira em volta da Terra e brilha porque reflete a luz do Sol?",a:"A Lua"},
+ {q:"Quantos planetas tem o Sistema Solar?",a:"Oito"},
+ {q:"Qual é o maior planeta do Sistema Solar?",a:"Júpiter"},
+ {q:"Como se chama o movimento da Terra em torno de si mesma, que forma o dia e a noite?",a:"Rotação"},
+ {q:"Como se chama o movimento da Terra em volta do Sol, que dura um ano?",a:"Translação"},
+ {q:"Qual é a camada da Terra onde nós vivemos?",a:"A crosta"},
+ {q:"Qual é a camada de ar que envolve a Terra?",a:"A atmosfera"},
+ {q:"Qual aparelho usamos para observar os astros de perto?",a:"O telescópio (ou a luneta)"},
+ {q:"Diga o nome de uma das quatro estações do ano.",a:"Primavera, verão, outono ou inverno"},
+ {q:"Qual tipo de solo é escuro e cheio de restos de plantas, ótimo para plantar?",a:"Solo humoso"},
+ {q:"Qual tipo de solo tem muita areia e deixa a água passar rápido?",a:"Solo arenoso"},
+ {q:"Como se chama o desgaste do solo causado pela chuva e pelo vento?",a:"Erosão"},
+ {q:"Qual animal cava túneis e deixa a terra fofinha?",a:"A minhoca"},
+ {q:"Diga um animal doméstico.",a:"Ex.: cachorro, gato, vaca, galinha, cavalo"},
+ {q:"Diga um animal silvestre que vive no Brasil.",a:"Ex.: onça-pintada, capivara, tamanduá, arara"},
+ {q:"Como chamamos o animal que come só plantas?",a:"Herbívoro"},
+ {q:"Como chamamos o animal que come plantas e outros animais?",a:"Onívoro"},
+ {q:"Animais com coluna vertebral são chamados de quê?",a:"Vertebrados"},
+ {q:"O que cobre o corpo das aves?",a:"Penas"},
+ {q:"Qual é o grupo de vertebrados que amamenta os filhotes?",a:"Mamíferos"},
+ {q:"Diga um animal invertebrado.",a:"Ex.: minhoca, aranha, borboleta, caranguejo, água-viva"},
+ {q:"Como se chamam os animais que nascem de ovos?",a:"Ovíparos"},
+ {q:"Quais são as fases da metamorfose da borboleta?",a:"Ovo, lagarta, pupa (crisálida) e borboleta"},
+ {q:"Qual é o nome do filhote do sapo?",a:"Girino"},
+ {q:"Em que parte do corpo fica a laringe, onde nasce a nossa voz?",a:"No pescoço"},
+ {q:"Em que unidade medimos a intensidade do som?",a:"Decibel (dB)"},
+ {q:"O som de um passarinho é agudo ou grave?",a:"Agudo"},
+ {q:"Diga um instrumento musical de sopro.",a:"Ex.: flauta, trompete, saxofone, tuba"},
+ {q:"Diga uma fonte natural de luz.",a:"Ex.: Sol, estrelas, relâmpago"},
+ {q:"Diga uma fonte artificial de luz.",a:"Ex.: lâmpada, vela, lanterna"},
+ {q:"Um material que não deixa a luz passar, como a madeira, é chamado de quê?",a:"Opaco"},
+ {q:"O que se forma quando a luz do Sol passa pelas gotinhas de chuva?",a:"O arco-íris"},
+ {q:"Qual objeto reflete a luz e mostra a nossa imagem?",a:"O espelho"},
+ {q:"Como se chama o excesso de luz artificial que esconde as estrelas da cidade?",a:"Poluição luminosa"},
+ {q:"O canguru carrega o filhote numa bolsa. Como se chamam esses animais?",a:"Marsupiais"}
+],
+g: [
+ {q:"A maior parte da água do planeta é doce ou salgada?",a:"Salgada"},
+ {q:"De onde vem a maior parte da energia elétrica do Brasil?",a:"Das usinas hidrelétricas"},
+ {q:"Diga uma atitude para economizar água em casa.",a:"Ex.: fechar a torneira ao escovar os dentes, tomar banho rápido"},
+ {q:"Quais são as cores das lixeiras de papel, plástico, vidro e metal?",a:"Azul, vermelha, verde e amarela"},
+ {q:"Qual é a diferença entre lixão e aterro sanitário?",a:"No aterro o lixo é tratado e o solo é protegido; no lixão o lixo fica a céu aberto"},
+ {q:"Como se chama transformar restos de comida e folhas em adubo?",a:"Compostagem"},
+ {q:"Diga um dos Rs da sustentabilidade.",a:"Ex.: reduzir, reutilizar, reciclar, recusar, repensar"},
+ {q:"Qual meio de transporte polui menos: carro ou bicicleta?",a:"Bicicleta"},
+ {q:"Como se chama a mata que fica na beira dos rios e os protege?",a:"Mata ciliar"},
+ {q:"Qual é o grande rio que atravessa o estado de São Paulo e tem nome indígena que significa “rio grande”?",a:"Rio Tietê"},
+ {q:"Um bairro com muitas lojas e serviços é chamado de bairro o quê?",a:"Comercial"},
+ {q:"Como se chama o desenho simples de um lugar visto de cima, com legenda?",a:"Croqui (ou planta)"},
+ {q:"Qual representação da Terra tem o formato de uma bola?",a:"O globo terrestre"},
+ {q:"Ver um lugar de cima e de lado, como do alto de um morro, é qual visão?",a:"Visão oblíqua"},
+ {q:"Uma paisagem com prédios, ruas e plantações é natural ou antrópica?",a:"Antrópica"},
+ {q:"Diga um elemento natural da paisagem.",a:"Ex.: rio, montanha, floresta, rocha"},
+ {q:"Qual povo trouxe a pizza para São Paulo?",a:"Os italianos"},
+ {q:"Qual bairro de São Paulo tem muitas lanternas e cultura japonesa?",a:"Liberdade"},
+ {q:"Qual cidade paulista é famosa pelas flores e pelos moinhos holandeses?",a:"Holambra"},
+ {q:"Em qual cidade acontece a Festa do Peão de Boiadeiro?",a:"Barretos"},
+ {q:"Como se chamam as comunidades formadas por descendentes de africanos que resistiram à escravidão?",a:"Quilombolas (comunidades quilombolas)"},
+ {q:"Quem vive à beira dos rios e tem a pesca como principal atividade?",a:"Os ribeirinhos"},
+ {q:"Diga um povo indígena que vive no estado de São Paulo.",a:"Ex.: Guarani, Kaingang, Terena, Krenak"},
+ {q:"Trabalho feito por muitas pessoas juntas, como na colheita, se chama…",a:"Mutirão"},
+ {q:"Matéria-prima que vem das plantas é de origem…",a:"Vegetal"},
+ {q:"O vidro é feito de areia. Essa matéria-prima é de origem…",a:"Mineral"},
+ {q:"Criar vacas, porcos e galinhas é qual atividade do campo?",a:"Pecuária"},
+ {q:"Plantar e colher alimentos é qual atividade do campo?",a:"Agricultura"},
+ {q:"Quem cria abelhas para produzir mel?",a:"O apicultor"},
+ {q:"Uma fruta que vai direto do pé para a mesa é um alimento…",a:"In natura"},
+ {q:"De qual fruto vem o chocolate?",a:"Do cacau"},
+ {q:"Como se chama o processo que aquece e resfria o leite para eliminar bactérias?",a:"Pasteurização"},
+ {q:"Diga um profissional que trabalha na indústria.",a:"Ex.: operador de máquinas, engenheiro de alimentos"},
+ {q:"Diga uma mudança na paisagem causada pela natureza.",a:"Ex.: enchente, deslizamento, onda forte, árvore que cresce sozinha"},
+ {q:"O samba e a capoeira têm origem em qual cultura?",a:"Africana (afro-brasileira)"},
+ {q:"Comprar só o necessário e evitar desperdício é chamado de consumo…",a:"Consciente"}
+],
+h: [
+ {q:"Em que ano os portugueses chegaram ao Brasil?",a:"1500"},
+ {q:"Quem já vivia no Brasil antes da chegada dos portugueses?",a:"Os povos indígenas"},
+ {q:"Qual foi a primeira vila (cidade) do Brasil?",a:"São Vicente"},
+ {q:"Em que dia e mês é o aniversário da cidade de São Paulo?",a:"25 de janeiro"},
+ {q:"Quais padres fundaram a cidade de São Paulo?",a:"José de Anchieta e Manoel da Nóbrega"},
+ {q:"Qual lugar marca o ponto onde São Paulo começou?",a:"O Pátio do Colégio"},
+ {q:"Quem administra o município, junto com os vereadores?",a:"O prefeito"},
+ {q:"Como se chama a parte do município com plantações e sítios?",a:"Área rural"},
+ {q:"Qual planta, que vinha nas fazendas, trouxe riqueza a São Paulo e foi levada de trem até o porto de Santos?",a:"O café"},
+ {q:"Quem chega de outro país para morar no Brasil é chamado de…",a:"Imigrante"},
+ {q:"Diga uma comida de origem indígena.",a:"Ex.: mandioca, pipoca, tapioca"},
+ {q:"Diga uma comida de origem africana.",a:"Ex.: acarajé, vatapá, bobó de camarão"},
+ {q:"Quem foi o líder do Quilombo dos Palmares?",a:"Zumbi"},
+ {q:"Em que dia se comemora o Dia da Consciência Negra?",a:"20 de novembro"},
+ {q:"Qual lei, de 1888, formalizou a libertação dos escravizados?",a:"Lei Áurea"},
+ {q:"Quem proclamou a Independência do Brasil?",a:"Dom Pedro I"},
+ {q:"Em que data foi a Independência do Brasil?",a:"7 de setembro de 1822"},
+ {q:"Qual museu de São Paulo celebra a Independência?",a:"Museu do Ipiranga (Museu Paulista)"},
+ {q:"Diga um patrimônio imaterial do Brasil.",a:"Ex.: capoeira, jongo, Fandango Caiçara, ofício das baianas de acarajé"},
+ {q:"Diga um patrimônio material de São Paulo.",a:"Ex.: Theatro Municipal, Estação da Luz, Mercadão, Catedral da Sé"},
+ {q:"Qual ginasta brasileira é a maior medalhista olímpica do país?",a:"Rebeca Andrade"},
+ {q:"Em que ano as mulheres brasileiras conquistaram o direito de votar?",a:"1932"},
+ {q:"Qual transporte sobre trilhos, puxado por burros e depois elétrico, existiu em São Paulo antes do metrô?",a:"O bonde"},
+ {q:"Os primeiros filmes de cinema tinham som?",a:"Não, eram mudos"},
+ {q:"Diga um espaço público de lazer.",a:"Ex.: praça, parque, calçada"},
+ {q:"Antigamente, o trabalho no campo era feito com as mãos e com a ajuda de…",a:"Animais"},
+ {q:"Como se chama uma construção que homenageia uma pessoa ou fato, como uma estátua?",a:"Monumento"},
+ {q:"Como se chama a lembrança que um grupo inteiro compartilha, como o Carnaval?",a:"Memória coletiva"},
+ {q:"Quem vota os nomes das ruas da cidade?",a:"Os vereadores"},
+ {q:"Diga uma palavra de origem indígena.",a:"Ex.: tatu, Paraná, guaraná, jabuti"},
+ {q:"Quantos países tem o continente africano?",a:"54"},
+ {q:"Qual instituto cuida dos patrimônios culturais do Brasil?",a:"Iphan"},
+ {q:"Quem foi a primeira mulher a reger uma orquestra no Brasil?",a:"Chiquinha Gonzaga"},
+ {q:"Antes das cidades, os grupos que mudavam de lugar em busca de alimento eram chamados de…",a:"Nômades"},
+ {q:"Qual movimento ia para o interior buscar ouro e capturar indígenas, partindo de São Paulo?",a:"As bandeiras (bandeirantes)"},
+ {q:"Qual festa tradicional de São Luiz do Paraitinga é patrimônio cultural?",a:"Festa do Divino"}
+],
+p: [
+ {q:"Soletre a palavra CARRO.",a:"C-A-R-R-O"},
+ {q:"Soletre a palavra PÁSSARO.",a:"P-Á-S-S-A-R-O"},
+ {q:"Soletre a palavra GALINHA.",a:"G-A-L-I-N-H-A"},
+ {q:"Soletre a palavra CABEÇA.",a:"C-A-B-E-Ç-A"},
+ {q:"Soletre a palavra QUEIJO.",a:"Q-U-E-I-J-O"},
+ {q:"Soletre a palavra CAMPO.",a:"C-A-M-P-O"},
+ {q:"Quantas sílabas tem a palavra BORBOLETA?",a:"4: bor-bo-le-ta"},
+ {q:"Quantas sílabas tem a palavra JACARÉ?",a:"3: ja-ca-ré"},
+ {q:"Diga uma palavra que rime com PANELA.",a:"Ex.: janela, canela, Gabriela"},
+ {q:"Diga uma palavra que rime com MÃO.",a:"Ex.: pão, chão, feijão, limão"},
+ {q:"Diga o contrário (antônimo) de ALTO.",a:"Baixo"},
+ {q:"Diga o contrário (antônimo) de ABRIR.",a:"Fechar"},
+ {q:"Diga uma palavra com o mesmo sentido (sinônimo) de BONITO.",a:"Ex.: belo, lindo"},
+ {q:"Qual é o plural de PÃO?",a:"Pães"},
+ {q:"Qual é o feminino de CAVALO?",a:"Égua"},
+ {q:"Qual é o diminutivo de GATO?",a:"Gatinho"},
+ {q:"Qual é o aumentativo de CARRO?",a:"Carrão"},
+ {q:"Diga um verbo, uma palavra de ação.",a:"Ex.: correr, pular, ler, brincar"},
+ {q:"Na frase “A menina feliz pulou”, qual palavra é o adjetivo?",a:"Feliz"},
+ {q:"Qual sinal usamos no final de uma pergunta?",a:"Ponto de interrogação"},
+ {q:"Que sinal indica a fala de um personagem no diálogo?",a:"Travessão"},
+ {q:"Como se chama o texto curto para dar um recado, com destinatário e remetente?",a:"Bilhete"},
+ {q:"Que texto tem ingredientes e modo de preparo?",a:"Receita"},
+ {q:"Que história tem animais que falam e uma moral no final?",a:"Fábula"},
+ {q:"Na fábula, quem trabalhou o verão inteiro: a formiga ou a cigarra?",a:"A formiga"},
+ {q:"Qual personagem do folclore tem os pés virados para trás?",a:"O Curupira"},
+ {q:"Diga um trava-língua.",a:"Ex.: O rato roeu a roupa do rei de Roma"},
+ {q:"Qual texto do dicionário explica o significado de uma palavra?",a:"Verbete"},
+ {q:"Coloque em ordem alfabética: UVA, BOLA, MESA.",a:"Bola, mesa, uva"},
+ {q:"Que palavra se forma juntando as sílabas PE + TE + CA?",a:"Peteca"},
+ {q:"Tire a primeira sílaba de SAPATO. Que palavra sobra?",a:"Pato"},
+ {q:"Qual letra usamos antes de P e B: M ou N?",a:"M"},
+ {q:"Qual é a sílaba mais forte (tônica) da palavra CAFÉ?",a:"FÉ"},
+ {q:"Diga uma onomatopeia, uma palavra que imita um som.",a:"Ex.: au-au, tique-taque, atchim, miau"},
+ {q:"Toda frase começa com letra…",a:"Maiúscula"},
+ {q:"Nome de pessoa, como Maria, é substantivo comum ou próprio?",a:"Próprio"}
+],
+m: [
+ {q:"Quanto é 8 + 7?",a:"15"},
+ {q:"Quanto é 25 + 25?",a:"50"},
+ {q:"Quanto é 100 − 40?",a:"60"},
+ {q:"Quanto é 6 × 4?",a:"24"},
+ {q:"Quanto é 7 × 3?",a:"21"},
+ {q:"Quanto é 9 × 5?",a:"45"},
+ {q:"Qual é o dobro de 18?",a:"36"},
+ {q:"Qual é a metade de 50?",a:"25"},
+ {q:"Qual é o triplo de 7?",a:"21"},
+ {q:"Dividindo 20 balas igualmente entre 4 crianças, quantas balas cada uma ganha?",a:"5"},
+ {q:"Quantos dias tem uma semana?",a:"7"},
+ {q:"Quantos meses tem um ano?",a:"12"},
+ {q:"Quantos minutos tem uma hora?",a:"60"},
+ {q:"Quantos centímetros tem 1 metro?",a:"100"},
+ {q:"Quantos gramas tem 1 quilograma?",a:"1 000"},
+ {q:"Uma dúzia de ovos tem quantos ovos?",a:"12"},
+ {q:"Meia dúzia é quanto?",a:"6"},
+ {q:"Qual número vem logo depois de 999?",a:"1 000"},
+ {q:"Qual número vem logo antes de 400?",a:"399"},
+ {q:"No número 352, qual algarismo está na casa das centenas?",a:"3"},
+ {q:"Conte de 5 em 5 a partir de 20: 20, 25, 30… qual é o próximo?",a:"35"},
+ {q:"Quantos lados tem um triângulo?",a:"3"},
+ {q:"Qual figura plana tem 4 lados iguais?",a:"Quadrado"},
+ {q:"Uma bola de futebol lembra qual sólido geométrico?",a:"Esfera"},
+ {q:"Uma caixa de sapatos lembra qual sólido geométrico?",a:"Paralelepípedo (bloco retangular)"},
+ {q:"Quantas faces tem um cubo?",a:"6"},
+ {q:"Tenho 2 notas de 10 reais e 1 de 5 reais. Quantos reais eu tenho?",a:"25 reais"},
+ {q:"Um lanche custa 7 reais. Paguei com 10. Quanto recebi de troco?",a:"3 reais"},
+ {q:"Quantas moedas de 50 centavos formam 1 real?",a:"2"},
+ {q:"Pedro tinha 15 figurinhas e ganhou 8. Com quantas ficou?",a:"23"},
+ {q:"Ana tinha 30 balas e deu 12. Quantas sobraram?",a:"18"},
+ {q:"Em 3 caixas há 5 lápis em cada uma. Quantos lápis ao todo?",a:"15"},
+ {q:"São 9 horas. Que horas serão daqui a 3 horas?",a:"12 horas (meio-dia)"},
+ {q:"Qual é maior: 509 ou 590?",a:"590"},
+ {q:"Escreva por extenso: 120.",a:"Cento e vinte"},
+ {q:"Num saco há 5 bolas azuis e 1 vermelha. Sorteando uma, qual cor é mais provável sair?",a:"Azul"}
+]};
+/* Provas relâmpago: as duas equipes disputam ao mesmo tempo. A professora escolhe quem venceu. */
+const PROVAS = [
+ "Falem 5 animais vertebrados em 20 segundos!",
+ "Falem 5 animais invertebrados em 20 segundos!",
+ "Falem 4 instrumentos musicais e digam se são de corda, sopro ou percussão!",
+ "Contem de 2 em 2, de 0 até 30, sem errar!",
+ "Falem a tabuada do 5 até 5 × 10!",
+ "Falem 5 palavras que rimam com “ÃO” em 20 segundos!",
+ "Falem os 8 planetas do Sistema Solar!",
+ "Falem os meses do ano, em ordem, sem errar!",
+ "Mímica: um aluno imita uma profissão do campo e a equipe adivinha!",
+ "Mímica: um aluno imita um animal e a equipe diz se ele é vertebrado ou invertebrado!",
+ "Falem 5 frutas em ordem alfabética!",
+ "Falem 3 fontes de luz naturais e 3 artificiais!",
+ "Falem 4 gêneros textuais que estudamos!",
+ "Falem 5 comidas que vieram de outros povos (indígenas, africanos, italianos, japoneses…)!",
+ "Falem 4 materiais recicláveis e a cor da lixeira de cada um!",
+ "Soletrem a palavra BORBOLETA, cada aluno fala uma letra!",
+ "Contem de 10 em 10 até 200!",
+ "Falem 5 palavras com NH!",
+ "Falem 3 patrimônios culturais do Brasil!",
+ "Façam com o corpo a metamorfose da borboleta: ovo, lagarta, pupa e borboleta!"
+];
+
+/* ================= Passa ou Repassa do 3º ano ================= */
+const SUBJ={m:{nm:"Matemática",ic:"🔢",cor:"#E89B00"},c:{nm:"Ciências",ic:"🔬",cor:"#21A65B"},g:{nm:"Geografia",ic:"🌎",cor:"#1E8FD6"},h:{nm:"História",ic:"🏛️",cor:"#E0612F"},p:{nm:"Língua Portuguesa",ic:"📚",cor:"#8B3DFF"}};
+const LS="passa-repassa-3ano-v1", LSU="passa-repassa-3ano-usadas";
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let setup={names:["Equipe Amarela","Equipe Azul"],subj:["m","c","g","h","p"],total:15,mode:"buzz",time:0,provas:true,voice:true};
+let S=null,hist=[],muted=false,timerId=null,ac=null;
+try{const x=JSON.parse(localStorage.getItem(LS)||"null");if(x){if(x.setup)setup=Object.assign(setup,x.setup);if(x.S&&!x.S.over)S=x.S;}}catch(e){}
+let USED=new Set();try{USED=new Set(JSON.parse(localStorage.getItem(LSU)||"[]"));}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({setup,S}));}catch(e){}};
+const saveUsed=()=>{try{localStorage.setItem(LSU,JSON.stringify([...USED]));}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();};
+
+/* ---------- som e voz ---------- */
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();}
+function tone(f,d=.14,type="square",v=.05,delay=0){if(muted||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+delay;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.03);}catch(e){}}
+const sBuzz=()=>{tone(220,.35,"sawtooth",.07);tone(330,.35,"square",.04);};
+const sPass=()=>{tone(700,.1,"triangle",.07);tone(500,.12,"triangle",.07,.1);};
+const sOk=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.15,"triangle",.07,i*.08));
+const sNo=()=>{tone(300,.2,"sawtooth",.05);tone(200,.35,"sawtooth",.05,.18);};
+const sSplat=()=>{if(muted||!ac)return;try{const len=ac.sampleRate*.4,b=ac.createBuffer(1,len,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<len;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=.35;s.connect(g);g.connect(ac.destination);s.start(ac.currentTime+.5);}catch(e){}};
+const sTick=()=>tone(1100,.04,"square",.03);
+const sFan=()=>[392,392,523,659,784].forEach((f,i)=>tone(f,.18,"triangle",.07,i*.12));
+const canSpeak=()=>{try{return "speechSynthesis" in window;}catch(e){return false;}};
+function speak(parts){if(!setup.voice||muted||!canSpeak())return;try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices();const v=vs.find(x=>/pt[-_]BR/i.test(x.lang))||vs.find(x=>/^pt/i.test(x.lang));(Array.isArray(parts)?parts:[parts]).forEach(p=>{const t=String(p).replace(/[“”]/g,"").replace(/−/g," menos ").replace(/×/g," vezes ").replace(/(\d) (\d{3})/g,"$1$2").replace(/\bdB\b/g,"decibéis");if(!t.trim())return;const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.95;if(v)u.voice=v;speechSynthesis.speak(u);});}catch(e){}}
+function hush(){try{if(canSpeak())speechSynthesis.cancel();}catch(e){}}
+
+/* ---------- perguntas ---------- */
+function pickQ(){
+  const s=rnd(S.subj);const pool=PR[s].map((q,i)=>({...q,s,id:s+"-"+i}));
+  let free=pool.filter(q=>!USED.has(q.id));if(!free.length){pool.forEach(q=>USED.delete(q.id));free=pool;}
+  const q=rnd(free);USED.add(q.id);saveUsed();return q;
+}
+function pickProva(){
+  const pool=PROVAS.map((t,i)=>({t,id:"pv-"+i}));let free=pool.filter(p=>!USED.has(p.id));if(!free.length){pool.forEach(p=>USED.delete(p.id));free=pool;}
+  const p=rnd(free);USED.add(p.id);saveUsed();return p.t;
+}
+const value=()=>{const r=Math.ceil(S.n/ (S.total/3));return r<=1?10:r===2?20:30;};
+const roundName=()=>{const v=value();return v===10?"1ª rodada":v===20?"2ª rodada":"Rodada final";};
+
+/* ---------- abertura ---------- */
+function renderSetup(){
+  stopTimer();hush();
+  app.innerHTML=`<div class="setup">
+    <div>
+      <div class="logo"><span class="p1">PASSA</span><span class="p2">OU</span><span class="p3">REPASSA</span></div>
+      <p class="hint" style="font-size:1.05rem;margin-top:10px">3º ano · Matemática, Ciências, Geografia, História e Língua Portuguesa · perguntas novas, de resposta falada</p>
+      <div class="rules">
+        <div><b class="i">🔔</b><span>A pergunta aparece. Quem <b>bater primeiro</b> (palma, mão na mesa ou campainha) fica com ela.</span></div>
+        <div><b class="i">🤔</b><span>A equipe escolhe: <b>responde</b> ou <b>passa</b> para a outra. A outra pode responder ou <b>repassa</b> de volta. Depois do repassa, tem que responder!</span></div>
+        <div><b class="i">🥧</b><span>Acertou: a equipe ganha os pontos. Errou: os pontos vão para a outra equipe… e lá vem <b>torta na cara</b>!</span></div>
+        <div><b class="i">⚡</b><span>A cada 5 perguntas tem uma <b>prova relâmpago</b>. As perguntas valem 10, depois 20 e, na rodada final, 30 pontos.</span></div>
+      </div>
+    </div>
+    <div class="form">
+      ${S?`<div class="saved"><span><b>Tem uma partida em andamento</b><br><span class="hint">${esc(S.teams[0].name)} ${S.teams[0].score} × ${S.teams[1].score} ${esc(S.teams[1].name)}</span></span><button class="btn A sm" id="resume" type="button">Continuar</button></div>`:""}
+      <div><h2>1. As duas equipes</h2><div class="tnames" style="margin-top:8px"><input class="a" type="text" id="ta" maxlength="22" aria-label="Nome da equipe amarela" value="${esc(setup.names[0])}"><input class="b" type="text" id="tb" maxlength="22" aria-label="Nome da equipe azul" value="${esc(setup.names[1])}"></div></div>
+      <div><h2>2. Matérias</h2><div class="chips" style="margin-top:8px">${Object.entries(SUBJ).map(([k,v])=>`<label class="chip"><input type="checkbox" data-s="${k}" ${setup.subj.includes(k)?"checked":""}>${v.ic} ${v.nm}</label>`).join("")}</div></div>
+      <div class="row"><h2 style="flex:1">3. Quantas perguntas?</h2><select id="total">${[9,12,15,21,30].map(v=>`<option ${v===setup.total?"selected":""}>${v}</option>`).join("")}</select></div>
+      <div class="row"><h2 style="flex:1">4. Quem fica com a pergunta?</h2><select id="mode"><option value="buzz" ${setup.mode==="buzz"?"selected":""}>Quem bater primeiro</option><option value="alt" ${setup.mode==="alt"?"selected":""}>Uma vez cada equipe</option></select></div>
+      <div class="row"><h2 style="flex:1">5. Tempo para responder</h2><select id="time">${[[0,"Sem cronômetro"],[10,"10 s"],[15,"15 s"],[20,"20 s"],[30,"30 s"]].map(([v,l])=>`<option value="${v}" ${v===setup.time?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="chips"><label class="chip"><input type="checkbox" id="provas" ${setup.provas?"checked":""}>⚡ Provas relâmpago</label>${canSpeak()?`<label class="chip"><input type="checkbox" id="voice" ${setup.voice?"checked":""}>🔊 Ler as perguntas em voz alta</label>`:""}</div>
+      <button class="btn pink" id="start" type="button" style="align-self:flex-start;font-size:1.45rem;padding:14px 30px">🎬 Começar o programa</button>
+    </div></div>`;
+  const keep=()=>{setup.names=[document.getElementById("ta").value,document.getElementById("tb").value];};
+  app.querySelectorAll("[data-s]").forEach(c=>c.onchange=()=>{const k=c.dataset.s;setup.subj=c.checked?[...new Set([...setup.subj,k])]:setup.subj.filter(x=>x!==k);if(!setup.subj.length){setup.subj=[k];c.checked=true;}save();});
+  document.getElementById("total").onchange=e=>{setup.total=+e.target.value;save();};
+  document.getElementById("mode").onchange=e=>{setup.mode=e.target.value;save();};
+  document.getElementById("time").onchange=e=>{setup.time=+e.target.value;save();};
+  document.getElementById("provas").onchange=e=>{setup.provas=e.target.checked;save();};
+  const vo=document.getElementById("voice");if(vo)vo.onchange=e=>{setup.voice=e.target.checked;save();};
+  document.getElementById("start").onclick=()=>{keep();audio();start();};
+  const r=document.getElementById("resume");if(r)r.onclick=()=>{audio();hist=[];render();};
+}
+function start(){
+  S={teams:setup.names.map((n,i)=>({name:(n||"").trim()||(i?"Equipe Azul":"Equipe Amarela"),score:0})),subj:setup.subj.slice(),total:setup.total,mode:setup.mode,time:setup.time,provas:setup.provas,n:0,turn:0,over:false};
+  hist=[];sFan();next();
+}
+function next(){
+  stopTimer();hush();
+  if(S.n>=S.total){finish();return;}
+  S.n++;
+  const isProva=S.provas&&S.n%5===0&&S.n<S.total;
+  if(isProva){S.cur={k:"prova",t:pickProva()};S.phase="prova";}
+  else{S.cur={k:"q",...pickQ()};S.stage=0;S.shown=false;
+    if(S.mode==="alt"){S.holder=S.turn;S.turn=1-S.turn;S.phase="choose";}else{S.holder=null;S.phase="buzz";}}
+  S.res=null;S.pie=null;save();render();
+  if(S.phase==="prova")speak(["Prova relâmpago! "+S.cur.t]);
+  else speak([S.cur.q]);
+}
+
+/* ---------- palco ---------- */
+function podium(i){
+  const t=S.teams[i];const cls=i?"b":"a";
+  return `<div class="podium ${cls} ${S.holder===i&&["choose","answer"].includes(S.phase)?"turn":""}"><span class="nm">${esc(t.name)}</span><span class="pts">${t.score}</span>
+    <span class="adj"><button type="button" data-adj="${i}:10" aria-label="Mais 10 para ${esc(t.name)}">+10</button><button type="button" data-adj="${i}:-10" aria-label="Menos 10 para ${esc(t.name)}">−10</button></span>
+    ${S.pie===i?`<div class="pie"><span>🥧</span></div>`:""}</div>`;
+}
+function render(){
+  if(S.over){renderEnd();return;}
+  const c=S.cur;
+  let card="";
+  if(c.k==="prova"){
+    card=`<div class="card prova"><div class="ch"><span class="sub" style="background:rgba(0,0,0,.25)">⚡ Prova relâmpago</span><span class="st" style="color:#fff">As duas equipes disputam ao mesmo tempo · vale ${value()} pontos</span></div>
+      <div class="cb"><p class="qt">${esc(c.t)}</p>
+      ${S.phase==="prova"?`<div class="big"><button class="btn A" type="button" data-pw="0">🏆 ${esc(S.teams[0].name)}</button><button class="btn B" type="button" data-pw="1">🏆 ${esc(S.teams[1].name)}</button></div>
+        <div class="acts"><button class="btn ghost" type="button" id="tie">Empate (ninguém ganha)</button></div>`:resHTML()}
+      </div></div>`;
+  } else {
+    const sj=SUBJ[c.s];const h=S.holder;const ht=h===null?null:S.teams[h];
+    let body=`<p class="qt">${esc(c.q)}</p>`;
+    const flow=`<div class="flow"><span class="${S.stage===0&&S.phase==="choose"?"on":""}">Responde ou passa?</span><span class="${S.stage===1?"on":""}">Responde ou repassa?</span><span class="${S.stage===2?"on":""}">Tem que responder!</span></div>`;
+    if(S.phase==="buzz"){
+      body+=`<p class="who" style="color:#5B5191">🔔 Quem bateu primeiro?</p><div class="big"><button class="btn A" type="button" data-buzz="0">${esc(S.teams[0].name)}</button><button class="btn B" type="button" data-buzz="1">${esc(S.teams[1].name)}</button></div>`;
+    } else if(S.phase==="choose"){
+      body+=flow+`<p class="who ${h?"b":"a"}">${esc(ht.name)}, ${S.stage===0?"vai responder ou passa?":"vai responder ou repassa?"}</p>
+        <div class="big"><button class="btn ok" type="button" id="resp">🙋 Responde</button><button class="btn pink" type="button" id="pass">${S.stage===0?"👉 PASSA":"👈 REPASSA"}</button></div>`;
+    } else if(S.phase==="answer"){
+      body+=flow+`<p class="who ${h?"b":"a"}">🎤 ${esc(ht.name)} responde!</p>
+        ${S.shown?`<div class="ans"><small>Resposta</small>${esc(c.a)}</div>`:""}
+        <div class="big" style="margin-top:12px"><button class="btn ok" type="button" id="right">✔ Acertou</button><button class="btn no" type="button" id="wrong">✘ Errou</button></div>
+        ${S.shown?"":`<div class="acts"><button class="btn ghost" type="button" id="show">👀 Mostrar a resposta</button></div>`}`;
+    } else if(S.phase==="result"){
+      body+=`<div class="ans"><small>Resposta</small>${esc(c.a)}${c.x?`<small style="margin-top:4px">${esc(c.x)}</small>`:""}</div>`+resHTML();
+    }
+    card=`<div class="card"><div class="ch"><span class="sub" style="background:${sj.cor}">${sj.ic} ${sj.nm}</span><span class="st">Pergunta ${S.n} de ${S.total}</span><span class="tm" id="tm"></span></div><div class="cb">${body}</div></div>`;
+  }
+  app.innerHTML=`<div class="stage">${podium(0)}
+    <div class="mid"><div class="round">${roundName()}</div><div class="val">${value()}</div><div class="hint">pontos</div>
+      <div class="tools"><button class="btn sm ghost" id="read" type="button">🔊</button><button class="btn sm ghost" id="mute" type="button">${muted?"🔇":"🔈"}</button><button class="btn sm ghost" id="undo" type="button" ${hist.length?"":"disabled"}>↩</button><button class="btn sm ghost" id="skip" type="button" title="Trocar a pergunta">🔄</button><button class="btn sm ghost" id="menu" type="button">Início</button></div></div>
+    ${podium(1)}</div>${card}`;
+  // eventos
+  app.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{snap();const [i,v]=b.dataset.adj.split(":").map(Number);S.teams[i].score=Math.max(0,S.teams[i].score+v);save();render();});
+  app.querySelectorAll("[data-buzz]").forEach(b=>b.onclick=()=>{snap();sBuzz();S.holder=+b.dataset.buzz;S.phase="choose";S.stage=0;save();render();speak(`${S.teams[S.holder].name}, responde ou passa?`);});
+  const resp=document.getElementById("resp");if(resp)resp.onclick=()=>{snap();S.phase="answer";save();render();startTimer();};
+  const pass=document.getElementById("pass");if(pass)pass.onclick=()=>{snap();sPass();S.holder=1-S.holder;S.stage++;
+    if(S.stage===2){S.phase="answer";save();render();speak(`Repassou! ${S.teams[S.holder].name} tem que responder!`);startTimer();}
+    else{save();render();speak(`Passou! ${S.teams[S.holder].name}, responde ou repassa?`);}};
+  const sh=document.getElementById("show");if(sh)sh.onclick=()=>{S.shown=true;save();render();};
+  const ri=document.getElementById("right");if(ri)ri.onclick=()=>judge(true);
+  const wr=document.getElementById("wrong");if(wr)wr.onclick=()=>judge(false);
+  app.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>prova(+b.dataset.pw));
+  const ti=document.getElementById("tie");if(ti)ti.onclick=()=>prova(null);
+  const nx=document.getElementById("next");if(nx)nx.onclick=()=>next();
+  document.getElementById("read").onclick=()=>{audio();if(c.k==="prova")speak(["Prova relâmpago! "+c.t]);else speak([c.q]);};
+  document.getElementById("mute").onclick=()=>{muted=!muted;if(muted)hush();render();};
+  document.getElementById("undo").onclick=()=>{if(!hist.length)return;stopTimer();S=JSON.parse(hist.pop());save();render();};
+  document.getElementById("skip").onclick=()=>{stopTimer();hush();S.n--;next();};
+  document.getElementById("menu").onclick=()=>{stopTimer();hush();renderSetup();};
+}
+function resHTML(){
+  const r=S.res;if(!r)return "";
+  return `<div class="res ${r.cls}"><b class="t">${esc(r.t)}</b>${esc(r.m)}</div>
+    <div class="acts"><button class="btn pink" type="button" id="next">${S.n>=S.total?"🏁 Ver o resultado":"Próxima pergunta ➜"}</button></div>`;
+}
+function judge(ok){
+  stopTimer();snap();const v=value(),h=S.holder,o=1-h,ht=S.teams[h],ot=S.teams[o];
+  if(ok){ht.score+=v;S.res={cls:"ok",t:`✔ ${ht.name} acertou!`,m:`Ganhou ${v} pontos.`};sOk();}
+  else{ot.score+=v;S.pie=h;S.res={cls:"no",t:`🥧 Torta na cara de ${ht.name}!`,m:`Errou… e os ${v} pontos vão para ${ot.name}.`};sNo();sSplat();}
+  S.phase="result";S.shown=true;save();render();speak([S.res.t,S.res.m,"A resposta é: "+S.cur.a]);
+}
+function prova(w){
+  snap();const v=value();
+  if(w===null){S.res={cls:"tie",t:"Empate!",m:"Ninguém ganhou pontos nesta prova."};sNo();}
+  else{S.teams[w].score+=v;S.pie=1-w;S.res={cls:"ok",t:`🏆 ${S.teams[w].name} venceu a prova!`,m:`Ganhou ${v} pontos. E a outra equipe leva torta!`};sOk();sSplat();}
+  S.phase="result";save();render();speak([S.res.t,S.res.m]);
+}
+function startTimer(){
+  stopTimer();if(!S.time)return;let left=S.time;const upd=()=>{const el=document.getElementById("tm");if(el)el.textContent=left>0?left:"⏰";};upd();
+  timerId=setInterval(()=>{left--;upd();if(left<=3&&left>0)sTick();if(left<=0){stopTimer();sBuzz();}},1000);
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+
+/* ---------- fim ---------- */
+function finish(){S.over=true;save();renderEnd();}
+function renderEnd(){
+  stopTimer();const [a,b]=S.teams;const tie=a.score===b.score;const w=a.score>b.score?0:1;const L=1-w;
+  app.innerHTML=`<div class="end"><div class="cup">${tie?"🤝":"🏆"}</div>
+    <h1>${tie?"Empate!":esc(S.teams[w].name)+" venceu!"}</h1>
+    <div class="scores"><div class="s podium a" style="display:block"><span>${esc(a.name)}</span><b>${a.score}</b>${!tie&&L===0?`<div class="pie"><span>🥧</span></div>`:""}</div><div class="s podium b" style="display:block;text-align:center"><span>${esc(b.name)}</span><b>${b.score}</b>${!tie&&L===1?`<div class="pie"><span>🥧</span></div>`:""}</div></div>
+    <p class="hint" style="font-size:1.1rem">${tie?"As duas equipes jogaram muito bem!":`Torta na cara final para ${esc(S.teams[L].name)}! 🥧`}</p>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn pink" id="again" type="button">🔁 Jogar de novo</button><button class="btn ghost" id="menu" type="button">Início</button></div></div>`;
+  sFan();if(!tie)sSplat();confetti();
+  speak(tie?"Empate! As duas equipes jogaram muito bem!":`${S.teams[w].name} venceu! Torta na cara final para ${S.teams[L].name}!`);
+  document.getElementById("again").onclick=()=>{setup.names=S.teams.map(t=>t.name);start();};
+  document.getElementById("menu").onclick=()=>{S=null;save();renderSetup();};
+}
+function confetti(){const cv=document.getElementById("fx"),ctx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const P=Array.from({length:180},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,v:2+Math.random()*4,r:5+Math.random()*6,c:rnd(["#FFC531","#2EC4FF","#FF4FA3","#3EE08A","#fff"]),a:Math.random()*6}));
+  let f=0;(function step(){ctx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a+f/18);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.5);});f++;if(f<260)requestAnimationFrame(step);else ctx.clearRect(0,0,cv.width,cv.height);})();}
+try{if(canSpeak())speechSynthesis.getVoices();}catch(e){}
+window.__pr={S:()=>S};
+renderSetup();
+
+</script>
+
+</body>
+</html>
