@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos do 3º ano</title>
+<link rel="icon" href="icone.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#13213A;--panel:#1B2E50;--line:#2E4A78;--ink:#F7F3E8;--mut:#B8C6DC;--sun:#FFC93C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#24406E 0,transparent 50%),var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;padding:24px max(16px,4vw) 40px}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(40px,6vw,72px);line-height:1;margin:6px 0 8px}
+h1 span{color:var(--sun)}
+.eb{color:var(--mut);font-weight:700;margin:0}
+.lede{color:var(--mut);max-width:62ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+a.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--panel);border:2px solid var(--line);border-top:8px solid var(--c);border-radius:20px;padding:18px 20px;min-height:200px;transition:transform .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);outline:none}
+.ic{font-size:44px;line-height:1}
+.card h2{font-family:"Baloo 2",system-ui,sans-serif;font-size:28px;line-height:1.05;margin:0}
+.card p{margin:0;color:var(--mut);font-size:16px;flex:1}
+.tag{align-self:flex-start;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;background:var(--c);color:#14213A}
+.go{font-weight:700;color:var(--c)}
+footer{margin-top:28px;color:var(--mut);font-size:15px}
+@media(prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eb">EMEF Prof. Paulo Reglus Neves Freire · 3º ano B</p>
+  <h1>Jogos do <span>3º ano</span></h1>
+  <p class="lede">Jogos para projetar na sala e jogar em equipes, feitos com os conteúdos de Matemática, Ciências, Geografia, História e Língua Portuguesa do 3º ano.</p>
+  <div class="grid">
+    <a class="card" href="leilao.html" style="--c:#F2C14E"><span class="ic" aria-hidden="true">🔨</span><span class="tag">Todas as matérias</span><h2>Grande Leilão dos Saberes</h2><p>As equipes veem só o tema, apostam moedas e respondem. Tem lote raro, lote dourado e lance final.</p><span class="go">Abrir o leilão →</span></a>
+    <a class="card" href="ilha.html" style="--c:#3DD68C"><span class="ic" aria-hidden="true">🏝️</span><span class="tag">Todas as matérias</span><h2>Ilha dos Saberes</h2><p>Conquista de territórios: “Quem sou eu?”, verdade ou mentira, intruso e ordem certa.</p><span class="go">Começar a conquista →</span></a>
+    <a class="card" href="roleta.html" style="--c:#4FB3F0"><span class="ic" aria-hidden="true">🎡</span><span class="tag">Ciências · Geografia · História</span><h2>Roleta dos Exploradores</h2><p>Gire a roleta, responda perguntas e faça os desafios do Mexa-se.</p><span class="go">Girar a roleta →</span></a>
+    <a class="card" href="fuga.html" style="--c:#FF9A6B"><span class="ic" aria-hidden="true">🗝️</span><span class="tag">Ciências · Geografia · História</span><h2>Fuga do Museu</h2><p>Sala de fuga: resolvam os desafios de cada sala para abrir o cofre.</p><span class="go">Entrar no museu →</span></a>
+    <a class="card" href="corrida.html" style="--c:#A77BE0"><span class="ic" aria-hidden="true">🎲</span><span class="tag">Matemática</span><h2>Corrida da Matemática</h2><p>Trilha de tabuleiro com dado e desafios criados a cada partida.</p><span class="go">Começar a corrida →</span></a>
+    <a class="card" href="cesto.html" style="--c:#E35D86"><span class="ic" aria-hidden="true">🧺</span><span class="tag">Língua Portuguesa</span><h2>O Cesto da Vó Maria</h2><p>Leitura guiada de “As bonecas da Vó Maria”, de Mel Duarte, com perguntas e rodas de conversa.</p><span class="go">Abrir a leitura →</span></a>
+    <a class="card" href="batalha.html" style="--c:#2E86AB"><span class="ic" aria-hidden="true">⚓</span><span class="tag">Língua Portuguesa</span><h2>Batalha Naval das Palavras</h2><p>Cada navio esconde uma palavra secreta. As equipes vencem desafios de ortografia, sílabas, rimas, gêneros e leitura para disparar e afundar.</p><span class="go">Abrir o jogo →</span></a>
+    <a class="card" href="cabo.html" style="--c:#E5484D"><span class="ic" aria-hidden="true">🪢</span><span class="tag">Todas as matérias + Língua Portuguesa</span><h2>Cabo de Guerra do Saber</h2><p>Torneio de duelos com chaveamento: plaquinhas, rodada do grito, força dupla e âncora. Quem puxar a corda até a sua linha avança!</p><span class="go">Montar o torneio →</span></a>
+    <a class="card" href="passa.html" style="--c:#FF4FA3"><span class="ic" aria-hidden="true">🥧</span><span class="tag">Todas as matérias + Língua Portuguesa</span><h2>Passa ou Repassa</h2><p>Duas equipes, perguntas novas de resposta falada: responde, passa ou repassa? Errou, leva torta na cara! Com provas relâmpago.</p><span class="go">Começar o programa →</span></a>
+    <a class="card" href="modulo5.html" style="--c:#7A4DE0"><span class="ic" aria-hidden="true">🎯</span><span class="tag">Língua Portuguesa + Matemática</span><h2>Missões do Módulo 5</h2><p>Missão Texto com Propósito (planejar, textualizar, revisar), Jogo dos Centavos e Desafio do Metro, com estrelas por equipe.</p><span class="go">Abrir as missões →</span></a>
+    <a class="card" href="trilha5.html" style="--c:#18A577"><span class="ic" aria-hidden="true">🎲</span><span class="tag">Língua Portuguesa + Matemática</span><h2>Trilha do Módulo 5</h2><p>Tabuleiro com casas de texto, centavos e metro. A turma produz o texto do bimestre enquanto as equipes avançam.</p><span class="go">Abrir a trilha →</span></a>
+    <a class="card" href="misterio.html" style="--c:#3B2B7A"><span class="ic" aria-hidden="true">🕵️</span><span class="tag">Investigação por brincadeira</span><h2>O Mistério do Troféu Dourado</h2><p>As equipes investigam a escola, resolvem enigmas, juntam pistas e descobrem quem levou o troféu e onde escondeu. O culpado muda a cada partida!</p><span class="go">Abrir o caso →</span></a>
+  </div>
+  <footer>Profª Andréa Vilela · Os jogos guardam a partida no próprio navegador.</footer>
+</div>
+</body>
+</html>
