@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Missões do Módulo 5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#FFF8EC; --paper:#FFFFFF; --ink:#2A2140; --muted:#6B6282; --line:#EADFCB;
+  --lp:#7A4DE0; --lpl:#EFE8FF; --cent:#E0A100; --centl:#FFF3CC; --met:#18A577; --metl:#DDF6EC;
+  --ok:#21A35E; --no:#E2483D; --gold:#FFC531;
+  --disp:"Baloo 2","Trebuchet MS",system-ui,sans-serif; --body:"Nunito","Verdana",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:700;font-size:17px;line-height:1.4;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:1440px;margin:0 auto;padding-block:14px 30px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1;text-wrap:balance}
+.hint{color:var(--muted);font-size:.93rem}
+.btn{font-family:var(--disp);font-weight:700;font-size:1.1rem;padding:10px 20px;border-radius:14px;background:var(--ink);color:#fff;box-shadow:0 4px 0 #120c22;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #120c22}
+.btn.sm{font-size:.95rem;padding:7px 14px;border-radius:11px}
+.btn.lt{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line)}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 #157a43}.btn.no{background:var(--no);box-shadow:0 4px 0 #a8302a}
+.btn.lp{background:var(--lp);box-shadow:0 4px 0 #5530a8}.btn.cent{background:var(--cent);color:#2b1d00;box-shadow:0 4px 0 #a87800}.btn.met{background:var(--met);box-shadow:0 4px 0 #0f7653}
+.panel{background:var(--paper);border-radius:22px;padding:18px;box-shadow:0 0 0 2px var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:#FFFCF6;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+/* topo */
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.top h1{font-size:clamp(1.6rem,3.2vw,2.4rem);flex:1;min-width:220px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font-family:var(--disp);font-weight:700;font-size:1.05rem;padding:9px 16px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.tab.on.lp{background:var(--lp);color:#fff;box-shadow:none}.tab.on.cent{background:var(--cent);color:#2b1d00;box-shadow:none}.tab.on.met{background:var(--met);color:#fff;box-shadow:none}.tab.on.eq{background:var(--ink);color:#fff;box-shadow:none}
+.teams{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.team{display:flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:inset 0 0 0 2px var(--line);font-family:var(--disp);font-size:1.1rem}
+.team.on{box-shadow:inset 0 0 0 3px var(--ink);background:#FFF1C9}
+.team .st{font-size:1.15rem;min-width:2.6ch;text-align:right}
+.team button{width:28px;height:28px;border-radius:50%;background:#F3ECDD;font-size:.9rem}
+/* início */
+.home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mission{border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px;color:#fff;min-height:260px;text-align:left}
+.mission.lp{background:linear-gradient(150deg,#8E63F0,#6136CC)}.mission.cent{background:linear-gradient(150deg,#FFCB3D,#E09A00);color:#2b1d00}.mission.met{background:linear-gradient(150deg,#2CC28F,#11865F)}
+.mission .ic{font-size:3rem;line-height:1}
+.mission h2{font-size:1.7rem}
+.mission p{margin:0;font-size:1rem;flex:1}
+.mission .go{font-family:var(--disp);font-size:1.15rem}
+.setupteams{margin-top:16px}
+.tn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.tn input{width:100%}
+/* LP */
+.phases{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ph{font-family:var(--disp);font-size:1rem;padding:6px 14px;border-radius:999px;background:var(--lpl);color:var(--lp)}
+.ph.on{background:var(--lp);color:#fff}
+.ph.done{background:#E3F5EA;color:var(--ok)}
+.order{background:var(--lpl);border-radius:20px;padding:16px 18px;border:3px dashed var(--lp)}
+.order .lb{font-family:var(--disp);color:var(--lp);font-size:1rem}
+.order .tx{font-family:var(--disp);font-size:clamp(1.3rem,2.6vw,2rem);line-height:1.2;margin:4px 0}
+.genres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.genre{background:#fff;border-radius:16px;padding:12px;box-shadow:inset 0 0 0 2px var(--line);text-align:left}
+.genre.sel{box-shadow:inset 0 0 0 3px var(--lp);background:var(--lpl)}
+.genre b{font-family:var(--disp);font-size:1.15rem;display:block}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cardf{border-radius:18px;min-height:110px;padding:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-family:var(--disp);font-size:clamp(1rem,1.8vw,1.35rem);background:var(--lp);color:#fff;box-shadow:0 5px 0 #5530a8}
+.cardf.closed{font-size:2.2rem}
+.cardf.yes{background:#E3F5EA;color:#126b3d;box-shadow:inset 0 0 0 3px var(--ok)}
+.cardf.not{background:#FDE6E4;color:#8c2620;box-shadow:inset 0 0 0 3px var(--no);text-decoration:line-through}
+.cardf.cur{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 4px var(--gold)}
+.cardf.yes:disabled,.cardf.not:disabled,.cardf.cur:disabled{opacity:1}
+.ask{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF1C9;border-radius:16px;padding:12px 14px}
+.ask .q{flex:1;font-family:var(--disp);font-size:1.25rem;min-width:220px}
+.write{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+.write textarea{width:100%;min-height:340px;font-family:var(--body);font-size:clamp(1.2rem,2.2vw,1.7rem);line-height:1.5;background:#fff;resize:vertical}
+.plan li{margin:.25em 0}
+.check{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);margin-bottom:8px;flex-wrap:wrap}
+.check .t{flex:1;min-width:200px;font-size:1.1rem}
+.check.ok{background:#E3F5EA}
+.check.fix{background:#FFF1C9}
+.eval{width:100%;border-collapse:separate;border-spacing:0 6px}
+.eval td{padding:8px 10px;background:#fff}
+.eval td:first-child{border-radius:12px 0 0 12px;font-size:1.05rem}
+.eval td:last-child{border-radius:0 12px 12px 0}
+.eval button{padding:6px 12px;border-radius:10px;background:#F3ECDD;margin:2px}
+.eval button.on{background:var(--lp);color:#fff}
+/* Centavos */
+.dice{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.die{width:96px;height:96px;border-radius:22px;background:#fff;box-shadow:0 6px 0 #d9c9a3,inset 0 0 0 3px var(--line);display:grid;place-items:center;font-family:var(--disp);font-size:3rem}
+.die.coin{background:var(--centl)}
+.die.roll{animation:roll .6s}
+@keyframes roll{0%{transform:rotate(0) scale(.9)}50%{transform:rotate(200deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+.trays{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tray{background:#fff;border-radius:20px;padding:12px 14px;box-shadow:inset 0 0 0 2px var(--line)}
+.tray.on{box-shadow:inset 0 0 0 4px var(--cent);background:#FFFBEF}
+.tray h3{font-size:1.3rem;display:flex;justify-content:space-between;gap:8px}
+.coins{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;min-height:52px;align-items:center}
+.coin{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-size:.85rem;line-height:1;text-align:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 0 0 2px rgba(0,0,0,.08);flex:none}
+.c1{background:#D98C4A;color:#fff;width:34px;height:34px;font-size:.75rem}.c5{background:#E5B04A;width:38px;height:38px}.c10{background:#E8C24E}.c25{background:#D8D8D8}.c50{background:#C9CDD3;width:48px;height:48px}.c100{background:radial-gradient(circle,#E8C24E 0 52%,#C9CDD3 54%);width:54px;height:54px}
+.bar{height:16px;border-radius:999px;background:#F3ECDD;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cent);border-radius:999px;transition:width .4s}
+.trades{display:flex;gap:6px;flex-wrap:wrap}
+.trades button{font-size:.85rem;padding:6px 10px;border-radius:10px;background:var(--centl);box-shadow:inset 0 0 0 2px #F0D27A}
+.rules5{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
+.rules5 div{background:var(--centl);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;font-size:.95rem}
+/* Metro */
+.msteps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ms{font-family:var(--disp);font-size:1rem;padding:6px 14px;border-radius:999px;background:var(--metl);color:var(--met)}
+.ms.on{background:var(--met);color:#fff}
+.est{width:100%;border-collapse:separate;border-spacing:0 6px}
+.est th{text-align:left;font-size:.9rem;color:var(--muted);padding:0 8px}
+.est td{background:#fff;padding:8px;font-size:1.05rem}
+.est td:first-child{border-radius:12px 0 0 12px;font-family:var(--disp);font-size:1.15rem}
+.est td:last-child{border-radius:0 12px 12px 0}
+.est input{width:96px}
+.strips{position:relative;margin-top:14px;padding:8px 0 30px}
+.strip{display:flex;align-items:center;gap:10px;margin:8px 0}
+.strip .nm{width:130px;flex:none;font-family:var(--disp);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip .tr{flex:1;position:relative;height:34px}
+.strip .tr i{position:absolute;left:0;top:4px;bottom:4px;border-radius:6px;background:repeating-linear-gradient(90deg,#F4E3B5 0 18px,#EAD39A 18px 20px);box-shadow:inset 0 0 0 2px #D9BF7A;transition:width .6s}
+.strip .tr span{position:absolute;top:6px;font-family:var(--disp);font-size:1rem;padding-left:8px}
+.strip.best .tr i{background:repeating-linear-gradient(90deg,#BFF0DB 0 18px,#9FE3C4 18px 20px);box-shadow:inset 0 0 0 3px var(--met)}
+.target{position:absolute;top:0;bottom:0;border-left:4px dashed var(--met)}
+.target b{position:absolute;bottom:0;left:6px;font-family:var(--disp);color:var(--met);white-space:nowrap}
+.fold{margin:16px 0}
+.ruler{position:relative;height:70px;border-radius:10px;background:#F4E3B5;box-shadow:inset 0 0 0 3px #D9BF7A;overflow:hidden}
+.ruler .seg{position:absolute;top:0;bottom:0;border-right:3px dashed #B48F2E;display:grid;place-items:center;font-family:var(--disp);font-size:clamp(.9rem,2vw,1.4rem);transition:background .3s}
+.ruler .seg.hl{background:rgba(24,165,119,.25)}
+.ticks{position:relative;height:28px;margin-top:4px}
+.ticks span{position:absolute;transform:translateX(-50%);font-size:.85rem;color:var(--muted);white-space:nowrap}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.hunt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hunt .col{background:#fff;border-radius:18px;padding:12px;box-shadow:inset 0 0 0 2px var(--line)}
+.hunt h3{font-size:1.2rem;margin-bottom:6px}
+.hunt .line{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-top:1px dashed var(--line)}
+.hunt .line button{width:30px;height:30px;border-radius:9px;background:var(--metl);font-size:1rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--disp);font-size:1.3rem;padding:12px 22px;border-radius:16px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100% - 32px);text-align:center}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (max-width:980px){ .home{grid-template-columns:1fr} .genres,.cards{grid-template-columns:repeat(2,minmax(0,1fr))} .write{grid-template-columns:1fr} .hunt{grid-template-columns:1fr} .tn{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:520px){ .strip .nm{width:80px} .die{width:72px;height:72px;font-size:2.2rem} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+<link rel="icon" href="icone.svg">
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+const LS="missoes-modulo5-v1";
+const EM=["🦊","🐢","🦉","🐝","🐸","🦁"];
+const GENRES=[
+ {k:"instr",nm:"Texto instrucional",ex:"Como lavar as mãos",pedido:"Os alunos do 1º ano não sabem lavar as mãos direito. Vocês podem ensinar?",prop:"Ensinar alguém a fazer algo",leitor:"Alunos do 1º ano",onde:"No banheiro da escola",
+  sim:["Título que diz o que vai ser ensinado","Lista de materiais","Passos numerados, em ordem","Verbos que dão ordem: lave, esfregue, enxágue","Desenhos que ajudam a entender"],
+  nao:["Era uma vez...","Moral da história","Querido amigo, ..."],
+  rev:["O leitor consegue fazer só lendo o texto?","Os passos estão na ordem certa?","Cada passo começa com um verbo que dá ordem?"]},
+ {k:"camp",nm:"Cartaz de campanha",ex:"Combate ao mosquito da dengue",pedido:"A escola quer acabar com a água parada. Vocês podem convencer as famílias a ajudar?",prop:"Convencer as pessoas a agir",leitor:"Famílias e funcionários da escola",onde:"Na entrada da escola",
+  sim:["Frase de efeito chamativa (slogan)","Pedido direto ao leitor: “Faça a sua parte!”","Dicas curtas do que fazer","Imagens e letras grandes","Nome de quem faz a campanha"],
+  nao:["Lista de ingredientes","Data e saudação de carta","Personagens que falam"],
+  rev:["Dá para ler de longe?","Fica claro o que o leitor deve fazer?","A frase de efeito chama atenção?"]},
+ {k:"bilhete",nm:"Bilhete",ex:"Recado para a turma vizinha",pedido:"Queremos convidar o 2º ano para ver a nossa exposição. Como avisar?",prop:"Dar um recado rápido",leitor:"Alunos e professora do 2º ano",onde:"Entregue na sala do 2º ano",
+  sim:["Nome de quem vai receber","Recado curto e claro","Dia, hora e lugar, se for um convite","Despedida","Nome de quem escreveu"],
+  nao:["Modo de preparo","Moral da história","Muitos parágrafos e capítulos"],
+  rev:["Dá para saber para quem é?","O recado está completo (o quê, quando, onde)?","Tem o nome de quem escreveu?"]},
+ {k:"carta",nm:"Carta pessoal",ex:"Carta para um colega de outra escola",pedido:"Vamos contar para uma turma de outra escola o que aprendemos neste ano!",prop:"Contar novidades e manter contato",leitor:"Uma turma de outra escola",onde:"Enviada pelo correio ou pela professora",
+  sim:["Local e data","Saudação: “Querida turma,”","Mensagem com as novidades","Despedida carinhosa","Assinatura"],
+  nao:["Lista de ingredientes","Passos numerados","Título de jornal"],
+  rev:["Tem local, data, saudação e despedida?","As novidades estão claras para quem não nos conhece?","A carta faz perguntas para a outra turma responder?"]},
+ {k:"receita",nm:"Receita",ex:"Salada de frutas da turma",pedido:"A merendeira quer saber como fazer a salada de frutas da nossa turma!",prop:"Ensinar a preparar uma comida",leitor:"A merendeira e as famílias",onde:"No livro de receitas da sala",
+  sim:["Nome da receita","Ingredientes com quantidades","Modo de preparo em passos","Verbos que dão ordem: corte, misture","Rendimento ou tempo de preparo"],
+  nao:["Era uma vez...","Querido diário,","Moral da história"],
+  rev:["Todos os ingredientes aparecem no modo de preparo?","As quantidades estão escritas?","Os passos estão na ordem certa?"]},
+ {k:"noticia",nm:"Notícia",ex:"Notícia da festa da escola",pedido:"O jornal mural da escola quer saber o que aconteceu na nossa festa!",prop:"Informar um fato que aconteceu",leitor:"Todos da escola",onde:"No jornal mural",
+  sim:["Título chamativo (manchete)","O que aconteceu","Quando e onde aconteceu","Quem participou","Foto com legenda"],
+  nao:["Lista de ingredientes","Moral da história","Rimas em versos"],
+  rev:["O título conta o assunto?","Responde: o quê, quem, quando e onde?","O texto conta só fatos verdadeiros?"]}
+];
+const GEN_REV=["Começamos as frases com letra maiúscula?","Usamos ponto-final, de interrogação ou de exclamação?","Tem palavras escritas errado? (RR, SS, Ç, NH, LH...)"];
+const EVAL=["O leitor conseguiu entender e fazer o que o texto pede?","O texto tem as características do gênero?","As crianças sabem dizer para quem e para que escreveram?","Na revisão, as crianças acharam e corrigiram problemas?"];
+const COINS=[1,5,10,25,50,100];
+const TRADES=[{from:1,n:5,to:5},{from:5,n:2,to:10},{from:5,n:5,to:25},{from:10,n:5,to:50},{from:25,n:2,to:50},{from:25,n:4,to:100},{from:50,n:2,to:100}];
+const COINDIE=[1,1,5,5,10,10];
+
+let S={view:"home",teams:["Raposas","Tartarugas","Corujas","Abelhas"].map((n,i)=>({n,em:EM[i],st:0})),turn:0,
+  lp:{g:null,phase:0,cards:null,cur:-1,text:"",rev:{},ev:{}},
+  ce:{trays:null,turn:0,d:null,goal:100,win:null,log:[]},
+  me:{step:0,est:{},palmo:{},pe:{},fold:1,hunt:{}}};
+try{const x=JSON.parse(localStorage.getItem(LS)||"null");if(x&&x.teams)S=Object.assign(S,x);}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}};
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const reais=c=>c>=100?`R$ ${Math.floor(c/100)},${String(c%100).padStart(2,"0")}`:`${c} centavo${c===1?"":"s"}`;
+
+/* som e voz */
+let ac=null;function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();}
+function tone(f,d=.14,t="triangle",v=.06,dl=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+dl;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d+.03);}catch(e){}}
+const sOk=()=>[523,659,784].forEach((f,i)=>tone(f,.14,"triangle",.07,i*.08));
+const sNo=()=>tone(200,.35,"sawtooth",.05);
+const sCoin=()=>{tone(1320,.08,"square",.04);tone(1760,.12,"square",.04,.07);};
+const sWin=()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.2,"triangle",.08,i*.11));
+function speak(t){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.95;const v=speechSynthesis.getVoices().find(x=>/pt[-_]BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function toast(t){const el=document.createElement("div");el.className="toast";el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
+function star(i,n=1){S.teams[i].st=Math.max(0,S.teams[i].st+n);save();}
+
+/* moldura */
+function frame(inner,tabsOn=true){
+  const T=[["home","eq","🏠 Início"],["lp","lp","✍️ Missão Texto"],["ce","cent","🪙 Jogo dos Centavos"],["me","met","📏 Desafio do Metro"]];
+  app.innerHTML=`<div class="top"><h1>Missões do Módulo 5</h1><div class="tabs">${T.map(([v,c,l])=>`<button type="button" class="tab ${c} ${S.view===v?"on":""}" data-view="${v}">${l}</button>`).join("")}</div></div>
+  ${tabsOn?`<div class="teams">${S.teams.map((t,i)=>`<div class="team ${i===S.turn?"on":""}"><span>${t.em} ${esc(t.n)}</span><span class="st">⭐${t.st}</span><button type="button" data-st="${i}:-1" aria-label="Tirar estrela de ${esc(t.n)}">−</button><button type="button" data-st="${i}:1" aria-label="Dar estrela para ${esc(t.n)}">+</button></div>`).join("")}<button class="btn sm lt" id="nextteam" type="button">Próxima equipe ➜</button></div>`:""}
+  ${inner}`;
+  app.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{audio();S.view=b.dataset.view;save();render();});
+  app.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.st.split(":").map(Number);star(i,n);if(n>0)sOk();render();});
+  const nt=document.getElementById("nextteam");if(nt)nt.onclick=()=>{S.turn=(S.turn+1)%S.teams.length;save();render();};
+}
+function render(){({home:rHome,lp:rLP,ce:rCE,me:rME})[S.view]();}
+
+/* ---------- início ---------- */
+function rHome(){
+  frame(`<div class="home">
+    <button type="button" class="mission lp" data-go="lp"><span class="ic">✍️</span><h2>Missão Texto com Propósito</h2><p>Língua Portuguesa: a turma recebe um pedido de verdade e produz um texto do gênero do bimestre, passando por planejar, textualizar e revisar. No fim, avalia se o texto cumpriu o propósito.</p><span class="go">Começar ➜</span></button>
+    <button type="button" class="mission cent" data-go="ce"><span class="ic">🪙</span><h2>Jogo dos Centavos</h2><p>Matemática: as equipes jogam os dados, ganham moedas e fazem trocas (5 de 1 centavo = 1 de 5 centavos...) até chegar a 1 real.</p><span class="go">Começar ➜</span></button>
+    <button type="button" class="mission met" data-go="me"><span class="ic">📏</span><h2>Desafio do Metro</h2><p>Matemática: cada equipe estima 1 metro numa tira de cartolina, compara com palmos e pés e descobre o meio metro e o quarto de metro.</p><span class="go">Começar ➜</span></button>
+  </div>
+  <div class="panel setupteams"><div class="row"><h2 style="flex:1">Equipes</h2><label class="hint" for="nt">Quantas?</label><select id="nt">${[2,3,4,5,6].map(n=>`<option ${n===S.teams.length?"selected":""}>${n}</option>`).join("")}</select><button class="btn sm lt" id="zero" type="button">Zerar estrelas</button></div>
+    <div class="tn">${S.teams.map((t,i)=>`<input type="text" data-tn="${i}" maxlength="20" aria-label="Nome da equipe ${i+1}" value="${esc(t.n)}">`).join("")}</div>
+    <p class="hint" style="margin:10px 0 0">As estrelas valem para as três missões. Use “Próxima equipe” para passar a vez e os botões + e − para dar ou tirar estrelas.</p></div>`);
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{audio();S.view=b.dataset.go;save();render();});
+  app.querySelectorAll("[data-tn]").forEach(inp=>inp.onchange=()=>{S.teams[+inp.dataset.tn].n=inp.value.trim()||"Equipe "+(+inp.dataset.tn+1);save();render();});
+  document.getElementById("nt").onchange=e=>{const n=+e.target.value;const def=["Raposas","Tartarugas","Corujas","Abelhas","Sapos","Leões"];while(S.teams.length<n){const i=S.teams.length;S.teams.push({n:def[i],em:EM[i],st:0});}S.teams=S.teams.slice(0,n);S.turn=0;S.ce.trays=null;save();render();};
+  document.getElementById("zero").onclick=()=>{S.teams.forEach(t=>t.st=0);save();render();};
+}
+
+/* ---------- Língua Portuguesa ---------- */
+function rLP(){
+  const L=S.lp,g=GENRES.find(x=>x.k===L.g);
+  const PH=["Missão","Planejar","Textualizar","Revisar","Avaliar"];
+  let body="";
+  if(!g){
+    body=`<div class="panel"><h2>Qual é o gênero trabalhado no bimestre?</h2><p class="hint">Escolha o gênero. A missão, as cartas do planejamento e a revisão mudam de acordo com ele.</p>
+      <div class="genres">${GENRES.map(x=>`<button type="button" class="genre" data-g="${x.k}"><b>${esc(x.nm)}</b><span class="hint">${esc(x.ex)}</span></button>`).join("")}</div></div>`;
+  } else {
+    body=`<div class="phases">${PH.map((p,i)=>`<span class="ph ${i===L.phase?"on":i<L.phase?"done":""}">${i+1}. ${p}</span>`).join("")}<button class="btn sm lt" id="chg" type="button">Trocar gênero</button></div>`;
+    if(L.phase===0){
+      body+=`<div class="order"><div class="lb">📩 Chegou um pedido para a turma!</div><div class="tx">“${esc(g.pedido)}”</div></div>
+        <div class="panel" style="margin-top:12px"><h2>Antes de escrever, respondam juntos</h2>
+        <div class="check"><span class="t">🎯 <b>Para que</b> vamos escrever?</span><span class="hint">${esc(g.prop)}</span></div>
+        <div class="check"><span class="t">👀 <b>Quem</b> vai ler?</span><span class="hint">${esc(g.leitor)}</span></div>
+        <div class="check"><span class="t">📍 <b>Onde</b> o texto vai ficar?</span><span class="hint">${esc(g.onde)}</span></div>
+        <div class="check"><span class="t">📝 <b>Qual gênero</b> combina com esse pedido?</span><span class="hint">${esc(g.nm)}</span></div>
+        <p class="hint">As respostas ao lado são sugestões: a turma pode decidir outras.</p>
+        <div class="row"><button class="btn lp" id="ph+" type="button">Ir para o planejamento ➜</button></div></div>`;
+    } else if(L.phase===1){
+      if(!L.cards){L.cards=shuffle([...g.sim.map(t=>({t,ok:true})),...g.nao.map(t=>({t,ok:false}))]).map(c=>({...c,st:null}));L.cur=-1;save();}
+      const t=S.teams[S.turn];
+      body+=`<div class="panel"><h2>Planejar: o que não pode faltar num(a) ${esc(g.nm.toLowerCase())}?</h2><p class="hint">Na sua vez, a equipe vira uma carta e diz se ela faz parte do gênero. Acertou: ganha uma estrela.</p>
+        <div class="cards">${L.cards.map((c,i)=>{const cls=c.st===null?(i===L.cur?"cur":"closed"):(c.ok?"yes":"not");return `<button type="button" class="cardf ${cls}" data-card="${i}" ${c.st!==null||L.cur>=0?"disabled":""}>${c.st===null&&i!==L.cur?"❓":esc(c.t)}</button>`;}).join("")}</div>
+        ${L.cur>=0?`<div class="ask"><span class="q">${t.em} ${esc(t.n)}: “${esc(L.cards[L.cur].t)}” faz parte do gênero?</span><button class="btn ok" data-ans="1" type="button">👍 Faz parte</button><button class="btn no" data-ans="0" type="button">👎 Não faz parte</button></div>`:""}
+        ${L.cards.every(c=>c.st!==null)?`<div class="row" style="margin-top:12px"><button class="btn lp" id="ph+" type="button">Plano pronto! Ir para a escrita ➜</button></div>`:""}</div>`;
+    } else if(L.phase===2){
+      body+=`<div class="write"><div class="panel"><h2>Textualizar: a turma dita, a professora escreve</h2><p class="hint">Cada equipe fica com um trecho. O texto fica salvo neste aparelho.</p><textarea id="txt" aria-label="Texto da turma" placeholder="Escreva aqui o texto que a turma está ditando...">${esc(L.text)}</textarea>
+        <div class="row" style="margin-top:10px"><button class="btn lp" id="ph+" type="button">Terminamos! Ir para a revisão ➜</button><button class="btn sm lt" id="copy" type="button">📋 Copiar o texto</button></div></div>
+        <div class="panel plan"><h3>🧭 Nosso plano</h3><p class="hint" style="margin:.3em 0">Para: ${esc(g.leitor)} · ${esc(g.prop)}</p><ul>${g.sim.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+        <h3>👥 Trechos das equipes</h3><ol>${S.teams.map((x,i)=>`<li>${x.em} ${esc(x.n)}: ${esc(g.sim[i%g.sim.length])}</li>`).join("")}</ol></div></div>`;
+    } else if(L.phase===3){
+      const items=[...g.rev,...GEN_REV];
+      body+=`<div class="write"><div class="panel"><h2>Revisar: vamos ler de novo como leitores</h2><p class="hint">Para cada pergunta: está tudo certo, ou a turma achou um problema e corrigiu? Quem achou o problema ganha uma estrela.</p>
+        ${items.map((q,i)=>{const v=L.rev[i];return `<div class="check ${v==="ok"?"ok":v==="fix"?"fix":""}"><span class="t">${esc(q)}</span><button class="btn sm ok" data-rev="${i}:ok" type="button">✔ Está certo</button><button class="btn sm lt" data-rev="${i}:fix" type="button">🔧 Achamos e corrigimos</button></div>`;}).join("")}
+        <div class="row"><button class="btn lp" id="ph+" type="button">Revisão feita! Avaliar ➜</button></div></div>
+        <div class="panel"><h3>O texto da turma</h3><textarea id="txt" style="min-height:300px" aria-label="Texto da turma">${esc(L.text)}</textarea></div></div>`;
+    } else {
+      const done=EVAL.every((_,i)=>L.ev[i]);
+      body+=`<div class="panel"><h2>Missão cumprida? Avaliem o propósito comunicativo</h2><p class="hint">Depois de entregar o texto ao leitor de verdade, respondam juntos.</p>
+        <table class="eval"><tbody>${EVAL.map((q,i)=>`<tr><td>${esc(q)}</td><td>${["Sim","Em parte","Não"].map(o=>`<button type="button" class="${L.ev[i]===o?"on":""}" data-ev="${i}:${o}">${o}</button>`).join("")}</td></tr>`).join("")}</tbody></table>
+        ${done?`<div class="order" style="margin-top:12px"><div class="tx">${EVAL.every((_,i)=>L.ev[i]==="Sim")?"🏆 Missão cumprida! O texto atingiu o propósito.":"💪 Quase lá! Vejam o que pode melhorar e revisem de novo."}</div></div>`:""}
+        <div class="row" style="margin-top:12px"><button class="btn sm lt" id="ph-" type="button">⬅ Voltar à revisão</button><button class="btn sm lt" id="restart" type="button">Nova missão</button></div></div>`;
+    }
+  }
+  frame(body);
+  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{L.g=b.dataset.g;L.phase=0;L.cards=null;L.rev={};L.ev={};save();render();speak(GENRES.find(x=>x.k===L.g).pedido);});
+  const chg=document.getElementById("chg");if(chg)chg.onclick=()=>{L.g=null;save();render();};
+  const nx=document.getElementById("ph+");if(nx)nx.onclick=()=>{saveText();L.phase++;save();render();};
+  const pv=document.getElementById("ph-");if(pv)pv.onclick=()=>{L.phase--;save();render();};
+  const rs=document.getElementById("restart");if(rs)rs.onclick=()=>{S.lp={g:null,phase:0,cards:null,cur:-1,text:"",rev:{},ev:{}};save();render();};
+  app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{L.cur=+b.dataset.card;save();render();speak(L.cards[L.cur].t+". Faz parte do gênero?");});
+  app.querySelectorAll("[data-ans]").forEach(b=>b.onclick=()=>{const c=L.cards[L.cur];const said=b.dataset.ans==="1";c.st=said;const right=said===c.ok;
+    if(right){star(S.turn);sOk();toast(`⭐ Isso! ${c.ok?"Faz parte":"Não faz parte"} do gênero.`);}else{sNo();toast(`Ops! ${c.ok?"Esse elemento faz parte do gênero.":"Esse elemento não faz parte do gênero."}`);}
+    L.cur=-1;S.turn=(S.turn+1)%S.teams.length;save();render();});
+  const tx=document.getElementById("txt");if(tx)tx.oninput=()=>{L.text=tx.value;save();};
+  const cp=document.getElementById("copy");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(L.text);toast("Texto copiado!");}catch(e){tx.select();toast("Selecione e copie o texto.");}};
+  app.querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>{const [i,v]=b.dataset.rev.split(":");const was=L.rev[i];L.rev[i]=v;if(v==="fix"&&was!=="fix"){star(S.turn);sOk();toast(`⭐ ${S.teams[S.turn].n} achou um problema!`);}saveText();save();render();});
+  app.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{const [i,o]=b.dataset.ev.split(":");L.ev[i]=o;save();render();if(EVAL.every((_,k)=>L.ev[k])&&EVAL.every((_,k)=>L.ev[k]==="Sim")){sWin();confetti();}});
+  function saveText(){const t=document.getElementById("txt");if(t){L.text=t.value;}}
+}
+
+/* ---------- Centavos ---------- */
+const total=tr=>Object.entries(tr).reduce((a,[c,n])=>a+ +c*n,0);
+function rCE(){
+  const C=S.ce;if(!C.trays||C.trays.length!==S.teams.length){C.trays=S.teams.map(()=>({}));C.turn=0;C.win=null;C.d=null;}
+  const t=S.teams[C.turn];
+  const tradeBtns=(tr,i)=>TRADES.filter(x=>(tr[x.from]||0)>=x.n).map(x=>`<button type="button" data-tr="${i}:${x.from}:${x.n}:${x.to}">${x.n} de ${reais(x.from)} ➜ 1 de ${reais(x.to)}</button>`).join("");
+  frame(`<div class="panel"><div class="row"><h2 style="flex:1">🪙 Jogo dos Centavos · vez de ${t.em} ${esc(t.n)}</h2><button class="btn sm lt" id="newce" type="button">Nova partida</button></div>
+    <p class="hint">Jogue os dois dados: o 🎲 diz quantas moedas, a 🪙 diz o valor de cada moeda. Depois, a equipe faz as trocas que puder. Ganha quem formar <b>1 real</b>.</p>
+    <div class="dice"><div class="die" id="d1">${C.d?C.d[0]:"🎲"}</div><span style="font-family:var(--disp);font-size:2rem">×</span><div class="die coin" id="d2">${C.d?C.d[1]+"¢":"🪙"}</div>
+      <button class="btn cent" id="roll" type="button" style="font-size:1.4rem" ${C.win!==null?"disabled":""}>Jogar os dados</button></div>
+    ${C.d?`<p style="text-align:center;font-family:var(--disp);font-size:1.4rem;margin:0">${C.d[0]} moeda${C.d[0]>1?"s":""} de ${reais(C.d[1])} = ${reais(C.d[0]*C.d[1])} para ${esc(S.teams[C.d[2]].n)}</p>`:""}
+    <div class="rules5"><div>🟤 5 de 1¢ = 1 de 5¢</div><div>🟡 2 de 5¢ = 1 de 10¢</div><div>⚪ 5 de 5¢ = 1 de 25¢</div><div>🟡 5 de 10¢ = 1 de 50¢</div><div>⚪ 2 de 50¢ = 1 real</div><div>⚪ 4 de 25¢ = 1 real</div></div></div>
+    <div class="trays" style="margin-top:12px">${C.trays.map((tr,i)=>{const tot=total(tr);const coins=COINS.flatMap(c=>Array(tr[c]||0).fill(c));
+      return `<div class="tray ${i===C.turn?"on":""}"><h3><span>${S.teams[i].em} ${esc(S.teams[i].n)}</span><span>${reais(tot)}</span></h3>
+        <div class="coins">${coins.length?coins.map(c=>`<span class="coin c${c}">${c===100?"R$1":c+"¢"}</span>`).join(""):`<span class="hint">Sem moedas ainda</span>`}</div>
+        <div class="bar" title="Quanto falta para 1 real"><i style="width:${Math.min(100,tot)}%"></i></div>
+        <div class="trades" style="margin-top:8px">${tradeBtns(tr,i)||`<span class="hint">Nenhuma troca possível agora</span>`}</div></div>`;}).join("")}</div>`);
+  document.getElementById("newce").onclick=()=>{C.trays=null;save();render();};
+  document.getElementById("roll").onclick=()=>{audio();const a=1+Math.floor(Math.random()*6),b=COINDIE[Math.floor(Math.random()*6)];
+    const d1=document.getElementById("d1"),d2=document.getElementById("d2");d1.classList.add("roll");d2.classList.add("roll");
+    setTimeout(()=>{const i=C.turn;C.d=[a,b,i];C.trays[i][b]=(C.trays[i][b]||0)+a;sCoin();C.turn=(C.turn+1)%S.teams.length;S.turn=C.turn;save();render();
+      speak(`${a} moeda${a>1?"s":""} de ${b} centavo${b>1?"s":""}. São ${a*b} centavos para ${S.teams[i].n}. Que trocas dá para fazer?`);check(i);},600);};
+  app.querySelectorAll("[data-tr]").forEach(bt=>bt.onclick=()=>{const [i,f,n,to]=bt.dataset.tr.split(":").map(Number);const tr=C.trays[i];tr[f]-=n;tr[to]=(tr[to]||0)+1;sCoin();star(i);toast(`⭐ Troca certa: ${n} de ${reais(f)} = 1 de ${reais(to)}!`);save();render();check(i);});
+  function check(i){const tr=C.trays[i];if((tr[100]||0)>=1&&C.win===null){C.win=i;save();sWin();confetti();speak(`${S.teams[i].n} formou 1 real e venceu!`);toast(`🏆 ${S.teams[i].n} formou 1 real!`);star(i,3);render();}}
+}
+
+/* ---------- Metro ---------- */
+function rME(){
+  const M=S.me;const ST=["1. Aposta do metro","2. Medidas do corpo","3. O todo e as partes","4. Caça às medidas"];
+  let body=`<div class="msteps">${ST.map((s,i)=>`<button type="button" class="ms ${i===M.step?"on":""}" data-ms="${i}">${s}</button>`).join("")}</div>`;
+  if(M.step===0){
+    const vals=S.teams.map((t,i)=>({i,v:+M.est[i]||0})).filter(x=>x.v>0);
+    const best=vals.length?vals.reduce((a,b)=>Math.abs(b.v-100)<Math.abs(a.v-100)?b:a):null;
+    const max=Math.max(130,...vals.map(x=>x.v));
+    body+=`<div class="panel"><h2>Aposta do metro: quem chegou mais perto de 100 cm?</h2><p class="hint">Sem fita métrica, cada equipe corta a tira do tamanho que acha que é 1 metro. Depois meçam a tira com a fita e digitem o comprimento real.</p>
+      <table class="est"><thead><tr><th>Equipe</th><th>Tira medida (cm)</th><th>Diferença para 1 metro</th></tr></thead><tbody>
+      ${S.teams.map((t,i)=>{const v=+M.est[i]||0;return `<tr><td>${t.em} ${esc(t.n)}</td><td><input type="number" min="0" max="300" inputmode="numeric" data-est="${i}" value="${v||""}" aria-label="Medida da tira de ${esc(t.n)}"> cm</td><td>${v?`${Math.abs(v-100)} cm ${v>100?"a mais":v<100?"a menos":"— exato!"}`:"—"}</td></tr>`;}).join("")}</tbody></table>
+      <div class="strips">${S.teams.map((t,i)=>{const v=+M.est[i]||0;return `<div class="strip ${best&&best.i===i?"best":""}"><span class="nm">${t.em} ${esc(t.n)}</span><span class="tr"><i style="width:${v/max*100}%"></i>${v?`<span style="left:${v/max*100}%">${v} cm</span>`:""}</span></div>`;}).join("")}
+        <div class="target" style="left:calc(140px + (100% - 140px) * ${100/max})"><b>1 metro = 100 cm</b></div></div>
+      <div class="row"><button class="btn met" id="win0" type="button" ${best?"":"disabled"}>🏆 Dar estrelas para quem chegou mais perto</button></div></div>`;
+  } else if(M.step===1){
+    body+=`<div class="panel"><h2>Medidas do corpo: quantos cabem em 1 metro?</h2><p class="hint">Com a tira de 1 metro certinha, cada equipe conta quantos palmos e quantos pés cabem nela. Por que os números não são iguais?</p>
+      <table class="est"><thead><tr><th>Equipe</th><th>Palmos em 1 metro</th><th>Pés em 1 metro</th></tr></thead><tbody>
+      ${S.teams.map((t,i)=>`<tr><td>${t.em} ${esc(t.n)}</td><td><input type="number" min="0" max="50" data-pal="${i}" value="${M.palmo[i]||""}" aria-label="Palmos de ${esc(t.n)}"></td><td><input type="number" min="0" max="50" data-pe="${i}" value="${M.pe[i]||""}" aria-label="Pés de ${esc(t.n)}"></td></tr>`).join("")}</tbody></table>
+      <div class="order" style="margin-top:12px;background:var(--metl);border-color:var(--met)"><div class="tx" style="font-size:1.4rem">💬 O palmo e o pé mudam de pessoa para pessoa. Por isso usamos uma medida que é igual para todos: o metro!</div></div></div>`;
+  } else if(M.step===2){
+    const n=M.fold;const cm=100/n;
+    body+=`<div class="panel"><h2>O todo e as partes: vamos dobrar a tira!</h2><p class="hint">Dobrem a tira de 1 metro ao meio e depois ao meio de novo. Conferam cada parte com a fita métrica.</p>
+      <div class="row"><button class="btn met" data-fold="1" type="button">Tira inteira</button><button class="btn met" data-fold="2" type="button">Dobrar ao meio</button><button class="btn met" data-fold="4" type="button">Dobrar ao meio de novo</button></div>
+      <div class="fold"><div class="ruler">${Array.from({length:n},(_,k)=>`<span class="seg ${k===0?"hl":""}" style="left:${k*cm}%;width:${cm}%">${cm} cm</span>`).join("")}</div>
+      <div class="ticks">${[0,25,50,75,100].map(v=>`<span style="left:${v}%">${v} cm</span>`).join("")}</div></div>
+      <div class="order" style="background:var(--metl);border-color:var(--met)"><div class="tx">${n===1?"A tira inteira é o todo: 1 metro = 100 centímetros.":n===2?"Meio metro = 50 cm. Duas metades formam 1 metro inteiro.":"Um quarto de metro = 25 cm. Quatro quartos formam 1 metro inteiro."}</div></div></div>`;
+  } else {
+    const H=[["mais","Mais de 1 metro"],["menos","Menos de 1 metro"],["meio","Cerca de meio metro"]];
+    body+=`<div class="panel"><h2>Caça às medidas</h2><p class="hint">Com a tira, as equipes procuram na sala objetos de cada tipo. Cada objeto conferido vale uma estrela.</p>
+      <div class="hunt">${H.map(([k,l])=>`<div class="col"><h3>${l}</h3>${S.teams.map((t,i)=>{const v=(M.hunt[k]||{})[i]||0;return `<div class="line"><span>${t.em} ${esc(t.n)}</span><span style="display:flex;gap:6px;align-items:center"><button type="button" data-h="${k}:${i}:-1" aria-label="Menos um">−</button><b style="min-width:2ch;text-align:center">${v}</b><button type="button" data-h="${k}:${i}:1" aria-label="Mais um">+</button></span></div>`;}).join("")}</div>`).join("")}</div></div>`;
+  }
+  frame(body);
+  app.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{M.step=+b.dataset.ms;save();render();});
+  app.querySelectorAll("[data-est]").forEach(inp=>inp.onchange=()=>{M.est[inp.dataset.est]=inp.value;save();render();});
+  app.querySelectorAll("[data-pal]").forEach(inp=>inp.onchange=()=>{M.palmo[inp.dataset.pal]=inp.value;save();});
+  app.querySelectorAll("[data-pe]").forEach(inp=>inp.onchange=()=>{M.pe[inp.dataset.pe]=inp.value;save();});
+  const w0=document.getElementById("win0");if(w0)w0.onclick=()=>{const vals=S.teams.map((t,i)=>({i,v:+M.est[i]||0})).filter(x=>x.v>0);const d=Math.min(...vals.map(x=>Math.abs(x.v-100)));vals.filter(x=>Math.abs(x.v-100)===d).forEach(x=>star(x.i,2));sWin();confetti();toast("⭐⭐ Estrelas para quem chegou mais perto de 1 metro!");render();};
+  app.querySelectorAll("[data-fold]").forEach(b=>b.onclick=()=>{M.fold=+b.dataset.fold;save();render();sOk();speak(M.fold===1?"Um metro tem cem centímetros.":M.fold===2?"Meio metro tem cinquenta centímetros.":"Um quarto de metro tem vinte e cinco centímetros.");});
+  app.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const [k,i,n]=b.dataset.h.split(":");M.hunt[k]=M.hunt[k]||{};const cur=M.hunt[k][i]||0;const nv=Math.max(0,cur+ +n);if(nv!==cur){M.hunt[k][i]=nv;star(+i,+n);if(+n>0)sOk();}save();render();});
+}
+
+function confetti(){const cv=document.getElementById("fx"),ctx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const P=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,v:2+Math.random()*4,r:5+Math.random()*6,c:["#7A4DE0","#E0A100","#18A577","#E2483D","#FFC531"][Math.floor(Math.random()*5)],a:Math.random()*6}));
+  let f=0;(function step(){ctx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a+f/18);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.5);});f++;if(f<240)requestAnimationFrame(step);else ctx.clearRect(0,0,cv.width,cv.height);})();}
+try{speechSynthesis.getVoices();}catch(e){}
+render();
+</script>
+
+</body>
+</html>
