@@ -525,13 +525,16 @@ function rCover(){
 /* ---------- arquivos secretos ---------- */
 function rFiles(){
   hush();const n=Object.keys(G.solved).length;
-  app.innerHTML=`<div class="top"><h1>🗂️ Arquivos Secretos</h1><button class="btn sm ghost" id="man" type="button">📘 Manual</button><button class="btn sm ghost" id="mestre" type="button">🎓 Certificado da turma</button><button class="btn sm ghost" id="menu" type="button">Início</button></div>
+  app.innerHTML=`<div class="top"><h1>🗂️ Arquivos Secretos</h1><button class="btn sm ghost" id="man" type="button">📘 Manual</button><button class="btn sm ghost" id="mestre" type="button">🎓 Certificado da turma</button>${n||S?`<button class="btn sm ghost" id="reset" type="button">♻️ Recomeçar os arquivos</button>`:""}<button class="btn sm ghost" id="menu" type="button">Início</button></div>
     <div class="row" style="margin-bottom:14px"><span class="hint">Casos resolvidos: <b style="color:var(--gold)">${n} de ${CASES.length}</b></span><div class="prog" aria-hidden="true"><i style="width:${n/CASES.length*100}%"></i></div></div>
     <p class="hint" style="margin:0 0 18px">Escolham um arquivo para investigar. O culpado e o esconderijo são sorteados: dá para jogar o mesmo arquivo de novo e o resultado muda!</p>
     <div class="files">${CASES.map((c,i)=>{const sv=G.solved[c.id];return `<button type="button" class="file" data-c="${c.id}"><span class="no">ARQUIVO Nº ${String(i+1).padStart(2,"0")}</span><span class="ic">${c.ic}</span><span class="nm">${esc(c.t)}</span>${sv?`<span class="by">Resolvido por ${esc(sv.team)}</span><span class="st ok">RESOLVIDO</span>`:`<span class="st">SECRETO</span>`}</button>`;}).join("")}</div>`;
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{audio();startCase(b.dataset.c);});
   document.getElementById("man").onclick=()=>manual();
   document.getElementById("mestre").onclick=()=>certMaster();
+  const rs=document.getElementById("reset");if(rs)rs.onclick=()=>{
+    const m=modal(`<div class="paper"><div class="mh">♻️ Recomeçar os arquivos?</div><p class="q">Todos os carimbos de RESOLVIDO serão apagados${S&&!S.over?", a investigação em andamento será encerrada":""} e os enigmas voltam do começo. Os nomes das equipes continuam.</p><p class="hint">Bom para começar com outra turma ou um novo bimestre.</p><div class="acts2"><button class="btn red" type="button" id="y">Sim, recomeçar</button><button class="btn ghost" data-close type="button">Cancelar</button></div></div>`);
+    m.querySelector("#y").onclick=()=>{G.solved={};G.usedC={};G.used=[];S=null;save();m.remove();rFiles();speak("Arquivos reiniciados. Todos os casos estão secretos de novo!");};};
   document.getElementById("menu").onclick=()=>rCover();
 }
 function startCase(id){
