@@ -84,6 +84,12 @@ input[type=text],select{font:inherit;font-weight:900;background:#1C1442;color:va
 .clue{background:var(--paper);color:var(--paperink);border-radius:14px;padding:10px 12px;font-size:1.05rem;display:flex;gap:10px;align-items:flex-start;transform:rotate(var(--r,0deg))}
 .clue b{font-size:1.5rem;line-height:1}
 .sus,.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sus.n6,.places.n6,.pick.p6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lvpick{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}
+.lvpick button{flex:1;min-width:180px;text-align:left;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 2px var(--line);font-size:.9rem;font-weight:700;color:var(--soft)}
+.lvpick button b{display:block;font-family:var(--disp);font-weight:400;font-size:1.25rem;letter-spacing:.4px;color:var(--ink)}
+.lvpick button.on{background:var(--gold);color:#3A2A00;box-shadow:none}.lvpick button.on b{color:#2A1A00}
+.lock{font-size:.95rem;color:#FFB4B6}
 .s,.pl{position:relative;background:var(--paper);color:var(--paperink);border-radius:14px;padding:10px;text-align:center;min-width:0}
 .s .f{font-size:2.6rem;line-height:1}
 .pl .f{font-size:2.2rem;line-height:1}
@@ -139,7 +145,7 @@ input[type=text],select{font:inherit;font-weight:900;background:#1C1442;color:va
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 @media (max-width:1100px){ .files{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:1000px){ .cover,.game{grid-template-columns:1fr} }
-@media (max-width:640px){ .map,.files{grid-template-columns:repeat(2,minmax(0,1fr))} .pick{grid-template-columns:repeat(2,minmax(0,1fr))} .opts,.tn,.pts{grid-template-columns:1fr} .feat{grid-template-columns:repeat(2,minmax(0,1fr))} .cert .seal{display:none} }
+@media (max-width:640px){ .sus.n6,.places.n6,.pick.p6{grid-template-columns:repeat(2,minmax(0,1fr))} .map,.files{grid-template-columns:repeat(2,minmax(0,1fr))} .pick{grid-template-columns:repeat(2,minmax(0,1fr))} .opts,.tn,.pts{grid-template-columns:1fr} .feat{grid-template-columns:repeat(2,minmax(0,1fr))} .cert .seal{display:none} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 @media print{
   @page{size:A4 landscape;margin:10mm}
@@ -166,92 +172,112 @@ const CASES=[
 {id:"trofeu",t:"O Troféu Dourado",ic:"🏆",ob:"o Troféu Dourado",L:"na vitrine",
  story:["Amanhã é a grande festa da escola, e o Troféu Dourado da Gincana ia ser entregue à turma campeã.","Mas, hoje de manhã, a vitrine apareceu aberta… e o troféu SUMIU!"],
  locs:[["Portaria","🚪"],["Corredor","🔦"],["Secretaria","🗂️"],["Escada","🪜"],["Refeitório","🍽️"],["Parquinho","🛝"],["Sala do 3º ano","🎒"],["Depósito","📦"]],
- hid:[["bib","Biblioteca","📚","na",false,false,true],["coz","Cozinha","🍳","na",false,true,false],["jar","Jardim","🌻","no",true,true,false],["art","Sala de Artes","🎨","na",false,false,false]],
+ hid:[["bib","Biblioteca","📚","na",false,false,true],["coz","Cozinha","🍳","na",false,true,false],["jar","Jardim","🌻","no",true,true,false],["art","Sala de Artes","🎨","na",false,false,false],["qua", "Quadra", "🏀", "na", true, false, false],["ban", "Banheiro de cima", "🚿", "no", false, true, true]],
  sus:[["joca","Seu Joca","zelador","🧑‍🔧",false,true,"bota","azul","alto","“Passei a noite consertando a torneira do banheiro. Ouvi passos na escada, mas não vi ninguém.”","Seu Joca viu que o troféu estava empoeirado e levou para dar um polimento caprichado. Queria que ele brilhasse na festa!"],
   ["lurdes","Dona Lurdes","merendeira","👩‍🍳",true,true,"tênis","branca","baixo","“Eu estava fazendo o bolo da festa. Só saí da cozinha para pegar mais farinha.”","Dona Lurdes levou o troféu para copiar o formato: ela está fazendo um bolo surpresa em forma de troféu!"],
   ["tito","Professor Tito","professor de Ciências","👨‍🔬",true,false,"sapato","branca","alto","“Fiquei corrigindo provas. Ah, e alguém deixou pegadas de terra no corredor!”","O Professor Tito quis medir e pesar o troféu para uma experiência surpresa com a turma!"],
-  ["lia","Lia","aluna do 5º ano","👧",false,false,"tênis","vermelha","baixo","“Eu fiquei ensaiando a apresentação da festa. Vi alguém passar correndo!”","Lia escondeu o troféu para treinar a entrega do prêmio. Ela vai apresentar a festa e estava nervosa!"]]},
+  ["lia","Lia","aluna do 5º ano","👧",false,false,"tênis","vermelha","baixo","“Eu fiquei ensaiando a apresentação da festa. Vi alguém passar correndo!”","Lia escondeu o troféu para treinar a entrega do prêmio. Ela vai apresentar a festa e estava nervosa!"],
+  ["beto", "Beto", "carteiro", "📮", false, true, "tênis", "amarela", "alto", "“Só vim entregar as cartas. Saí rapidinho porque estava chovendo.”", "Beto guardou o troféu para protegê-lo da chuva que entrava pela janela, e esqueceu de avisar!"],
+  ["cida", "Dona Cida", "bibliotecária", "👩‍🏫", true, false, "sapato", "verde", "baixo", "“Eu estava arrumando os livros novos. A biblioteca ficou cheia de caixas!”", "Dona Cida levou o troféu para tirar uma foto para o mural da biblioteca e queria devolver antes que alguém notasse!"]]},
 
 {id:"circo",t:"O Nariz de Ouro do Palhaço",ic:"🤡",ob:"o Nariz de Ouro",L:"no camarim",
  story:["O palhaço Pipoca ganhou o Nariz de Ouro, o prêmio de palhaço mais engraçado do país. Hoje à noite tem o grande espetáculo do circo!","Mas, depois do ensaio, a caixinha do camarim estava vazia: o Nariz de Ouro SUMIU!"],
  locs:[["Bilheteria","🎟️"],["Picadeiro","🎪"],["Arquibancada","💺"],["Bastidores","🎭"],["Portão","🚪"],["Estacionamento","🚚"],["Mastro central","🚩"],["Figurinos","👗"]],
- hid:[["tra","Plataforma do trapézio","🤸","na",false,false,true],["beb","Bebedouro dos pôneis","🐴","no",true,true,false],["pip","Carrinho de pipoca","🍿","no",true,false,false],["trl","Trailer dos artistas","🚐","no",false,true,false]],
+ hid:[["tra","Plataforma do trapézio","🤸","na",false,false,true],["beb","Bebedouro dos pôneis","🐴","no",true,true,false],["pip","Carrinho de pipoca","🍿","no",true,false,false],["trl","Trailer dos artistas","🚐","no",false,true,false],["bau", "Baú dos palhaços", "🧳", "no", false, false, false],["cxa", "Caixa-d’água do circo", "🛢️", "na", true, true, true]],
  sus:[["nina","Nina","malabarista","🤹‍♀️",false,false,"tênis","roxa","baixo","“Passei o ensaio jogando bolinhas para o alto. Não larguei minhas bolinhas nem um minuto!”","Nina pegou o Nariz de Ouro para treinar um número novo: equilibrar o nariz na ponta de uma varinha, como surpresa para o Pipoca!"],
   ["ze","Zé Cartola","mágico","🎩",true,true,"sapato","preta","alto","“Eu estava ensaiando o truque de tirar o coelho da cartola. Abracadabra… e só!”","Zé Cartola fez o Nariz de Ouro “desaparecer” para treinar uma mágica: no espetáculo, ia fazê-lo reaparecer no nariz do Pipoca!"],
   ["biu","Seu Biu","pipoqueiro","🍿",true,true,"bota","amarela","baixo","“Fiquei estourando pipoca para a plateia. Que cheirinho bom, né?”","Seu Biu levou o Nariz de Ouro para lustrar e colocar numa caixinha de pipoca dourada. Ia ser o enfeite da estreia!"],
-  ["rui","Rui","treinador dos cãezinhos","🐕",false,true,"bota","verde","alto","“Eu estava ensinando o Bolinha a pular o arco. Ele é muito esperto!”","O cãozinho Bolinha pegou o Nariz de Ouro achando que era uma bolinha! Rui correu atrás e escondeu para devolver na hora certa."]]},
+  ["rui","Rui","treinador dos cãezinhos","🐕",false,true,"bota","verde","alto","“Eu estava ensinando o Bolinha a pular o arco. Ele é muito esperto!”","O cãozinho Bolinha pegou o Nariz de Ouro achando que era uma bolinha! Rui correu atrás e escondeu para devolver na hora certa."],
+  ["lena", "Lena", "equilibrista", "🤸‍♀️", false, false, "sapato", "rosa", "alto", "“Passei o ensaio lá no alto, andando na corda bamba.”", "Lena levou o Nariz de Ouro para a corda bamba como amuleto da sorte no número mais difícil!"],
+  ["pipoca", "Pipoca", "o próprio palhaço", "🤡", true, true, "sapato", "vermelha", "baixo", "“Eu? Eu estava procurando meu nariz… quer dizer, ensaiando minhas piadas!”", "O próprio Pipoca escondeu o Nariz de Ouro! Ficou com vergonha de usar o prêmio e queria fazer o show como um palhaço comum."]]},
 
 {id:"museu",t:"O Ovo de Dinossauro",ic:"🦖",ob:"o Ovo de Dinossauro",L:"na vitrine dos fósseis",
  story:["O museu da cidade ganhou um ovo de dinossauro de verdade, com milhões de anos! A exposição abre amanhã.","Mas o vigia chegou cedo e levou um susto: a vitrine dos fósseis estava vazia. O ovo SUMIU!"],
  locs:[["Bilheteria","🎟️"],["Salão dos dinossauros","🦕"],["Sala do Egito","🏺"],["Elevador","🛗"],["Loja de lembranças","🛍️"],["Corredor escuro","🔦"],["Escadaria","🪜"],["Guarda-volumes","🧳"]],
- hid:[["fon","Fonte do pátio","⛲","na",true,true,false],["ter","Terraço","🌇","no",true,false,true],["caf","Café do museu","☕","no",false,true,false],["map","Sala dos mapas","🗺️","na",false,false,true]],
+ hid:[["fon","Fonte do pátio","⛲","na",true,true,false],["ter","Terraço","🌇","no",true,false,true],["caf","Café do museu","☕","no",false,true,false],["map","Sala dos mapas","🗺️","na",false,false,true],["por", "Depósito do porão", "📦", "no", false, false, false],["esc", "Jardim das esculturas", "🗿", "no", true, false, false]],
  sus:[["marta","Marta","guia do museu","👩‍💼",true,false,"sapato","azul","alto","“Eu estava explicando os esqueletos para uma turma de alunos.”","Marta levou o ovo para a sala de aula do museu: queria que as crianças da visita vissem de pertinho!"],
   ["valdo","Seu Valdo","vigia","🧔",false,true,"bota","preta","alto","“Fiz a ronda a noite toda. Ouvi um barulho perto dos dinossauros, mas achei que era o vento.”","Seu Valdo achou que o ovo ia esquentar com o sol da janela e guardou num lugar mais seguro. Esqueceu de avisar!"],
   ["iris","Dra. Íris","cientista","👩‍🔬",true,false,"tênis","branca","baixo","“Estava estudando um dente de tubarão gigante no microscópio.”","A Dra. Íris levou o ovo para medir e descobriu: ele é de uma espécie nova de dinossauro!"],
-  ["nando","Nando","faxineiro","🧹",false,true,"tênis","verde","baixo","“Passei pano no chão do museu inteiro. Ficou brilhando!”","Nando esbarrou na vitrine sem querer e o ovo quase caiu! Ele escondeu com medo da bronca, mas o ovo está inteirinho."]]},
+  ["nando","Nando","faxineiro","🧹",false,true,"tênis","verde","baixo","“Passei pano no chão do museu inteiro. Ficou brilhando!”","Nando esbarrou na vitrine sem querer e o ovo quase caiu! Ele escondeu com medo da bronca, mas o ovo está inteirinho."],
+  ["kiko", "Kiko", "aluno em visita", "🧒", true, true, "tênis", "laranja", "baixo", "“Eu me perdi da minha turma e fiquei olhando o esqueleto do T-rex.”", "Kiko pegou o ovo achando que era de brinquedo, para tirar uma foto! Quando viu que era de verdade, escondeu assustado."],
+  ["celia", "Dona Célia", "diretora do museu", "👩‍🦳", true, false, "sapato", "roxa", "alto", "“Estava no meu escritório preparando o discurso da abertura.”", "Dona Célia escondeu o ovo para trocar a vitrine por uma mais segura, com alarme, e esqueceu de avisar a equipe!"]]},
 
 {id:"queijo",t:"O Queijo Premiado",ic:"🧀",ob:"o Queijo Premiado",L:"na mesa da cozinha",
  story:["Na Fazenda Boa Vista, o queijo gigante do Seu Tonho ganhou o prêmio de melhor queijo da região. Amanhã ele vai para a Feira da cidade!","Mas, de manhãzinha, a mesa da cozinha estava vazia. O Queijo Premiado SUMIU!"],
  locs:[["Porteira","🚪"],["Curral","🐄"],["Galinheiro","🐔"],["Pomar","🍊"],["Varanda","🪑"],["Paiol de milho","🌽"],["Estrada de terra","🛤️"],["Chiqueiro","🐷"]],
- hid:[["pal","Palheiro","🌾","no",false,false,true],["poc","Beira do poço","🪣","na",true,true,false],["hor","Horta","🥕","na",true,false,false],["lav","Lavanderia","🧺","na",false,true,false]],
+ hid:[["pal","Palheiro","🌾","no",false,false,true],["poc","Beira do poço","🪣","na",true,true,false],["hor","Horta","🥕","na",true,false,false],["lav","Lavanderia","🧺","na",false,true,false],["des", "Despensa", "🥫", "na", false, false, false],["moi", "Alto do moinho", "🌬️", "no", true, false, true]],
  sus:[["tonho","Seu Tonho","fazendeiro","👨‍🌾",false,true,"bota","vermelha","alto","“Acordei cedinho para tirar o leite das vacas.”","Seu Tonho escondeu o queijo para fazer uma surpresa: queria tirar uma foto do queijo junto com as vacas que deram o leite!"],
   ["zefa","Dona Zefa","doceira","👵",true,true,"sapato","rosa","baixo","“Eu estava mexendo o doce de leite no tacho. Não pode parar de mexer, senão gruda!”","Dona Zefa levou o queijo para provar com a goiabada dela. Queria inventar o doce mais gostoso da feira!"],
   ["juca","Juca","peão","🤠",false,true,"bota","azul","baixo","“Estava dando milho para as galinhas e consertando a cerca.”","Juca viu um ratinho rondando a cozinha e escondeu o queijo para protegê-lo!"],
-  ["bia","Bia","neta do fazendeiro","👧",true,false,"tênis","amarela","baixo","“Fiquei brincando de esconde-esconde com o cachorro Pirata.”","Bia escondeu o queijo durante a brincadeira de esconde-esconde… e depois esqueceu onde tinha colocado!"]]},
+  ["bia","Bia","neta do fazendeiro","👧",true,false,"tênis","amarela","baixo","“Fiquei brincando de esconde-esconde com o cachorro Pirata.”","Bia escondeu o queijo durante a brincadeira de esconde-esconde… e depois esqueceu onde tinha colocado!"],
+  ["lu", "Lu", "veterinária", "👩‍⚕️", true, false, "bota", "verde", "alto", "“Vim cuidar da vaca Mimosa, que estava com dor de barriga.”", "Lu levou o queijo para mostrar no laboratório como o leite da Mimosa é bom. A vaquinha está saudável!"],
+  ["zeca", "Zeca", "vendedor da feira", "🧑", false, true, "tênis", "laranja", "alto", "“Passei para combinar a barraca da feira de amanhã.”", "Zeca levou o queijo para medir o tamanho da caixa da feira. Ele queria uma caixa bem bonita!"]]},
 
 {id:"farol",t:"O Mapa do Farol",ic:"🗺️",ob:"o Mapa do Farol",L:"na gaveta do faroleiro",
  story:["O primeiro faroleiro da cidade desenhou um mapa antigo, com todas as praias e ilhas. Neste sábado, o mapa ia ser mostrado na festa da cidade.","Mas a gaveta do faroleiro amanheceu aberta. O Mapa do Farol SUMIU!"],
  locs:[["Píer","🛶"],["Dunas","🏜️"],["Escada em caracol","🌀"],["Rochas","🪨"],["Sorveteria","🍦"],["Guarda-sóis","⛱️"],["Casa dos barcos","⚓"],["Trilha da praia","👣"]],
- hid:[["top","Topo do farol","🔦","no",false,false,true],["bar","Barco na areia","⛵","no",true,true,false],["qui","Quiosque","🥥","no",true,false,false],["coz","Cozinha do faroleiro","🍲","na",false,true,false]],
+ hid:[["top","Topo do farol","🔦","no",false,false,true],["bar","Barco na areia","⛵","no",true,true,false],["qui","Quiosque","🥥","no",true,false,false],["coz","Cozinha do faroleiro","🍲","na",false,true,false],["boi", "Depósito de boias", "🛟", "no", false, false, false],["mir", "Mirante do morro", "⛰️", "no", true, false, true]],
  sus:[["bento","Seu Bento","faroleiro","👴",true,true,"bota","azul","alto","“Passei a noite cuidando da luz do farol para os barcos não se perderem.”","Seu Bento levou o mapa para mostrar ao neto e contar a história da primeira viagem dele pelo mar!"],
   ["rosa","Rosa","pescadora","🎣",false,true,"bota","amarela","baixo","“Eu estava consertando minha rede de pesca na areia.”","Rosa pegou o mapa porque ele mostrava um lugar com muitos peixes. Ela só queria copiar o caminho!"],
   ["kaique","Kaique","surfista","🏄",false,false,"tênis","verde","alto","“Fiquei esperando a onda perfeita… que não veio.”","Kaique pegou o mapa para plastificar e proteger da maresia. Ia ser um presente para a cidade!"],
-  ["olga","Dona Olga","turista","👒",true,true,"sapato","roxa","baixo","“Eu só vim tirar fotos do pôr do sol. Que lugar lindo!”","Dona Olga achou que o mapa era um folheto para turistas e levou de lembrança! Quando percebeu, ficou com vergonha e escondeu."]]},
+  ["olga","Dona Olga","turista","👒",true,true,"sapato","roxa","baixo","“Eu só vim tirar fotos do pôr do sol. Que lugar lindo!”","Dona Olga achou que o mapa era um folheto para turistas e levou de lembrança! Quando percebeu, ficou com vergonha e escondeu."],
+  ["nico", "Nico", "salva-vidas", "🏊", false, true, "tênis", "vermelha", "alto", "“Passei o dia na cadeira alta vigiando o mar.”", "Nico guardou o mapa porque o vento estava levando os papéis da gaveta para o mar!"],
+  ["sol", "Dona Sol", "sorveteira", "🍦", true, false, "sapato", "branca", "baixo", "“Vendi sorvete a tarde toda. O de coco acabou primeiro!”", "Dona Sol pegou o mapa para desenhar a praia no cardápio da sorveteria!"]]},
 
 {id:"livro",t:"O Livro Mais Antigo da Cidade",ic:"📖",ob:"o Livro Antigo",L:"na estante de vidro",
  story:["A biblioteca guarda o livro mais antigo da cidade, escrito à mão há mais de cem anos. Amanhã é o Dia da Biblioteca, e ele ia ficar em destaque.","Mas a estante de vidro estava aberta e vazia. O Livro Antigo SUMIU!"],
  locs:[["Balcão de empréstimos","📇"],["Cantinho infantil","🧸"],["Sala dos computadores","💻"],["Arquivo","🗄️"],["Escadaria","🪜"],["Banheiros","🚻"],["Corredor das enciclopédias","📚"],["Sala dos jornais","📰"]],
- hid:[["mez","Mezanino","📚","no",false,false,true],["fon","Fonte da praça","⛲","na",true,true,false],["jar","Jardim de leitura","🌳","no",true,false,false],["res","Sala de restauro","🧴","na",false,true,true]],
+ hid:[["mez","Mezanino","📚","no",false,false,true],["fon","Fonte da praça","⛲","na",true,true,false],["jar","Jardim de leitura","🌳","no",true,false,false],["res","Sala de restauro","🧴","na",false,true,true],["lei", "Sala de leitura", "🛋️", "na", false, false, false],["var", "Varanda do terraço", "🌤️", "na", true, false, true]],
  sus:[["otavio","Seu Otávio","bibliotecário","👨‍🦳",true,false,"sapato","preta","alto","“Fiquei colando etiquetas nos livros novos.”","Seu Otávio levou o livro para consertar a capa rasgada, com cola especial e muito cuidado!"],
   ["nara","Nara","contadora de histórias","👩‍🦱",false,true,"sapato","laranja","baixo","“Eu estava ensaiando a hora do conto com os fantoches.”","Nara pegou o livro porque ele tinha uma lenda que ela queria contar para as crianças no sábado!"],
   ["duda","Duda","estudante","🧑‍🎓",true,true,"tênis","vermelha","baixo","“Estava fazendo o trabalho da escola sobre a história da cidade.”","Duda levou o livro para fazer o trabalho da escola. Ia devolver no dia seguinte, mas esqueceu de registrar o empréstimo!"],
-  ["gil","Gil","entregador","🛵",false,true,"tênis","azul","alto","“Só vim entregar as caixas de livros novos. Foi rapidinho.”","Gil levou o livro por engano, junto com as caixas vazias! Quando viu, escondeu para devolver sem ninguém notar."]]},
+  ["gil","Gil","entregador","🛵",false,true,"tênis","azul","alto","“Só vim entregar as caixas de livros novos. Foi rapidinho.”","Gil levou o livro por engano, junto com as caixas vazias! Quando viu, escondeu para devolver sem ninguém notar."],
+  ["teca", "Teca", "faxineira", "🧹", false, true, "tênis", "verde", "baixo", "“Tirei o pó de todas as estantes. Atchim!”", "Teca guardou o livro para tirar o pó com cuidado, página por página, longe do aspirador!"],
+  ["rubens", "Seu Rubens", "escritor", "✍️", true, false, "sapato", "azul", "alto", "“Vim pesquisar para o meu novo livro de mistério.”", "Seu Rubens levou o livro porque nele estava a história da cidade que ele queria contar no seu novo livro!"]]},
 
 {id:"mascara",t:"A Máscara Dourada do Teatro",ic:"🎭",ob:"a Máscara Dourada",L:"no camarim",
  story:["O Teatro Municipal vai estrear uma peça nova, e a estrela do espetáculo usa uma Máscara Dourada muito especial.","Mas, uma hora antes do ensaio geral, o camarim estava revirado. A Máscara Dourada SUMIU!"],
  locs:[["Bilheteria","🎟️"],["Palco","🎬"],["Plateia","💺"],["Coxias","🎭"],["Porão","🕸️"],["Sala de ensaio","🎶"],["Guarda-roupa","👗"],["Saída dos artistas","🚪"]],
- hid:[["cab","Cabine de luz","💡","na",false,false,true],["cam","Camarim","🪞","no",false,true,false],["jar","Jardim da entrada","🌷","no",true,false,false],["cha","Chafariz da praça","⛲","no",true,true,false]],
+ hid:[["cab","Cabine de luz","💡","na",false,false,true],["cam","Camarim","🪞","no",false,true,false],["jar","Jardim da entrada","🌷","no",true,false,false],["cha","Chafariz da praça","⛲","no",true,true,false],["poc", "Depósito de cenários", "📦", "no", false, false, false],["bcm", "Banheiro do camarote", "🚿", "no", false, true, true]],
  sus:[["lola","Lola","atriz","💃",false,false,"sapato","vermelha","alto","“Eu estava decorando minhas falas. São muitas!”","Lola usou a máscara para ensaiar escondida: ela sonha em fazer o papel principal!"],
   ["teo","Téo","iluminador","💡",true,true,"tênis","preta","alto","“Fiquei lá em cima arrumando as luzes do palco.”","Téo levou a máscara para testar qual luz a deixaria mais brilhante na estreia!"],
   ["fia","Dona Fia","costureira","🧵",true,false,"sapato","rosa","baixo","“Eu estava costurando os figurinos. Furei o dedo duas vezes!”","Dona Fia viu que a fita da máscara estava soltando e levou para costurar uma nova!"],
-  ["davi","Davi","ajudante de palco","👦",false,true,"tênis","amarela","baixo","“Eu estava carregando os cenários de um lado para o outro.”","Davi guardou a máscara para ela não quebrar durante a troca de cenário… e esqueceu onde guardou!"]]},
+  ["davi","Davi","ajudante de palco","👦",false,true,"tênis","amarela","baixo","“Eu estava carregando os cenários de um lado para o outro.”","Davi guardou a máscara para ela não quebrar durante a troca de cenário… e esqueceu onde guardou!"],
+  ["julio", "Maestro Júlio", "maestro da orquestra", "🎼", false, false, "sapato", "preta", "alto", "“Ensaiei a orquestra a tarde inteira. Lá-lá-lá!”", "O Maestro Júlio usou a máscara para se inspirar e compor a música da estreia!"],
+  ["bel", "Bel", "maquiadora", "💄", true, true, "tênis", "roxa", "baixo", "“Estava preparando as maquiagens de todo o elenco.”", "Bel levou a máscara para pintar a maquiagem da atriz igualzinha a ela!"]]},
 
 {id:"receita",t:"A Receita Secreta da Padaria",ic:"🥐",ob:"a Receita Secreta",L:"na gaveta do balcão",
  story:["A Padaria Pão Quentinho faz o pão de queijo mais famoso do bairro. A receita é secreta e fica guardada na gaveta do balcão.","Mas hoje, quando o padeiro abriu a gaveta… a Receita Secreta SUMIU!"],
  locs:[["Balcão","🥖"],["Forno","🔥"],["Caixa","🪙"],["Mesinhas do café","☕"],["Calçada","🚶"],["Vitrine de doces","🧁"],["Despensa","🥫"],["Porta dos fundos","🚪"]],
- hid:[["esc","Escritório de cima","🗃️","no",false,false,true],["qui","Quintal do tanque","🧺","no",true,true,false],["far","Depósito de farinha","🌾","no",false,false,false],["lou","Sala de lavar louça","🍽️","na",false,true,false]],
+ hid:[["esc","Escritório de cima","🗃️","no",false,false,true],["qui","Quintal do tanque","🧺","no",true,true,false],["far","Depósito de farinha","🌾","no",false,false,false],["lou","Sala de lavar louça","🍽️","na",false,true,false],["cal", "Banco da praça", "🪑", "no", true, false, false],["ter", "Terraço de cima", "🌤️", "no", true, false, true]],
  sus:[["lino","Seu Lino","padeiro","👨‍🍳",false,true,"sapato","branca","alto","“Estava sovando a massa do pão francês desde as 4 da manhã.”","Seu Lino escondeu a receita para a filha fazer o pão de queijo sozinha pela primeira vez. Era um teste de padeira!"],
   ["mel","Mel","confeiteira","🧁",true,true,"tênis","rosa","baixo","“Eu estava confeitando um bolo de morango. Ficou lindo!”","Mel copiou a receita com letra caprichada para colocar num quadro na parede. Era surpresa para o Seu Lino!"],
   ["rafa","Rafa","entregador de bicicleta","🚴",false,true,"tênis","laranja","alto","“Fiz entregas o dia todo. Minhas pernas estão cansadas!”","Rafa levou a receita para a avó dele, que vai fazer 90 anos e queria comer o pão de queijo famoso!"],
-  ["neide","Dona Neide","vizinha","👵",true,false,"sapato","verde","baixo","“Eu só vim comprar pão e conversar um pouquinho.”","Dona Neide levou a receita para comparar com a da avó dela. Descobriu que era a MESMA receita!"]]},
+  ["neide","Dona Neide","vizinha","👵",true,false,"sapato","verde","baixo","“Eu só vim comprar pão e conversar um pouquinho.”","Dona Neide levou a receita para comparar com a da avó dela. Descobriu que era a MESMA receita!"],
+  ["tuca", "Tuca", "moça do caixa", "🪙", true, false, "tênis", "branca", "alto", "“Fiquei no caixa contando moedas e dando troco.”", "Tuca escondeu a receita porque ouviu dizer que uma padaria rival queria copiá-la!"],
+  ["gui", "Gui", "filho do padeiro", "👦", false, true, "tênis", "branca", "baixo", "“Eu estava ajudando a enrolar as bolinhas de pão de queijo.”", "Gui pegou a receita para aprender a fazer pão de queijo sozinho e fazer uma surpresa para o pai!"]]},
 
 {id:"estrela",t:"A Estrela de Cristal",ic:"🌟",ob:"a Estrela de Cristal",L:"na cúpula",
  story:["No planetário, uma Estrela de Cristal brilha no meio da cúpula e espalha luz por todo o céu de mentirinha.","Mas, na noite de abertura, as luzes se acenderam e… a Estrela de Cristal SUMIU!"],
  locs:[["Recepção","🛎️"],["Cúpula","🌌"],["Corredor do Sistema Solar","☀️"],["Lojinha","🛍️"],["Elevador","🛗"],["Sala dos foguetes","🚀"],["Auditório","🎤"],["Estacionamento","🚗"]],
- hid:[["tel","Terraço do telescópio","🔭","no",true,false,true],["pla","Jardim dos planetas","🪐","no",true,false,false],["lab","Laboratório","🧪","no",false,true,false],["pro","Sala de projeção","📽️","na",false,false,false]],
+ hid:[["tel","Terraço do telescópio","🔭","no",true,false,true],["pla","Jardim dos planetas","🪐","no",true,false,false],["lab","Laboratório","🧪","no",false,true,false],["pro","Sala de projeção","📽️","na",false,false,false],["cha", "Chafariz da entrada", "⛲", "no", true, true, false],["obs", "Observatório de cima", "🔭", "no", false, false, true]],
  sus:[["lua","Dra. Lua","astrônoma","👩‍🚀",true,false,"sapato","roxa","alto","“Fiquei olhando Saturno no telescópio. Os anéis estavam lindos!”","A Dra. Lua levou a estrela para ver como ela brilhava sob a luz da Lua cheia!"],
   ["caio","Caio","técnico","🧑‍💻",true,true,"tênis","preta","baixo","“Estava consertando o projetor das estrelas. Ele estava piscando.”","Caio tirou a estrela do lugar para limpar o projetor e guardou para não arranhar!"],
   ["pietra","Pietra","guia do planetário","🙋‍♀️",false,true,"tênis","azul","baixo","“Eu estava ensaiando a apresentação sobre os planetas.”","Pietra pegou a estrela para enfeitar o capacete de astronauta na apresentação para as crianças!"],
-  ["nestor","Seu Nestor","vigia","👴",false,true,"bota","verde","alto","“Fiz a ronda e tomei um cafezinho. Tudo parecia calmo.”","Seu Nestor achou que a estrela estava esquentando com as luzes e guardou num lugar fresquinho!"]]},
+  ["nestor","Seu Nestor","vigia","👴",false,true,"bota","verde","alto","“Fiz a ronda e tomei um cafezinho. Tudo parecia calmo.”","Seu Nestor achou que a estrela estava esquentando com as luzes e guardou num lugar fresquinho!"],
+  ["ravi", "Ravi", "astronauta visitante", "🧑‍🚀", false, false, "bota", "branca", "alto", "“Vim contar para as crianças como é flutuar sem gravidade.”", "Ravi levou a estrela para tirar uma foto e mandar para os amigos da estação espacial!"],
+  ["malu", "Malu", "fotógrafa", "📸", true, true, "tênis", "amarela", "baixo", "“Fiquei fotografando o céu da cúpula para o jornal.”", "Malu levou a estrela para fotografar de pertinho para a capa do jornal!"]]},
 
 {id:"bussola",t:"A Bússola do Acampamento",ic:"🧭",ob:"a Bússola de Prata",L:"na barraca dos monitores",
  story:["No Acampamento Sol Nascente, a Bússola de Prata ajuda todo mundo a não se perder na trilha. Amanhã é o grande dia da caminhada!","Mas, de manhã, a caixinha na barraca dos monitores estava vazia. A Bússola de Prata SUMIU!"],
  locs:[["Fogueira","🔥"],["Trilha","👣"],["Ponte","🌉"],["Barraca das meninas","⛺"],["Barraca dos meninos","🏕️"],["Mastro da bandeira","🚩"],["Mesa de piquenique","🧺"],["Mirante","🏞️"]],
- hid:[["arv","Casa da árvore","🌳","na",true,false,true],["lag","Beira do lago","🦆","na",true,true,false],["len","Barracão de lenha","🪵","no",false,false,false],["coz","Cozinha do acampamento","🍳","na",false,true,false]],
+ hid:[["arv","Casa da árvore","🌳","na",true,false,true],["lag","Beira do lago","🦆","na",true,true,false],["len","Barracão de lenha","🪵","no",false,false,false],["coz","Cozinha do acampamento","🍳","na",false,true,false],["cxa", "Caixa-d’água", "🛢️", "na", true, true, true],["cla", "Clareira", "🌼", "na", true, false, false]],
  sus:[["ju","Ju","monitora","👩",false,true,"tênis","laranja","alto","“Eu estava organizando a gincana de amanhã.”","Ju escondeu a bússola de propósito: ela é a primeira pista da caça ao tesouro da gincana!"],
   ["dito","Seu Dito","cozinheiro","🧑‍🍳",true,true,"bota","branca","baixo","“Fiquei fazendo o arroz-doce para o lanche.”","Seu Dito pegou a bússola para achar o caminho até a mina de água fresquinha para o arroz-doce!"],
   ["leo","Léo","escoteiro","🧒",true,false,"tênis","verde","baixo","“Eu estava treinando nós de corda. Já sei sete!”","Léo pegou a bússola para treinar e ganhar o distintivo de orientação dos escoteiros!"],
-  ["vania","Vânia","guarda-parque","🧑‍🌾",false,true,"bota","verde","alto","“Fiz a ronda na trilha para ver se estava tudo seguro.”","Vânia levou a bússola para marcar uma trilha nova e segura para as crianças!"]]}
+  ["vania","Vânia","guarda-parque","🧑‍🌾",false,true,"bota","verde","alto","“Fiz a ronda na trilha para ver se estava tudo seguro.”","Vânia levou a bússola para marcar uma trilha nova e segura para as crianças!"],
+  ["bruno", "Bruno", "monitor", "🧔", true, true, "tênis", "azul", "alto", "“Fiquei contando histórias de assombração na fogueira. Uhhh!”", "Bruno escondeu a bússola para a brincadeira noturna de lanterna. Era para as crianças acharem de manhã!"],
+  ["tata", "Tata", "escoteira", "👧", false, false, "tênis", "laranja", "baixo", "“Fiquei montando a minha barraca. Caiu três vezes!”", "Tata pegou a bússola para achar o caminho até a barraca dela, que ficava muito longe!"]]}
 ];
 
 const EN=[
@@ -491,12 +517,40 @@ function speak(t){if(!voice)return;try{if(!("speechSynthesis" in window))return;
 function hush(){try{speechSynthesis.cancel();}catch(e){}}
 const today=()=>{try{return new Date().toLocaleDateString("pt-BR");}catch(e){return"";}};
 
+/* ---------- níveis ---------- */
+const LV={1:{n:"Fácil",ic:"🟢",ns:4,d:"4 suspeitos, 4 esconderijos e pistas diretas."},2:{n:"Médio",ic:"🟡",ns:6,d:"6 suspeitos, 6 esconderijos e pistas diretas."},3:{n:"Difícil",ic:"🔴",ns:6,d:"6 suspeitos, 6 esconderijos, pistas que precisam ser decifradas e pistas de “NÃO”. Errou a acusação? Só acusa de novo depois de achar outra pista."}};
+G.level=G.level||3;
+if(S&&!S.lv)S.lv=1;
+const lvOf=()=>LV[(S&&S.lv)||G.level];
+const SL=C=>SUS(C).slice(0,lvOf().ns), HL=C=>HID(C).slice(0,lvOf().ns);
+/* pistas do nível Difícil: é preciso pensar para entender */
+const CORD={azul:"do céu num dia de sol",branca:"do leite",vermelha:"do morango",amarela:"da banana madura",verde:"da folha da árvore",roxa:"da uva",rosa:"do algodão-doce",preta:"da noite sem lua",laranja:"da cenoura"};
+function hardClue(k,v,C,neg){
+  switch(k){
+    case"oc":return v?["🔍",`Achamos ${C.L} um paninho de limpar lentes que o culpado deixou cair.`]:["📷","Na foto da câmera, o rosto do culpado aparece sem nada na frente dos olhos."];
+    case"ch":return v?["📷","Na foto da câmera, não dá para ver o cabelo do culpado: a cabeça estava coberta."]:["📷","Na foto da câmera, o cabelo do culpado aparece todo despenteado pelo vento."];
+    case"ca":return neg?{bota:["👣","As pegadas NÃO têm cravos fundos: o culpado não usa bota."],"tênis":["👣","As pegadas NÃO têm desenho de zigue-zague: o culpado não usa tênis."],sapato:["👣","As pegadas NÃO são lisinhas: o culpado não usa sapato."]}[v]
+      :{bota:["👣","As pegadas têm cravos fundos, iguais às de quem anda no mato e na lama."],"tênis":["👣","As pegadas têm desenho de zigue-zague, como as de um calçado de correr."],sapato:["👣","As pegadas são lisinhas, e quem passou fazia toc-toc no chão."]}[v];
+    case"cor":return neg?["🗣️",`Uma testemunha tem certeza: a roupa do culpado NÃO era da cor ${CORD[v]}.`]:["🧵",`Ficou um fiozinho de tecido ${C.L}. A cor dele é a cor ${CORD[v]}.`];
+    case"al":return v==="alto"?["✋","A marca de mão ficou lá em cima, mais alta que a porta da geladeira."]:["🪑","Um banquinho foi arrastado até lá: o culpado precisou subir para alcançar."];
+    case"livre":return v?["🍃","O pano usado para embrulhar tem folhinhas grudadas e cheiro de grama."]:["🧺","O pano está limpinho, sem nenhuma folha nem poeira de terra."];
+    case"agua":return v?["💧","O pano estava úmido, pingando gotinhas."]:["📄","O pano estava sequinho como papel."];
+    case"cima":return v?["🪜","Logo depois do sumiço, alguém ouviu passos SUBINDO."]:["🚶","Ninguém subiu nada: dá para chegar ao esconderijo sem subir nenhum degrau."];
+  }
+}
 function newCase(C){
-  const c=rnd(SUS(C)),h=rnd(HID(C));
-  const facts=[["oc",c.oc],["ch",c.ch],["ca",c.ca],["cor",c.cor],["al",c.al],["livre",h.livre],["agua",h.agua],["cima",h.cima]].map(([k,v])=>clueOf(k,v,C));
+  const lv=LV[G.level],sus=SUS(C).slice(0,lv.ns),hid=HID(C).slice(0,lv.ns),c=rnd(sus),h=rnd(hid),hard=G.level===3;
+  let facts=null;
+  for(let tries=0;tries<80&&!facts;tries++){
+    const fs=[["oc",c.oc,false],["ch",c.ch,false],["ca",c.ca,false],["cor",c.cor,false],["al",c.al,false]];
+    if(hard){for(const k of shuffle(["ca","cor"]).slice(0,tries<60?(Math.random()<.5?2:1):0)){const others=[...new Set(sus.map(s=>s[k]).filter(x=>x!==c[k]))];if(others.length){const f=fs.find(x=>x[0]===k);f[1]=rnd(others);f[2]=true;}}}
+    const left=sus.filter(s=>fs.every(([k,v,n])=>n?s[k]!==v:s[k]===v));
+    if(left.length===1)facts=fs;
+  }
+  const all=[...facts,["livre",h.livre,false],["agua",h.agua,false],["cima",h.cima,false]].map(([k,v,n])=>hard?hardClue(k,v,C,n):clueOf(k,v,C));
   const locs=shuffle(C.locs).map(l=>({nm:l[0],f:l[1],clue:null,done:false}));
-  shuffle(facts).forEach((f,i)=>locs[i].clue=f);
-  return {culprit:c.id,hide:h.id,locs};
+  shuffle(all).forEach((f,i)=>locs[i].clue=f);
+  return {culprit:c.id,hide:h.id,locs,facts};
 }
 
 /* ---------- capa ---------- */
@@ -505,8 +559,8 @@ function rCover(){
   app.innerHTML=`<div class="cover"><div>
     <div class="title"><small>Arquivos Secretos da</small>Agência dos Detetives Mirins</div>
     <span class="tag">Mistérios, pistas e muita diversão!</span> <span class="stampx" style="margin-left:10px">CONFIDENCIAL</span>
-    <div class="feat"><div><b>10</b>arquivos secretos</div><div><b>40</b>suspeitos</div><div><b>${TOTAL_EN}</b>enigmas</div><div><b>📜</b>manual + certificado</div></div>
-    <div class="paper story" style="margin-top:16px"><p>Coisas valiosas estão sumindo pela cidade: um troféu, um ovo de dinossauro, uma receita secreta…</p><p>Em cada arquivo há <b>4 suspeitos</b> e <b>4 esconderijos</b>. As equipes investigam, resolvem enigmas, juntam as pistas e descobrem <b>QUEM</b> levou e <b>ONDE</b> escondeu.</p>${nSolved?`<p>🗂️ A turma já resolveu <b>${nSolved} de ${CASES.length}</b> arquivos.</p>`:""}</div></div>
+    <div class="feat"><div><b>10</b>arquivos secretos</div><div><b>60</b>suspeitos</div><div><b>${TOTAL_EN}</b>enigmas</div><div><b>📜</b>manual + certificado</div></div>
+    <div class="paper story" style="margin-top:16px"><p>Coisas valiosas estão sumindo pela cidade: um troféu, um ovo de dinossauro, uma receita secreta…</p><p>Em cada arquivo há até <b>6 suspeitos</b> e <b>6 esconderijos</b>, em 3 níveis de dificuldade. As equipes investigam, resolvem enigmas, juntam as pistas e descobrem <b>QUEM</b> levou e <b>ONDE</b> escondeu.</p>${nSolved?`<p>🗂️ A turma já resolveu <b>${nSolved} de ${CASES.length}</b> arquivos.</p>`:""}</div></div>
     <div class="panel form">
       ${S&&!S.over?`<div class="row" style="background:rgba(255,200,61,.15);border-radius:14px;padding:10px 12px"><span style="flex:1">Tem uma investigação em andamento: ${esc(caseById(S.cid).t)}.</span><button class="btn sm" id="resume" type="button">Continuar</button></div>`:""}
       <div class="row"><h2 style="flex:1;color:var(--gold)">As equipes de detetives</h2><select id="nt" aria-label="Número de equipes">${[2,3,4,5,6].map(n=>`<option ${n===G.names.length?"selected":""}>${n}</option>`).join("")}</select></div>
@@ -527,11 +581,13 @@ function rFiles(){
   hush();const n=Object.keys(G.solved).length;
   app.innerHTML=`<div class="top"><h1>🗂️ Arquivos Secretos</h1><button class="btn sm ghost" id="man" type="button">📘 Manual</button><button class="btn sm ghost" id="mestre" type="button">🎓 Certificado da turma</button>${n||S?`<button class="btn sm ghost" id="reset" type="button">♻️ Recomeçar os arquivos</button>`:""}<button class="btn sm ghost" id="menu" type="button">Início</button></div>
     <div class="row" style="margin-bottom:14px"><span class="hint">Casos resolvidos: <b style="color:var(--gold)">${n} de ${CASES.length}</b></span><div class="prog" aria-hidden="true"><i style="width:${n/CASES.length*100}%"></i></div></div>
+    <div class="lvpick" role="group" aria-label="Nível">${[1,2,3].map(k=>`<button type="button" data-lv="${k}" class="${G.level===k?"on":""}"><b>${LV[k].ic} ${LV[k].n}</b>${LV[k].d}</button>`).join("")}</div>
     <p class="hint" style="margin:0 0 18px">Escolham um arquivo para investigar. O culpado e o esconderijo são sorteados: dá para jogar o mesmo arquivo de novo e o resultado muda!</p>
-    <div class="files">${CASES.map((c,i)=>{const sv=G.solved[c.id];return `<button type="button" class="file" data-c="${c.id}"><span class="no">ARQUIVO Nº ${String(i+1).padStart(2,"0")}</span><span class="ic">${c.ic}</span><span class="nm">${esc(c.t)}</span>${sv?`<span class="by">Resolvido por ${esc(sv.team)}</span><span class="st ok">RESOLVIDO</span>`:`<span class="st">SECRETO</span>`}</button>`;}).join("")}</div>`;
+    <div class="files">${CASES.map((c,i)=>{const sv=G.solved[c.id];return `<button type="button" class="file" data-c="${c.id}"><span class="no">ARQUIVO Nº ${String(i+1).padStart(2,"0")}</span><span class="ic">${c.ic}</span><span class="nm">${esc(c.t)}</span>${sv?`<span class="by">Resolvido por ${esc(sv.team)}${sv.lv?" "+LV[sv.lv].ic:""}</span><span class="st ok">RESOLVIDO</span>`:`<span class="st">SECRETO</span>`}</button>`;}).join("")}</div>`;
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{audio();startCase(b.dataset.c);});
   document.getElementById("man").onclick=()=>manual();
   document.getElementById("mestre").onclick=()=>certMaster();
+  app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{G.level=+b.dataset.lv;save();rFiles();speak("Nível "+LV[G.level].n);});
   const rs=document.getElementById("reset");if(rs)rs.onclick=()=>{
     const m=modal(`<div class="paper"><div class="mh">♻️ Recomeçar os arquivos?</div><p class="q">Todos os carimbos de RESOLVIDO serão apagados${S&&!S.over?", a investigação em andamento será encerrada":""} e os enigmas voltam do começo. Os nomes das equipes continuam.</p><p class="hint">Bom para começar com outra turma ou um novo bimestre.</p><div class="acts2"><button class="btn red" type="button" id="y">Sim, recomeçar</button><button class="btn ghost" data-close type="button">Cancelar</button></div></div>`);
     m.querySelector("#y").onclick=()=>{G.solved={};G.usedC={};G.used=[];S=null;save();m.remove();rFiles();speak("Arquivos reiniciados. Todos os casos estão secretos de novo!");};};
@@ -539,7 +595,7 @@ function rFiles(){
 }
 function startCase(id){
   const C=caseById(id);
-  const go=()=>{G.usedC=G.usedC||{};if((G.usedC[id]||[]).length>=C.en.length)G.usedC[id]=[];S={cid:id,teams:G.names.map((n,i)=>({n:String(n).trim()||"Equipe "+(i+1),em:EMJ[i],pts:0})),turn:0,case:newCase(C),xs:{},xh:{},tab:"pistas",over:false};save();sMyst();rGame();
+  const go=()=>{G.usedC=G.usedC||{};if((G.usedC[id]||[]).length>=C.en.length)G.usedC[id]=[];S={cid:id,lv:G.level,teams:G.names.map((n,i)=>({n:String(n).trim()||"Equipe "+(i+1),em:EMJ[i],pts:0})),turn:0,case:newCase(C),xs:{},xh:{},tab:"pistas",over:false};save();sMyst();rGame();
     const m=modal(`<div class="paper story"><div class="mh">${C.ic} ${esc(C.t)}</div>${storyOf(C).map(p=>`<p>${esc(p)}</p>`).join("")}<div class="acts2"><button class="btn" data-close type="button">🔦 Começar a investigação</button></div></div>`);speak(storyOf(C).join(" "));};
   if(S&&!S.over&&S.cid!==id){const m=modal(`<div class="paper"><div class="mh">Abrir outro arquivo?</div><p class="q">A investigação de “${esc(caseById(S.cid).t)}” ainda não terminou. Se abrir outro arquivo, ela será deixada de lado.</p><div class="acts2"><button class="btn" type="button" id="y">Abrir ${esc(C.t)}</button><button class="btn ghost" data-close type="button">Voltar</button></div></div>`);m.querySelector("#y").onclick=()=>{m.remove();go();};return;}
   if(S&&!S.over&&S.cid===id){rGame();return;}
@@ -553,26 +609,26 @@ function rGame(){
   const found=K.locs.filter(l=>l.done),tab=S.tab;
   let right="";
   if(tab==="pistas")right=found.length?`<div class="clues">${found.map((l,i)=>`<div class="clue" style="--r:${(i%2?1:-1)*0.6}deg"><b>${l.clue[0]}</b><span><span class="hint">${esc(l.nm)}:</span> ${esc(l.clue[1])}</span></div>`).join("")}</div>`:`<p class="hint">Nenhuma pista ainda. Investiguem um local!</p>`;
-  if(tab==="suspeitos")right=`<div class="sus">${SUS(C).map(s=>`<div class="s ${S.xs[s.id]?"x":""}"><div class="f">${s.f}</div><div class="n">${esc(s.nm)}</div><div class="r">${esc(s.role)}</div>
+  if(tab==="suspeitos")right=`<div class="sus n${SL(C).length}">${SL(C).map(s=>`<div class="s ${S.xs[s.id]?"x":""}"><div class="f">${s.f}</div><div class="n">${esc(s.nm)}</div><div class="r">${esc(s.role)}</div>
       <div class="t"><span>${s.oc?"de óculos":"sem óculos"}</span><span>${s.ch?"algo na cabeça":"nada na cabeça"}</span><span>${s.ca}</span><span>roupa ${s.cor}</span><span>${s.al==="alto"?"alto":"baixinho"}</span></div>
       <div class="acts"><button type="button" data-dep="${s.id}">💬 Depoimento</button><button type="button" data-xs="${s.id}">${S.xs[s.id]?"↩ Voltar":"✖ Descartar"}</button></div></div>`).join("")}</div>`;
-  if(tab==="esconderijos")right=`<div class="places">${HID(C).map(h=>`<div class="pl ${S.xh[h.id]?"x":""}"><div class="f">${h.f}</div><div class="n">${esc(h.nm)}</div>
+  if(tab==="esconderijos")right=`<div class="places n${HL(C).length}">${HL(C).map(h=>`<div class="pl ${S.xh[h.id]?"x":""}"><div class="f">${h.f}</div><div class="n">${esc(h.nm)}</div>
       <div class="t"><span>${h.livre?"ao ar livre":"lugar fechado"}</span><span>${h.agua?"tem água":"sem água"}</span><span>${h.cima?"no alto":"embaixo"}</span></div>
       <div class="acts"><button type="button" data-xh="${h.id}">${S.xh[h.id]?"↩ Voltar":"✖ Descartar"}</button></div></div>`).join("")}</div>`;
-  app.innerHTML=`<div class="top"><h1>${C.ic} ${esc(C.t)}</h1><button class="btn sm ghost" id="story" type="button">📜 História</button><button class="btn sm ghost" id="man" type="button">📘 Manual</button><button class="btn sm ghost" id="mute" type="button" aria-label="Voz">${voice?"🔊":"🔇"}</button><button class="btn sm ghost" id="files" type="button">🗂️ Arquivos</button></div>
+  app.innerHTML=`<div class="top"><h1>${C.ic} ${esc(C.t)} <span style="font-family:var(--body);font-size:.5em;vertical-align:middle;color:var(--soft)">${lvOf().ic} ${lvOf().n}</span></h1><button class="btn sm ghost" id="story" type="button">📜 História</button><button class="btn sm ghost" id="man" type="button">📘 Manual</button><button class="btn sm ghost" id="mute" type="button" aria-label="Voz">${voice?"🔊":"🔇"}</button><button class="btn sm ghost" id="files" type="button">🗂️ Arquivos</button></div>
   <div class="scores">${S.teams.map((x,i)=>`<div class="sc ${i===S.turn?"on":""}"><span>${x.em} ${esc(x.n)}</span><span class="p">${x.pts}</span></div>`).join("")}</div>
   <div class="game"><div>
     <div class="map">${K.locs.map((l,i)=>`<button type="button" class="loc ${l.done?"done":""}" data-loc="${i}" ${l.done?"disabled":""}><span class="ic">${l.f}</span><span class="nm">${esc(l.nm)}</span>${l.done?`<span style="font-size:.85rem">Pista encontrada</span>`:`<span class="hint">Investigar 🔍</span>`}</button>`).join("")}</div>
-    <div class="turnbar"><span class="who">Vez da equipe ${t.em} ${esc(t.n)}</span><button class="btn red" id="accuse" type="button">⚖️ Fazer acusação</button><button class="btn sm ghost" id="pass" type="button">Passar a vez</button></div>
+    <div class="turnbar"><span class="who">Vez da equipe ${t.em} ${esc(t.n)}</span>${t.block&&K.locs.some(x=>!x.done)?`<span class="lock">🔒 Acusação bloqueada: achem uma nova pista primeiro.</span>`:`<button class="btn red" id="accuse" type="button">⚖️ Fazer acusação</button>`}<button class="btn sm ghost" id="pass" type="button">Passar a vez</button></div>
     <p class="hint">${found.length} de ${K.locs.length} pistas encontradas. Escolham um local para investigar ou façam uma acusação.</p></div>
     <div class="panel"><div class="tabs">${[["pistas","🗒️ Pistas ("+found.length+")"],["suspeitos","🧑‍🤝‍🧑 Suspeitos"],["esconderijos","🗺️ Esconderijos"]].map(([k,l])=>`<button type="button" data-tab="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>${right}</div></div>`;
   app.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>{audio();openLoc(+b.dataset.loc);});
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();rGame();});
   app.querySelectorAll("[data-xs]").forEach(b=>b.onclick=()=>{const k=b.dataset.xs;S.xs[k]=!S.xs[k];save();rGame();});
   app.querySelectorAll("[data-xh]").forEach(b=>b.onclick=()=>{const k=b.dataset.xh;S.xh[k]=!S.xh[k];save();rGame();});
-  app.querySelectorAll("[data-dep]").forEach(b=>b.onclick=()=>{const s=SUS(C).find(x=>x.id===b.dataset.dep);modal(`<div class="paper"><div class="big">${s.f}</div><div class="mh" style="text-align:center">${esc(s.nm)}, ${esc(s.role)}</div><p class="q" style="text-align:center">${esc(s.dep)}</p><div class="acts2" style="justify-content:center"><button class="btn" data-close type="button">Fechar</button></div></div>`);speak(`${s.nm} diz: ${s.dep}`);});
+  app.querySelectorAll("[data-dep]").forEach(b=>b.onclick=()=>{const s=SL(C).find(x=>x.id===b.dataset.dep);modal(`<div class="paper"><div class="big">${s.f}</div><div class="mh" style="text-align:center">${esc(s.nm)}, ${esc(s.role)}</div><p class="q" style="text-align:center">${esc(s.dep)}</p><div class="acts2" style="justify-content:center"><button class="btn" data-close type="button">Fechar</button></div></div>`);speak(`${s.nm} diz: ${s.dep}`);});
   document.getElementById("pass").onclick=()=>next();
-  document.getElementById("accuse").onclick=()=>{audio();accuse();};
+  const ab=document.getElementById("accuse");if(ab)ab.onclick=()=>{audio();accuse();};
   document.getElementById("files").onclick=()=>rFiles();
   document.getElementById("man").onclick=()=>manual();
   document.getElementById("mute").onclick=()=>{voice=!voice;if(!voice)hush();rGame();};
@@ -596,30 +652,30 @@ function openLoc(i){
   m.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===ai;
     m.querySelectorAll("[data-k]").forEach((x,j)=>{x.disabled=true;if(j===ai)x.classList.add("ok");else if(j===k)x.classList.add("no");});
     m.querySelector("#a0").remove();const out=m.querySelector("#out");
-    if(ok){t.pts+=10;l.done=true;S.tab="pistas";save();sOk();
+    if(ok){t.pts+=10;l.done=true;t.block=false;S.tab="pistas";save();sOk();
       out.innerHTML=`<div class="res ok"><b>🔍 Pista encontrada! +10</b>${l.clue[0]} ${esc(l.clue[1])}</div><div class="acts2"><button class="btn" type="button" id="go">Anotar a pista e passar a vez</button></div>`;speak("Pista encontrada! "+l.clue[1]);}
     else{sNo();out.innerHTML=`<div class="res no"><b>Ops! Não foi dessa vez.</b>A resposta era: ${esc(e.o[0])}. A pista continua escondida neste local.</div><div class="acts2"><button class="btn" type="button" id="go">Passar a vez</button></div>`;speak("Não foi dessa vez. A resposta era "+e.o[0]);}
     m.querySelector("#go").onclick=()=>{hush();m.remove();next();};});
 }
 function accuse(){
   const C=caseById(S.cid),t=S.teams[S.turn];let who=null,where=null;
-  const m=modal(`<div class="paper"><div class="mh">⚖️ Acusação da equipe ${t.em} ${esc(t.n)}</div><p class="hint">Escolham QUEM levou ${esc(C.ob)} e ONDE escondeu. Errou: −10 pontos e a vez passa.</p>
-    <b>Quem levou?</b><div class="pick">${SUS(C).map(s=>`<button type="button" data-w="${s.id}"><span class="f">${s.f}</span>${esc(s.nm)}</button>`).join("")}</div>
-    <b>Onde escondeu?</b><div class="pick">${HID(C).map(h=>`<button type="button" data-h="${h.id}"><span class="f">${h.f}</span>${esc(h.nm)}</button>`).join("")}</div>
+  const m=modal(`<div class="paper"><div class="mh">⚖️ Acusação da equipe ${t.em} ${esc(t.n)}</div><p class="hint">Escolham QUEM levou ${esc(C.ob)} e ONDE escondeu. Errou: −10 pontos e a vez passa${S.lv===3?" (e só podem acusar de novo depois de achar outra pista)":""}.</p>
+    <b>Quem levou?</b><div class="pick p${SL(C).length}">${SL(C).map(s=>`<button type="button" data-w="${s.id}"><span class="f">${s.f}</span>${esc(s.nm)}</button>`).join("")}</div>
+    <b>Onde escondeu?</b><div class="pick p${HL(C).length}">${HL(C).map(h=>`<button type="button" data-h="${h.id}"><span class="f">${h.f}</span>${esc(h.nm)}</button>`).join("")}</div>
     <div class="acts2"><button class="btn red" type="button" id="go" disabled>Confirmar a acusação</button><button class="btn ghost" type="button" data-close>Cancelar</button></div></div>`);
   const upd=()=>{m.querySelectorAll("[data-w]").forEach(b=>b.classList.toggle("on",b.dataset.w===who));m.querySelectorAll("[data-h]").forEach(b=>b.classList.toggle("on",b.dataset.h===where));m.querySelector("#go").disabled=!(who&&where);};
   m.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{who=b.dataset.w;upd();});
   m.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{where=b.dataset.h;upd();});
   m.querySelector("#go").onclick=()=>{m.remove();const okW=who===S.case.culprit,okH=where===S.case.hide;
-    if(okW&&okH){t.pts+=30;S.over=true;S.winner=S.turn;G.solved[S.cid]={team:t.n,date:today()};save();sWin();confetti();rEnd();return;}
-    t.pts=Math.max(0,t.pts-10);save();sNo();
-    const s=SUS(C).find(x=>x.id===who),h=HID(C).find(x=>x.id===where);
+    if(okW&&okH){t.pts+=30;S.over=true;S.winner=S.turn;G.solved[S.cid]={team:t.n,date:today(),lv:S.lv};save();sWin();confetti();rEnd();return;}
+    t.pts=Math.max(0,t.pts-10);if(S.lv===3&&S.case.locs.some(x=>!x.done))t.block=true;save();sNo();
+    const s=SL(C).find(x=>x.id===who),h=HL(C).find(x=>x.id===where);
     const msg=okW?"Acertaram QUEM, mas o esconderijo está errado!":okH?"Acertaram ONDE, mas o culpado não é esse!":"Nem o culpado, nem o esconderijo!";
     const r=modal(`<div class="paper"><div class="big">🙅</div><div class="mh" style="text-align:center">Acusação errada! −10</div><p class="q" style="text-align:center">${esc(s.nm)} ${h.em} ${esc(h.nm)}? ${esc(msg)}</p><div class="acts2" style="justify-content:center"><button class="btn" type="button" id="ok">Continuar a investigação</button></div></div>`);
     speak("Acusação errada! "+msg);r.querySelector("#ok").onclick=()=>{hush();r.remove();next();};};
 }
 function rEnd(){
-  const C=caseById(S.cid),K=S.case,c=SUS(C).find(x=>x.id===K.culprit),h=HID(C).find(x=>x.id===K.hide),w=S.teams[S.winner];
+  const C=caseById(S.cid),K=S.case,c=SL(C).find(x=>x.id===K.culprit),h=HL(C).find(x=>x.id===K.hide),w=S.teams[S.winner];
   const rank=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.pts-a.pts);
   app.innerHTML=`<div style="text-align:center;padding-top:10px"><div class="title" style="font-size:clamp(2.2rem,5vw,4rem)">Caso resolvido!</div>
     <div class="paper" style="max-width:820px;margin:18px auto;text-align:left"><div class="row" style="justify-content:center;gap:24px"><div class="big">${c.f}</div><div class="big">${C.ic}</div><div class="big">${h.f}</div></div>
@@ -643,7 +699,7 @@ function certModal(inner,name,say){
   if(say)speak(say);return m;
 }
 function certCase(C,name){
-  certModal(`<div class="seal">${C.ic}</div><div class="ag">AGÊNCIA DOS DETETIVES MIRINS</div><h2>Certificado de Detetive</h2><p>Certificamos que</p>{NAME}<p>desvendou o arquivo secreto <b>“${esc(C.t)}”</b>, usando atenção, raciocínio e trabalho em equipe, e recebe o título de <b>DETETIVE MIRIM</b>.</p>
+  certModal(`<div class="seal">${C.ic}</div><div class="ag">AGÊNCIA DOS DETETIVES MIRINS</div><h2>Certificado de Detetive</h2><p>Certificamos que</p>{NAME}<p>desvendou o arquivo secreto <b>“${esc(C.t)}”</b> no nível <b>${lvOf().n}</b>, usando atenção, raciocínio e trabalho em equipe, e recebe o título de <b>DETETIVE MIRIM</b>.</p>
     <div class="sig"><div>Chefe da Agência</div><div>Data: ${today()}</div></div>`,name,`Certificado de Detetive para ${name}!`);
 }
 function certMaster(){
@@ -656,12 +712,14 @@ function certMaster(){
 /* ---------- manual ---------- */
 function manual(){
   const m=modal(`<div class="paper man"><div class="row"><div class="mh" style="flex:1">📘 Manual do Detetive</div><span class="stampx">CONFIDENCIAL</span></div>
-    <h3>🎯 A missão</h3><p>Em cada arquivo secreto, alguma coisa valiosa sumiu. Há <b>4 suspeitos</b> e <b>4 esconderijos</b>. A equipe que descobrir primeiro <b>QUEM levou</b> e <b>ONDE escondeu</b> resolve o caso.</p>
+    <h3>🎯 A missão</h3><p>Em cada arquivo secreto, alguma coisa valiosa sumiu. Há suspeitos e esconderijos. A equipe que descobrir primeiro <b>QUEM levou</b> e <b>ONDE escondeu</b> resolve o caso.</p>
+    <h3>📶 Os níveis</h3><ul><li><b>🟢 Fácil:</b> 4 suspeitos, 4 esconderijos e pistas diretas.</li><li><b>🟡 Médio:</b> 6 suspeitos, 6 esconderijos e pistas diretas.</li><li><b>🔴 Difícil:</b> 6 suspeitos e 6 esconderijos. As pistas precisam ser decifradas (“o fio é da cor do morango” = vermelho) e algumas dizem o que o culpado <b>NÃO</b> é. Quem errar a acusação só pode acusar de novo depois de achar outra pista.</li></ul>
     <h3>🔄 Na vez da equipe, ela pode:</h3><ol><li><b>Investigar um local:</b> resolve o enigma do local. Acertou? A pista aparece para todos.</li><li><b>Fazer uma acusação:</b> escolhe o culpado e o esconderijo.</li><li><b>Passar a vez</b>, se quiser esperar mais pistas.</li></ol>
     <h3>⭐ Pontos</h3><div class="pts"><div><b>+10</b>enigma certo</div><div><b>+30</b>acusação certa (caso resolvido!)</div><div><b>−10</b>acusação errada</div></div>
     <h3>🔍 Como usar as pistas</h3><p>Cada pista fala de <b>uma característica</b>. Comparem com as fichas dos suspeitos e descartem quem não combina.</p>
     <div class="ex">👟 “O culpado usa TÊNIS” → descartem todos que usam bota ou sapato.</div>
     <div class="ex">💧 “O esconderijo tem ÁGUA por perto” → descartem os esconderijos sem água.</div>
+    <div class="ex">🔴 No Difícil: “As pegadas NÃO têm zigue-zague” → descartem só quem usa tênis.</div>
     <p>As pistas do culpado falam de: <b>óculos</b>, <b>algo na cabeça</b>, <b>calçado</b>, <b>cor da roupa</b> e <b>altura</b>. As do esconderijo falam de: <b>ao ar livre ou fechado</b>, <b>água</b> e <b>no alto ou embaixo</b>.</p>
     <h3>🧩 Tipos de enigmas</h3><ul><li>Charadas “O que é, o que é?”</li><li>Código secreto (A=1, B=2, C=3…)</li><li>Palavras de trás para frente e embaralhadas</li><li>Sequências de números e figuras</li><li>Desafios de lógica</li></ul>
     <h3>🕵️ Dicas de detetive</h3><ul><li>Ouçam os depoimentos: são divertidos, mas a <b>prova</b> está nas pistas!</li><li>Quem arrisca cedo pode ganhar antes, mas errar custa 10 pontos.</li><li>Conversem baixinho com a equipe antes de responder.</li></ul>
