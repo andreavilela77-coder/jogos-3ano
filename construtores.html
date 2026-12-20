@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Construtores da Cidade</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="icone.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap">
+<style>
+:root{color-scheme:light;--sky:#BFE6FF;--sky2:#E8F6FF;--ink:#1F2A44;--soft:#52607E;--card:#fff;--line:#C9D7EA;--cone:#FF8A1F;--cone2:#FFB255;--hat:#FFD23F;--ok:#1FA35B;--no:#D7263D;--asph:#3A4256;
+ --disp:"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;--body:"Nunito","Verdana",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{min-height:100vh;color:var(--ink);font:800 19px/1.4 var(--body);background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 70%,#FFF7E6 100%);padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sky);z-index:10}
+.wrap{max-width:1400px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
+.btn{background:var(--cone);color:#fff;padding:12px 22px;font-family:var(--disp);font-size:22px;box-shadow:0 5px 0 #C25E00;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C25E00}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 #137A42}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stripe{height:14px;border-radius:7px;background:repeating-linear-gradient(-45deg,var(--hat) 0 18px,var(--ink) 18px 36px);margin:10px 0 16px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,3.4vw,46px)}
+.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
+.ico{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:18px}
+/* home */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.hero h1{font-size:clamp(46px,7vw,92px);color:var(--ink)}
+.hero h1 span{color:var(--cone)}
+.hero p{font-size:21px;color:var(--soft);max-width:52ch}
+.menu{display:flex;flex-direction:column;gap:14px}
+.menu .btn{font-size:26px;padding:16px}
+.skyline{font-size:64px;line-height:1;letter-spacing:4px;text-align:center;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+.road{height:26px;background:var(--asph);border-radius:6px;margin-top:-6px;background-image:linear-gradient(90deg,#fff 0 40px,transparent 40px 80px);background-size:80px 4px;background-repeat:repeat-x;background-position:0 11px}
+/* setup */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lbl{font-family:var(--disp);font-size:24px;margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:#fff;border:3px solid var(--line);padding:10px 18px;font-size:19px}
+.seg button[aria-pressed=true]{background:var(--hat);border-color:var(--ink)}
+.teams{display:grid;gap:10px}
+.teamrow{display:flex;gap:10px;align-items:center}
+.teamrow input{flex:1;font:inherit;font-size:20px;padding:10px 14px;border:3px solid var(--line);border-radius:14px}
+.sw{width:40px;height:40px;border-radius:12px;border:3px solid var(--ink);flex:none}
+.habs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px}
+.habs label{display:flex;gap:8px;align-items:flex-start;background:#F4F8FD;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:16px;cursor:pointer}
+.habs input{width:22px;height:22px;flex:none;margin-top:2px}
+.habs small{display:block;color:var(--soft);font-size:13px}
+/* play */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.stage{min-height:560px;display:flex;flex-direction:column}
+.cities{display:grid;gap:12px}
+.city{background:#fff;border:3px solid var(--line);border-left:12px solid var(--c);border-radius:18px;padding:10px 12px}
+.city.on{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.city h3{font-size:24px;display:flex;gap:8px;align-items:center}
+.city .st{display:flex;gap:12px;font-size:20px;margin:2px 0 6px}
+.city .bl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;min-height:44px;font-size:34px;line-height:1;border-bottom:8px solid var(--asph);padding-bottom:2px}
+.city .bl .vz{font-size:15px;color:var(--soft);align-self:center}
+.city .bon{font-size:14px;color:var(--soft)}
+.turn{font-size:28px;font-family:var(--disp);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.turn .dot{width:26px;height:26px;border-radius:8px;background:var(--c);border:3px solid var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.tool{background:#fff;border:4px solid var(--line);border-radius:22px;padding:18px 12px;text-align:center;box-shadow:0 6px 0 var(--line)}
+.tool:hover,.tool:focus-visible{border-color:var(--cone);outline:none;transform:translateY(-2px)}
+.tool .e{font-size:70px;line-height:1}
+.tool b{display:block;font-family:var(--disp);font-size:30px}
+.tool span{display:block;color:var(--soft);font-size:17px}
+.tool .v{display:inline-block;margin-top:8px;background:var(--hat);border-radius:999px;padding:2px 14px;color:var(--ink);font-size:20px}
+.qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.qtext{font-size:clamp(24px,2.3vw,34px);line-height:1.3;margin:6px 0 12px}
+.qtext.small .big{font-size:1.25em}
+.big{font-size:1.35em;font-family:var(--disp);letter-spacing:.5px}
+.visbox{display:flex;justify-content:center;margin:6px 0 14px}
+.vis{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:#fff;border:4px solid var(--line);padding:14px 16px;font-size:clamp(20px,1.9vw,27px);text-align:left;display:flex;gap:12px;align-items:center;box-shadow:0 5px 0 var(--line);border-radius:18px}
+.opt .k{flex:none;width:40px;height:40px;border-radius:12px;background:var(--hat);display:grid;place-items:center;font-family:var(--disp)}
+.opt:hover:not(:disabled){border-color:var(--cone)}
+.opt.ok{background:#D7F5E3;border-color:var(--ok)}
+.opt.no{background:#FCE0E3;border-color:var(--no)}
+.opt:disabled{cursor:default}
+.opt.out{opacity:.35;text-decoration:line-through}
+.numbox{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.disp{min-width:220px;font-family:var(--disp);font-size:56px;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:4px 18px;text-align:right;min-height:84px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
+.pad button{height:62px;background:#fff;border:3px solid var(--line);font-family:var(--disp);font-size:30px;box-shadow:0 4px 0 var(--line)}
+.pad .go{background:var(--ok);color:#fff;border-color:#137A42}
+.ordarea{display:flex;flex-direction:column;gap:12px}
+.ordrow{display:flex;flex-wrap:wrap;gap:10px;min-height:66px;padding:8px;border:3px dashed var(--line);border-radius:16px;background:#fff}
+.ordrow button{background:#FFF3C4;border:3px solid var(--hat);padding:10px 16px;font-size:24px;font-family:var(--disp)}
+.ordrow.ans button{background:#E3F1FF;border-color:#7FB3E0}
+.fb{margin-top:14px;padding:14px 18px;border-radius:18px;font-size:22px;animation:pop .25s}
+.fb.ok{background:#D7F5E3;border:3px solid var(--ok)}
+.fb.no{background:#FCE0E3;border:3px solid var(--no)}
+.fb h3{font-size:32px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.timer{height:12px;border-radius:6px;background:#E6EDF6;overflow:hidden;margin:6px 0 10px}
+.timer i{display:block;height:100%;background:var(--cone);transition:width 1s linear}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:10px}
+.bld{background:#fff;border:3px solid var(--line);border-radius:16px;padding:6px 8px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.bld .e{font-size:40px;line-height:1.05}
+.bld b{display:block;font-family:var(--disp);font-size:21px}
+.bld small{display:block;color:var(--soft);font-size:14px}
+.bld .pr{display:inline-block;margin-top:4px;background:var(--hat);border-radius:999px;padding:0 10px}
+.bld:disabled{opacity:.4}
+.bld:hover:not(:disabled){border-color:var(--cone)}
+.evt{text-align:center;padding:24px}
+.evt .e{font-size:110px;line-height:1}
+.evt h2{font-size:46px;margin:8px 0}
+.evt p{font-size:25px;max-width:40ch;margin:0 auto 14px}
+.paper{background:#FFFDF6;border:3px solid var(--ink);border-radius:8px;padding:16px 20px;max-width:780px;margin:0 auto;box-shadow:6px 6px 0 rgba(0,0,0,.12);text-align:left}
+.paper::before{content:"📰 JORNAL DA CIDADE";display:block;font-family:var(--disp);font-size:18px;border-bottom:3px double var(--ink);margin-bottom:8px}
+.txt{background:#FFFDF6;border:3px solid #E7D7B5;border-radius:14px;padding:14px 18px;font-size:21px;line-height:1.45;max-width:820px;text-align:left;font-weight:700}
+.money{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.arr{display:grid;gap:6px;font-size:34px;line-height:1}
+.grp{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.grp .box{border:3px dashed #7FB3E0;border-radius:14px;padding:6px 8px;font-size:32px;background:#fff}
+.emrow{font-size:36px;line-height:1.25;text-align:center;max-width:720px;word-break:break-all}
+.emrow.fila{display:flex;gap:8px;justify-content:center;font-size:46px;word-break:normal}
+.mapa{display:grid;gap:4px;font-family:var(--disp);font-size:22px}
+.mapa b{display:grid;place-items:center}
+.mapa span{width:58px;height:58px;background:#E9F6E4;border:2px solid #9CC98F;border-radius:8px;display:grid;place-items:center;font-size:34px}
+.tb{border-collapse:collapse;font-size:24px;background:#fff}
+.tb th,.tb td{border:3px solid var(--ink);padding:8px 18px;text-align:center}
+.tb tr:first-child th{background:var(--hat)}
+.saco{width:240px;min-height:150px;background:#C9A26B;border:4px solid #7A5A2E;border-radius:30px 30px 90px 90px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;padding:18px}
+.saco i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(0,0,0,.35)}
+.duo{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;font-family:var(--disp);font-size:26px;text-align:center}
+.rank{display:grid;gap:12px;margin-top:12px}
+.rk{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;background:#fff;border:3px solid var(--line);border-left:12px solid var(--c);border-radius:18px;padding:12px 16px}
+.rk .pos{font-family:var(--disp);font-size:44px;text-align:center}
+.rk h3{font-size:30px}
+.rk .bl{font-size:38px;line-height:1.1}
+.rk .pts{font-family:var(--disp);font-size:34px;text-align:right}
+.help{font-size:19px;color:var(--soft)}
+.help li{margin:6px 0}
+.cert{display:none}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(20px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.new{animation:rise .5s}
+.flash{animation:pop .4s}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+@media (max-width:980px){.play{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.tools{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;padding:0}body>*:not(#certs){display:none!important}#certs{display:block!important}.cert{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;height:96vh;page-break-after:always;border:10px double #1F2A44;margin:2vh;padding:30px;font-family:var(--body)}.cert h1{font-size:54px}.cert .e{font-size:90px}.cert p{font-size:26px}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap" id="app"></div>
+<div id="certs" hidden></div>
+<script>
+// ===== utilidades =====
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const PN=(a,n)=>SH(a).slice(0,n);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const brl=c=>{const r=Math.floor(c/100),ce=c%100;return "R$ "+fmt(r)+","+String(ce).padStart(2,"0");};
+const semAc=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function uniq(arr){const o=[];for(const x of arr){const s=String(x);if(!o.includes(s))o.push(s);}return o;}
+// opções: correta + distratores únicos
+function OP(c,ds,n=4){const s=[String(c)];for(const d of SH(ds.map(String))){if(s.length>=n)break;if(!s.includes(d)&&d!==""&&d!=="undefined"&&d!=="NaN")s.push(d);}return s;}
+function near(c,steps){const ds=[];for(const s of steps){ds.push(c+s);ds.push(c-s);}return ds.filter(x=>x>=0&&x!==c);}
+const MC=(q,c,ds,ex,x={})=>Object.assign({t:"mc",q,o:OP(c,ds,x.n||4),ans:String(c),ex},x);
+const NUM=(q,c,ex,x={})=>Object.assign({t:"num",q,ans:c,ex},x);
+const ORD=(q,items,ex,x={})=>Object.assign({t:"ord",q,items,ex},x);
+const TF=(q,v,ex,x={})=>Object.assign({t:"mc",q,o:["Verdadeiro","Falso"],ans:v?"Verdadeiro":"Falso",ex,keep:true},x);
+
+// por extenso até 9999
+const UU=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+const DD=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+const CC=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+function ext(n){if(n<20)return UU[n];if(n<100){const d=Math.floor(n/10),u=n%10;return DD[d]+(u?" e "+UU[u]:"");}
+ if(n<1000){if(n===100)return "cem";const c=Math.floor(n/100),r=n%100;return CC[c]+(r?" e "+ext(r):"");}
+ const m=Math.floor(n/1000),r=n%1000;const ms=m===1?"mil":ext(m)+" mil";if(!r)return ms;return ms+((r<100||r%100===0)?" e ":" ")+ext(r);}
+const ORDW=["","primeiro","segundo","terceiro","quarto","quinto","sexto","sétimo","oitavo","nono","décimo"];
+function ordw(n){if(n<=10)return ORDW[n];if(n<20)return "décimo "+ORDW[n-10];if(n===20)return "vigésimo";return "vigésimo "+ORDW[n-20];}
+
+// nomes e coisas
+const NOMES_F=["Ana","Lia","Maria","Sofia","Helena","Laura","Alice","Valentina","Júlia","Cecília","Manuela","Luna","Isadora","Clara","Beatriz"];
+const NOMES_M=["Pedro","João","Davi","Miguel","Arthur","Theo","Gael","Bento","Lucas","Rafael","Heitor","Samuel","Enzo","Caio","Benício"];
+const NOMES=NOMES_F.concat(NOMES_M);
+const COISAS=[{n:"figurinhas",g:"f"},{n:"bolinhas de gude",g:"f"},{n:"lápis de cor",g:"m"},{n:"balas",g:"f"},{n:"adesivos",g:"m"},{n:"pipas",g:"f"},{n:"laranjas",g:"f"},{n:"livros",g:"m"},{n:"flores",g:"f"},{n:"tampinhas",g:"f"},{n:"carrinhos",g:"m"},{n:"bombons",g:"m"},{n:"conchas",g:"f"},{n:"botões",g:"m"},{n:"maçãs",g:"f"}];
+const Q=c=>c.g==="f"?"Quantas":"Quantos";
+const dois=()=>{const a=P(NOMES);let b=P(NOMES);while(b===a)b=P(NOMES);return [a,b];};
+
+// ===== desenhos =====
+const V={};
+V.clock=(h,m)=>{let s='<svg class="vis" viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="relógio"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#2B2D42" stroke-width="7"/>';
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?82:76;s+=`<line x1="${100+86*Math.sin(a)}" y1="${100-86*Math.cos(a)}" x2="${100+r1*Math.sin(a)}" y2="${100-r1*Math.cos(a)}" stroke="#2B2D42" stroke-width="${i%5?1.5:3.5}"/>`;}
+ for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;s+=`<text x="${100+62*Math.sin(a)}" y="${100-62*Math.cos(a)+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#2B2D42" font-family="Nunito,sans-serif">${i}</text>`;}
+ const ah=((h%12)+m/60)*30*Math.PI/180,am=m*6*Math.PI/180;
+ s+=`<line x1="100" y1="100" x2="${100+42*Math.sin(ah)}" y2="${100-42*Math.cos(ah)}" stroke="#D7263D" stroke-width="9" stroke-linecap="round"/>`;
+ s+=`<line x1="100" y1="100" x2="${100+70*Math.sin(am)}" y2="${100-70*Math.cos(am)}" stroke="#1B4F9C" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#2B2D42"/></svg>`;return s;};
+const NOTA={2:"#7FB3E0",5:"#B99BD9",10:"#E98A8A",20:"#F5CF5E",50:"#EFA65A",100:"#79C2E8"};
+V.money=list=>{// list de centavos
+ return '<div class="money">'+list.map(c=>{if(c>=200){const r=c/100;return `<svg viewBox="0 0 150 76" width="140" height="71" role="img" aria-label="cédula de ${r} reais"><rect x="2" y="2" width="146" height="72" rx="8" fill="${NOTA[r]}" stroke="#2B2D42" stroke-width="3"/><rect x="10" y="10" width="130" height="56" rx="5" fill="none" stroke="#2B2D42" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 3"/><circle cx="118" cy="38" r="18" fill="#fff" fill-opacity=".55"/><text x="14" y="34" font-size="15" font-weight="800" fill="#2B2D42" font-family="Nunito,sans-serif">R$</text><text x="14" y="62" font-size="30" font-weight="900" fill="#2B2D42" font-family="Nunito,sans-serif">${r}</text><text x="118" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#2B2D42" font-family="Nunito,sans-serif">${r}</text></svg>`;}
+  const gold=c===100||c===25||c===10;const lab=c===100?"1":String(c),sub=c===100?"real":"centavos";const sz=c===100?84:c===50?80:c===25?78:72;
+  return `<svg viewBox="0 0 80 80" width="${sz}" height="${sz}" role="img" aria-label="moeda de ${c===100?"1 real":c+" centavos"}"><circle cx="40" cy="40" r="37" fill="${gold?"#E8C35A":"#C9CDD3"}" stroke="#2B2D42" stroke-width="3"/><circle cx="40" cy="40" r="30" fill="none" stroke="#2B2D42" stroke-opacity=".3" stroke-width="2"/><text x="40" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#2B2D42" font-family="Nunito,sans-serif">${lab}</text><text x="40" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#2B2D42" font-family="Nunito,sans-serif">${sub}</text></svg>`;}).join("")+"</div>";};
+V.dourado=n=>{const c=Math.floor(n/100),d=Math.floor(n%100/10),u=n%10;let x=4,parts="";const H=104;
+ for(let i=0;i<c;i++){parts+=`<g transform="translate(${x},4)"><rect width="100" height="100" fill="#F7C548" stroke="#8A5A00" stroke-width="2"/>`;for(let k=1;k<10;k++)parts+=`<line x1="${k*10}" y1="0" x2="${k*10}" y2="100" stroke="#8A5A00" stroke-opacity=".5"/><line x1="0" y1="${k*10}" x2="100" y2="${k*10}" stroke="#8A5A00" stroke-opacity=".5"/>`;parts+="</g>";x+=108;}
+ for(let i=0;i<d;i++){parts+=`<g transform="translate(${x},4)"><rect width="10" height="100" fill="#F7C548" stroke="#8A5A00" stroke-width="2"/>`;for(let k=1;k<10;k++)parts+=`<line x1="0" y1="${k*10}" x2="10" y2="${k*10}" stroke="#8A5A00" stroke-opacity=".5"/>`;parts+="</g>";x+=14;}
+ x+=6;for(let i=0;i<u;i++){parts+=`<rect x="${x+(i%3)*14}" y="${70+Math.floor(i/3)*14-14}" width="10" height="10" fill="#F7C548" stroke="#8A5A00" stroke-width="2"/>`;}x+=46;
+ return `<svg class="vis" viewBox="0 0 ${x} ${H+8}" width="${Math.min(x*1.3,640)}" role="img" aria-label="material dourado">${parts}</svg>`;};
+V.solid=n=>{const st='stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"';const da='stroke="#2B2D42" stroke-width="3" stroke-dasharray="7 6" fill="none"';let b="";
+ if(n==="cubo")b=`<path d="M40 70h90v90H40z" fill="#8FD3FE" ${st}/><path d="M40 70l40-36h90l-40 36z" fill="#BDE6FF" ${st}/><path d="M130 70l40-36v90l-40 36z" fill="#5FB4EC" ${st}/><path d="M80 34v90h90M80 124l-40 36" ${da}/>`;
+ if(n==="bloco retangular")b=`<path d="M25 80h120v70H25z" fill="#A8E6A1" ${st}/><path d="M25 80l35-32h120l-35 32z" fill="#CFF3CB" ${st}/><path d="M145 80l35-32v70l-35 32z" fill="#78C96F" ${st}/><path d="M60 48v70h120M60 118l-35 32" ${da}/>`;
+ if(n==="esfera")b=`<defs><radialGradient id="gs" cx=".35" cy=".35"><stop offset="0" stop-color="#FFE3B0"/><stop offset="1" stop-color="#F4A340"/></radialGradient></defs><circle cx="100" cy="100" r="66" fill="url(#gs)" ${st}/><path d="M34 100a66 18 0 0 0 132 0" fill="none" stroke="#2B2D42" stroke-width="3"/><path d="M34 100a66 18 0 0 1 132 0" ${da}/>`;
+ if(n==="cilindro")b=`<path d="M50 50v100a50 16 0 0 0 100 0V50" fill="#F7A8C4" ${st}/><ellipse cx="100" cy="50" rx="50" ry="16" fill="#FBD0DF" ${st}/><path d="M50 150a50 16 0 0 1 100 0" ${da}/>`;
+ if(n==="cone")b=`<path d="M100 22L45 150a55 17 0 0 0 110 0z" fill="#C9B6F2" ${st}/><path d="M45 150a55 17 0 0 1 110 0" ${da}/>`;
+ if(n==="pirâmide")b=`<path d="M100 25L35 140l50 30z" fill="#F7D774" ${st}/><path d="M100 25l-15 145 80-30z" fill="#E7B93A" ${st}/><path d="M35 140l80-30 50 30M100 25l15 85" ${da}/>`;
+ return `<svg class="vis" viewBox="0 0 200 190" width="200" height="190" role="img" aria-label="figura geométrica">${b}</svg>`;};
+const PLANAS={"triângulo":"100,20 180,160 20,160","quadrado":"40,20 180,20 180,160 40,160","retângulo":"10,45 190,45 190,145 10,145","trapézio":"60,40 140,40 190,150 10,150","paralelogramo":"60,40 195,40 140,150 5,150","pentágono":"100,15 185,78 152,165 48,165 15,78","hexágono":"55,20 145,20 190,95 145,170 55,170 10,95"};
+const LADOS={"triângulo":3,"quadrado":4,"retângulo":4,"trapézio":4,"paralelogramo":4,"pentágono":5,"hexágono":6};
+const CORES=["#FF8FA3","#7BD389","#8FC1FF","#FFC857","#C3A6FF","#6ED3CF","#FF9F68"];
+V.plana=n=>`<svg class="vis" viewBox="0 0 200 180" width="210" height="190" role="img" aria-label="figura plana">${n==="círculo"?`<circle cx="100" cy="90" r="75" fill="${P(CORES)}" stroke="#2B2D42" stroke-width="5"/>`:`<polygon points="${PLANAS[n]}" fill="${P(CORES)}" stroke="#2B2D42" stroke-width="5" stroke-linejoin="round"/>`}</svg>`;
+V.dots=(r,c,em)=>{let s='<div class="arr" style="grid-template-columns:repeat('+c+',auto)">';for(let i=0;i<r*c;i++)s+=`<span>${em}</span>`;return s+"</div>";};
+V.groups=(g,k,em)=>{let s='<div class="grp">';for(let i=0;i<g;i++){s+='<span class="box">'+em.repeat(k)+"</span>";}return s+"</div>";};
+V.row=(n,em)=>'<div class="emrow">'+em.repeat(n)+"</div>";
+V.bars=(cats,vals,titulo)=>{const max=Math.max(...vals),top=Math.ceil(max/2)*2+2,step=top<=12?2:top<=24?4:5;const W=80*cats.length+60,H=260;let s=`<svg class="vis" viewBox="0 0 ${W} ${H+70}" width="${Math.min(W*1.15,560)}" role="img" aria-label="gráfico de barras"><text x="${W/2}" y="18" text-anchor="middle" font-size="17" font-weight="900" fill="#2B2D42" font-family="Nunito,sans-serif">${titulo}</text>`;
+ const y=v=>H-(v/top)*(H-40);for(let v=0;v<=top;v+=step){s+=`<line x1="44" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="#2B2D42" stroke-opacity="${v?0.15:0.8}" stroke-width="${v?1:2.5}"/><text x="38" y="${y(v)+5}" text-anchor="end" font-size="14" font-weight="800" fill="#2B2D42" font-family="Nunito,sans-serif">${v}</text>`;}
+ cats.forEach((c,i)=>{const x=60+i*80;s+=`<rect x="${x}" y="${y(vals[i])}" width="48" height="${H-y(vals[i])}" rx="4" fill="${CORES[i%CORES.length]}" stroke="#2B2D42" stroke-width="2"/><text x="${x+24}" y="${H+26}" text-anchor="middle" font-size="22">${c.e}</text><text x="${x+24}" y="${H+50}" text-anchor="middle" font-size="13" font-weight="800" fill="#2B2D42" font-family="Nunito,sans-serif">${c.n}</text>`;});return s+"</svg>";};
+V.tabela=(cab,linhas)=>'<table class="tb"><tr>'+cab.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+linhas.map(l=>"<tr>"+l.map((c,i)=>(i?"<td>":"<th>")+c+(i?"</td>":"</th>")).join("")+"</tr>").join("")+"</table>";
+V.mapa=(cells,n=4)=>{const L="ABCDE";let s='<div class="mapa" style="grid-template-columns:34px repeat('+n+',58px)"><i></i>';for(let c=0;c<n;c++)s+='<b>'+L[c]+'</b>';for(let r=1;r<=n;r++){s+='<b>'+r+'</b>';for(let c=0;c<n;c++){s+='<span>'+(cells[L[c]+r]||"")+"</span>";}}return s+"</div>";};
+V.area=(cells,cols=7,rows=5,cor="#7BD389")=>{let s=`<svg class="vis" viewBox="0 0 ${cols*36+4} ${rows*36+4}" width="${cols*36*1.1}" role="img" aria-label="malha quadriculada">`;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const on=cells.has(r+","+c);s+=`<rect x="${2+c*36}" y="${2+r*36}" width="36" height="36" fill="${on?cor:"#fff"}" stroke="#2B2D42" stroke-opacity="${on?1:.3}" stroke-width="${on?2:1}"/>`;}return s+"</svg>";};
+V.saco=bolas=>{let s='<div class="saco">';bolas.forEach(b=>s+=`<i style="background:${b}"></i>`);return s+"</div>";};
+V.texto=(t,cls="")=>'<div class="txt '+cls+'">'+t+"</div>";
+
+// ===== MATEMÁTICA: geradores =====
+const M={};
+const lim=(lv,b)=>({1:[[10,99],[100,999],[100,999]],2:[[100,999],[100,999],[100,999]],3:[[100,999],[1000,4999],[1000,7000]],4:[[1000,4999],[1000,9999],[1000,9999]]})[b][lv-1];
+// leitura e escrita
+M.ext=(lv,b)=>{const [a,z]=lim(lv,b);const n=R(a,z);const swap=n=>{const s=String(n).split("");const i=R(0,s.length-2);[s[i],s[i+1]]=[s[i+1],s[i]];return +s.join("");};
+ const ds=[swap(n),n+10,n-10,n+100,n-100,n+1,n+1000,n-1000].filter(x=>x>0&&x!==n&&String(x).length===String(n).length);
+ if(Math.random()<.5)return MC(`Como se escreve o número <b class="big">${fmt(n)}</b> por extenso?`,ext(n),ds.map(ext),`${fmt(n)} se lê “${ext(n)}”.`,{small:true});
+ return MC(`Qual número é <b>“${ext(n)}”</b>?`,fmt(n),ds.map(fmt),`“${ext(n)}” é ${fmt(n)}.`);};
+M.comp=(lv,b)=>{const [a,z]=lim(lv,b);const base=R(a,z);const ns=uniq([base,base+R(1,9)*(lv>1?10:1),base-R(1,9)*(lv>1?10:1),base+R(1,3)*100,R(a,z)]).map(Number).filter(x=>x>=a&&x<=z).slice(0,4);
+ if(ns.length<4)return M.comp(lv,b);const k=R(0,3);
+ if(k===0)return MC("Qual é o <b>maior</b> número?",fmt(Math.max(...ns)),ns.map(fmt),`O maior é ${fmt(Math.max(...ns))}. Compare primeiro a ordem mais alta.`);
+ if(k===1)return MC("Qual é o <b>menor</b> número?",fmt(Math.min(...ns)),ns.map(fmt),`O menor é ${fmt(Math.min(...ns))}.`);
+ if(k===2){const s=ns.slice().sort((x,y)=>x-y);return ORD("Toque nos números do <b>menor para o maior</b>.",s.map(fmt),"Ordem: "+s.map(fmt).join(" < "));}
+ const x=ns[0],y=ns[1];return MC(`Qual sinal completa: <b class="big">${fmt(x)} ___ ${fmt(y)}</b>`,x>y?">":"<",[">","<","="],x>y?`${fmt(x)} é maior que ${fmt(y)}.`:`${fmt(x)} é menor que ${fmt(y)}.`,{keep:true,n:3});};
+M.dec=(lv,b)=>{const [a,z]=lim(lv,b);let n=R(a,z);const k=R(0,3);
+ if(b<=2&&k===0){n=R(lv===1?11:101,lv===1?99:599);return NUM("Que número o material dourado está mostrando?",n,`${Math.floor(n/100)?Math.floor(n/100)+" placas (centenas), ":""}${Math.floor(n%100/10)} barras (dezenas) e ${n%10} cubinhos (unidades) = ${n}.`,{vis:V.dourado(n)});}
+ const s=String(n).split("").map(Number),L=s.length,nomes=L===4?["unidade de milhar","centena","dezena","unidade"]:L===3?["centena","dezena","unidade"]:["dezena","unidade"];
+ const partes=s.map((d,i)=>d*10**(L-1-i));
+ if(k===1){const i=R(0,L-1);const mostra=partes.map((p,j)=>j===i?"___":fmt(p)).filter((p,j)=>partes[j]||j===i);return NUM(`Complete: <b class="big">${fmt(n)} = ${mostra.join(" + ")}</b>`,partes[i],`${fmt(n)} = ${partes.filter(p=>p).map(fmt).join(" + ")}.`);}
+ if(k===2){const txt=s.map((d,i)=>`${d} ${nomes[i]}${d===1?"":"s"}`.replace("unidade de milhars","unidades de milhar")).join(", ");return NUM(`Que número tem <b>${txt}</b>?`,n,`${txt.replace(/, ([^,]*)$/," e $1")} formam ${fmt(n)}.`);}
+ const ds=[partes.reduce((x,y)=>x+y,0)+partes[0]/10,+s.slice().reverse().join(""),n+partes[L-1]*9+1].filter(x=>x!==n);
+ return MC(`Qual decomposição forma <b class="big">${fmt(n)}</b>?`,partes.filter(p=>p).map(fmt).join(" + "),[partes.map((p,i)=>i===L-2?p*10:p),partes.map((p,i)=>i===0?p/10:p),s.slice(),partes.map((p,i)=>i===L-1?p+10:p)].map(a=>a.filter(x=>x).map(fmt).join(" + ")).filter(x=>x!==partes.filter(p=>p).map(fmt).join(" + ")),`${fmt(n)} = ${partes.filter(p=>p).map(fmt).join(" + ")}.`,{small:true});};
+M.vp=(lv,b)=>{const [a,z]=lim(Math.max(lv,2),b);const n=R(a,z);const s=String(n);let i=R(0,s.length-2);if(s[i]==="0")i=0;const d=+s[i],v=d*10**(s.length-1-i);
+ return MC(`No número <b class="big">${fmt(n)}</b>, quanto vale o algarismo <b class="big">${d}</b>${s.indexOf(String(d))!==i?" (o "+(i+1)+"º algarismo)":""}?`,fmt(v),[d,d*10,d*100,d*1000].filter(x=>x!==v).map(fmt),`O ${d} está na ordem das ${["unidades","dezenas","centenas","unidades de milhar"][s.length-1-i]}, então vale ${fmt(v)}.`);};
+M.seq=(lv,b)=>{const st=P(lv===1?[2,5,10]:lv===2?[3,4,5,10,20,25,50]:[6,7,8,9,11,15,100,200]);const desc=b>=3&&Math.random()<.5;let a=desc?R(st*5,st*5+(b>=3?500:120)):R(0,b>=3?500:120);a-=a%(st<10?1:st);
+ const seq=[0,1,2,3,4].map(i=>desc?a-i*st:a+i*st);const k=R(0,4);
+ if(Math.random()<.3)return MC(`Qual é a regra da sequência? <b class="big">${seq.map(fmt).join(", ")}</b>`,`${desc?"Diminui":"Aumenta"} de ${st} em ${st}`,[`${desc?"Diminui":"Aumenta"} de ${st+1} em ${st+1}`,`${desc?"Aumenta":"Diminui"} de ${st} em ${st}`,`${desc?"Diminui":"Aumenta"} de ${st*2} em ${st*2}`,`${desc?"Diminui":"Aumenta"} de ${Math.max(1,st-1)} em ${Math.max(1,st-1)}`],`A cada número, ${desc?"tiramos":"somamos"} ${st}.`);
+ return NUM(`Qual número falta? <b class="big">${seq.map((x,i)=>i===k?"___":fmt(x)).join(", ")}</b>`,seq[k],`A sequência ${desc?"diminui":"aumenta"} de ${st} em ${st}.`);};
+M.par=(lv,b)=>{const ns=uniq(Array.from({length:12},()=>R(lv===1?1:20,lv===1?30:999))).map(Number);const pares=ns.filter(x=>x%2===0),imp=ns.filter(x=>x%2);if(!pares.length||imp.length<3||pares.length<3)return M.par(lv,b);
+ if(Math.random()<.5)return MC("Qual destes números é <b>PAR</b>?",pares[0],imp,`${pares[0]} é par: termina em ${pares[0]%10}, e pode ser dividido em 2 grupos iguais.`);
+ return MC("Qual destes números é <b>ÍMPAR</b>?",imp[0],pares,`${imp[0]} é ímpar: termina em ${imp[0]%10}.`);};
+M.calc=(lv,b)=>{let x,y,op=Math.random()<.5?"+":"−";
+ if(lv===1){x=R(10,60);y=R(2,9);if(op==="+"&&(x%10)+y>=10&&b===1)y=Math.max(1,9-(x%10));}
+ else if(lv===2){x=R(b>=3?100:20,b>=3?800:99);y=R(b>=3?10:5,b>=3?99:x-1);}
+ else{x=R(b>=3?1000:200,b>=3?6000:950);y=R(100,x-50);}
+ if(op==="−"&&y>x)[x,y]=[y,x];const r=op==="+"?x+y:x-y;
+ if(Math.random()<.35)return MC(`Quanto é <b class="big">${fmt(x)} ${op} ${fmt(y)}</b>?`,fmt(r),near(r,[1,10,2,100,9]).map(fmt),`${fmt(x)} ${op} ${fmt(y)} = ${fmt(r)}.`);
+ return NUM(`Calcule: <b class="big">${fmt(x)} ${op} ${fmt(y)}</b>`,r,`${fmt(x)} ${op} ${fmt(y)} = ${fmt(r)}.`);};
+M.prob=(lv,b)=>{const c=P(COISAS);const [A,B]=dois();const mx=lv===1?30:lv===2?(b>=3?400:99):(b>=3?2000:500);let x=R(Math.ceil(mx/3),mx),y=R(2,Math.floor(mx/2));if(y>=x)y=Math.floor(x/2)||1;const k=R(0,5);let q,r,ex;
+ const ctx=[["Na escola, de manhã estudam {x} alunos e à tarde estudam {y}.","Quantos alunos estudam nos dois períodos?",(x,y)=>x+y],["Um ônibus saiu com {x} passageiros. No primeiro ponto, desceram {y}.","Quantos passageiros ficaram no ônibus?",(x,y)=>x-y],["A biblioteca tinha {x} livros e recebeu uma doação de {y}.","Com quantos livros a biblioteca ficou?",(x,y)=>x+y],["Em uma fazenda há {x} galinhas. Foram vendidas {y}.","Quantas galinhas ficaram?",(x,y)=>x-y],["Para a festa, a turma encheu {x} balões. Estouraram {y}.","Quantos balões sobraram?",(x,y)=>x-y],["Na horta, foram plantadas {x} mudas de alface e {y} de couve.","Quantas mudas foram plantadas ao todo?",(x,y)=>x+y]];
+ if(k===0){q=`${A} tem ${fmt(x)} ${c.n} e ${B} tem ${fmt(y)}. ${Q(c)} ${c.n} os dois têm juntos?`;r=x+y;ex=`Juntar: ${fmt(x)} + ${fmt(y)} = ${fmt(r)}.`;}
+ else if(k===1){q=`${A} tinha ${fmt(x)} ${c.n} e ganhou mais ${fmt(y)}. Com ${Q(c).toLowerCase()} ${A} ficou?`;r=x+y;ex=`Acrescentar: ${fmt(x)} + ${fmt(y)} = ${fmt(r)}.`;}
+ else if(k===2){q=`${A} tinha ${fmt(x)} ${c.n} e deu ${fmt(y)} para ${B}. Com ${Q(c).toLowerCase()} ficou?`;r=x-y;ex=`Retirar: ${fmt(x)} − ${fmt(y)} = ${fmt(r)}.`;}
+ else if(k===3){q=`${A} tem ${fmt(x)} ${c.n} e ${B} tem ${fmt(y)}. ${Q(c)} ${c.n} ${A} tem a mais que ${B}?`;r=x-y;ex=`Comparar: ${fmt(x)} − ${fmt(y)} = ${fmt(r)}.`;}
+ else if(k===4){q=`${A} quer juntar ${fmt(x)} ${c.n}. Já tem ${fmt(y)}. ${Q(c)} ainda faltam?`;r=x-y;ex=`Completar: de ${fmt(y)} até ${fmt(x)} faltam ${fmt(r)} (${fmt(x)} − ${fmt(y)}).`;}
+ else{const t=P(ctx);q=t[0].replace("{x}",fmt(x)).replace("{y}",fmt(y))+" "+t[1];r=t[2](x,y);ex=`${fmt(x)} ${r>x?"+":"−"} ${fmt(y)} = ${fmt(r)}.`;}
+ return NUM(q,r,ex,{prob:true});};
+M.mult=(lv,b)=>{const T=b<=2?[2,3,4,5,10]:[2,3,4,5,6,7,8,9,10];const k=R(0,4);const em=P(["🍎","⭐","🌸","🐞","⚽","🍪","🎈","🐟"]);
+ if(lv===1||k===0){const g=R(2,5),n=R(2,b===1?4:6);return NUM(`Quantos ${em} há ao todo? (${g} grupos com ${n} em cada)`,g*n,`${g} grupos de ${n}: ${Array(g).fill(n).join(" + ")} = ${g} × ${n} = ${g*n}.`,{vis:V.groups(g,n,em)});}
+ const a=P(T),x=R(2,b>=4?(lv===3?25:10):10);
+ if(k===1)return NUM(`Calcule: <b class="big">${x} × ${a}</b>`,x*a,`${x} × ${a} = ${x*a}.`);
+ if(k===2){const r=R(2,b>=3?6:5),c=R(3,b>=3?9:6);return NUM(`Um auditório tem ${r} fileiras com ${c} cadeiras em cada uma. Quantas cadeiras há?`,r*c,`Disposição retangular: ${r} × ${c} = ${r*c}.`,{vis:V.dots(r,c,"🪑")});}
+ if(k===3&&b>=3){const n=R(3,b===4?40:15),t=P(["dobro","triplo"]);return NUM(`Qual é o <b>${t}</b> de ${n}?`,t==="dobro"?2*n:3*n,`O ${t} é ${t==="dobro"?"2":"3"} vezes o número: ${t==="dobro"?2:3} × ${n} = ${(t==="dobro"?2:3)*n}.`);}
+ const c=P([["caixas","uma das"],["pacotes","um dos"],["pratos","um dos"],["saquinhos","um dos"],["potes","um dos"]]),o=P(COISAS);return NUM(`Em cada ${c[1]} ${x} ${c[0]} há ${a} ${o.n}. ${Q(o)} ${o.n} há ao todo?`,x*a,`${x} × ${a} = ${x*a}.`,{prob:true});};
+M.div=(lv,b)=>{const o=P(COISAS),n=R(2,b<=2?5:(b===3?10:9)),q=R(2,b<=2?6:(b===3?9:12));const k=R(0,3);
+ if(lv===1&&b<=2){const em=P(["🍓","🍬","🖍️","🧸","🍊"]);return NUM(`Vamos dividir estes ${n*q} ${em} igualmente em ${n} pratos. Quantos ficam em cada prato?`,q,`${n*q} ÷ ${n} = ${q}, porque ${n} × ${q} = ${n*q}.`,{vis:V.row(n*q,em)});}
+ if(b>=3&&(k===0||lv===3)){const r=R(1,n-1),t=n*q+r;if(Math.random()<.5)return NUM(`${t} ${o.n} serão divididas igualmente entre ${n} crianças. Quantas sobram?`.replace("divididas",o.g==="f"?"divididas":"divididos").replace("Quantas",Q(o)),r,`${t} ÷ ${n} = ${q} e sobra${r>1?"m":""} ${r} (${n} × ${q} = ${n*q}; ${t} − ${n*q} = ${r}).`,{prob:true});
+  return NUM(`${t} ${o.n} serão ${o.g==="f"?"divididas":"divididos"} igualmente entre ${n} crianças. ${Q(o)} cada criança recebe?`,q,`${t} ÷ ${n} = ${q} e sobra${r>1?"m":""} ${r}.`,{prob:true});}
+ if(k===1)return NUM(`Quantos pacotes com ${n} ${o.n} conseguimos montar com ${n*q} ${o.n}?`,q,`Divisão por medida: ${n*q} ÷ ${n} = ${q}.`,{prob:true});
+ if(k===2)return NUM(`Calcule: <b class="big">${n*q} ÷ ${n}</b>`,q,`${n*q} ÷ ${n} = ${q}, porque ${q} × ${n} = ${n*q}.`);
+ const [A]=dois();return NUM(`${A} repartiu ${n*q} ${o.n} igualmente entre ${n} amigos. ${Q(o)} cada um ganhou?`,q,`${n*q} ÷ ${n} = ${q}.`,{prob:true});};
+M.parte=(lv,b)=>{const P4=b===3?[["metade",2],["terça parte",3]]:[["metade",2],["terça parte",3],["quarta parte",4],["quinta parte",5],["décima parte",10]];const [nm,d]=P(P4);const q=R(2,lv===1?6:10),n=d*q;const k=R(0,2);
+ if(k===0&&n<=30){const em=P(["🍇","⚽","🌟","🍩","🐥"]);return NUM(`Qual é a <b>${nm}</b> destes ${n} ${em}?`,q,`A ${nm} é dividir por ${d}: ${n} ÷ ${d} = ${q}.`,{vis:V.row(n,em)});}
+ if(k===1)return MC(`${q} é que parte de ${n}?`,`A ${nm}`,P4.filter(p=>p[1]!==d).map(p=>"A "+p[0]).concat(["O dobro"]),`${n} ÷ ${d} = ${q}, então ${q} é a ${nm} de ${n}.`);
+ const [A]=dois();return NUM(`${A} tinha ${n} figurinhas e deu a ${nm} para a irmã. Quantas figurinhas a irmã ganhou?`,q,`${n} ÷ ${d} = ${q}.`,{prob:true});};
+M.loc=(lv,b)=>{const L="ABCD",em=PN(["🏠","🏫","🌳","⛲","🏥","🐶","🍦","🚲","⚽","🏪"],5),cells={},pos=[];
+ for(const e of em){let p;do{p=L[R(0,3)]+R(1,4);}while(cells[p]);cells[p]=e;pos.push(p);}
+ const k=R(0,2),i=R(0,4);
+ if(k===0)return MC(`Em que casa do mapa está o ${em[i]}? (letra da coluna + número da linha)`,pos[i],[...pos.filter((_,j)=>j!==i),pos[i][1]+pos[i][0]==="x"?"":L[(L.indexOf(pos[i][0])+1)%4]+pos[i][1],pos[i][0]+((+pos[i][1])%4+1)],`O ${em[i]} está na coluna ${pos[i][0]}, linha ${pos[i][1]}: ${pos[i]}.`,{vis:V.mapa(cells)});
+ if(k===1)return MC(`O que está na casa <b>${pos[i]}</b>?`,em[i],em.filter((_,j)=>j!==i),`Coluna ${pos[i][0]} e linha ${pos[i][1]}: ${em[i]}.`,{vis:V.mapa(cells)});
+ // deslocamento
+ let c0,r0,dc,dr,dest;for(let t=0;t<50;t++){c0=R(0,3);r0=R(1,4);dc=R(-2,2);dr=R(-2,2);if((dc||dr)&&c0+dc>=0&&c0+dc<=3&&r0+dr>=1&&r0+dr<=4){dest=L[c0+dc]+(r0+dr);break;}}
+ const cl={};cl[L[c0]+r0]="🧒";const txt=[dc?`${Math.abs(dc)} ${Math.abs(dc)>1?"casas":"casa"} para a ${dc>0?"direita":"esquerda"}`:"",dr?`${Math.abs(dr)} ${Math.abs(dr)>1?"casas":"casa"} para ${dr>0?"baixo":"cima"}`:""].filter(Boolean).join(" e depois ");
+ const ds=[];for(let c=0;c<4;c++)for(let r=1;r<=4;r++)if(Math.abs(c-c0-dc)+Math.abs(r-r0-dr)===1)ds.push(L[c]+r);
+ return MC(`A criança 🧒 está em ${L[c0]+r0}. Ela anda ${txt}. Em que casa ela chega?`,dest,ds,`Saindo de ${L[c0]+r0} e andando ${txt}, ela chega em ${dest}.`,{vis:V.mapa(cl)});};
+const DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"],MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const hstr=(h,m)=>m?`${h}h${String(m).padStart(2,"0")}`:`${h}h`;
+M.tempo=(lv,b)=>{const k=R(0,b===1?4:5);
+ if(k===0){const i=R(0,6),n=R(1,lv===1?2:5);return MC(`Hoje é <b>${DIAS[i]}</b>. Daqui a ${n} dia${n>1?"s":""} será...`,DIAS[(i+n)%7],DIAS.filter((_,j)=>j!==(i+n)%7),`Contando ${n} dia${n>1?"s":""} a partir de ${DIAS[i]}, chegamos a ${DIAS[(i+n)%7]}.`);}
+ if(k===1){const i=R(0,11),dir=Math.random()<.5;return MC(`Que mês vem ${dir?"logo depois":"logo antes"} de <b>${MESES[i]}</b>?`,MESES[(i+(dir?1:11))%12],MESES.filter((_,j)=>j!==(i+(dir?1:11))%12),`A ordem dos meses: … ${MESES[(i+11)%12]}, ${MESES[i]}, ${MESES[(i+1)%12]} …`);}
+ if(k===2){const f=P([["Quantos dias tem uma semana?",7],["Quantos meses tem um ano?",12],["Quantas horas tem um dia?",24],["Quantos minutos tem uma hora?",60],["Quantos dias têm 2 semanas?",14],["Quantos dias têm 3 semanas?",21],["Quantos minutos tem meia hora?",30],["Quantos meses tem um semestre?",6],["Quantos meses tem um bimestre?",2]]);return NUM(f[0],f[1],`Resposta: ${f[1]}.`);}
+ if(k===3){const h=R(1,12),m=b===1?P([0,30]):b===3?P([0,15,30,45]):P([0,5,10,15,20,25,30,35,40,45,50,55]);const ds=[hstr(h,m?0:30),hstr(h%12+1,m),hstr((h+10)%12+1,m),hstr(m/5||12,h*5%60)].filter(x=>x!==hstr(h,m));
+  return MC("Que horas o relógio está marcando?",hstr(h,m),ds,`O ponteiro pequeno (vermelho) mostra a hora: ${h}. O grande (azul) mostra os minutos: ${m}.`,{vis:V.clock(h,m)});}
+ if(k===4){const h=R(7,15),m=P([0,30]),dh=R(1,3),dm=b>=3?P([0,15,30,45]):P([0,30]);let eh=h+dh,em=m+dm;if(em>=60){eh++;em-=60;}const dur=dh*60+dm;const d=x=>(Math.floor(x/60)?Math.floor(x/60)+"h":"")+(x%60?String(x%60).padStart(2,"0")+"min":"").replace(/^0/,"");
+  return MC(`Um passeio começou às <b>${hstr(h,m)}</b> e terminou às <b>${hstr(eh,em)}</b>. Quanto tempo durou?`,d(dur),near(dur,[30,60,15]).filter(x=>x>0).map(d),`De ${hstr(h,m)} até ${hstr(eh,em)} passaram ${d(dur)}.`);}
+ const h=R(13,23),m=P([0,30]);const t=x=>`${x-12}${m?" e meia":" horas"} da ${x<19?"tarde":"noite"}`;return MC(`No relógio digital aparece <b class="big">${h}:${m?"30":"00"}</b>. Que horário é esse?`,t(h),[t(h===23?22:h+1),`${h-10}${m?" e meia":" horas"} da tarde`,`${h-12}${m?" e meia":" horas"} da manhã`],`${h} horas é o mesmo que ${h-12} horas depois do meio-dia: ${t(h)}.`);};
+M.din=(lv,b)=>{const k=R(0,b===1?2:4);const notas=b===1?[200,500,1000,2000]:[200,500,1000,2000,5000];const moed=b===1?[100]:[5,10,25,50,100];
+ if(k===0){const it=[];const nn=R(1,lv+1),nm=b===1?R(0,3):R(1,lv+2);for(let i=0;i<nn;i++)it.push(P(notas));for(let i=0;i<nm;i++)it.push(P(moed));it.sort((x,y)=>y-x);const t=it.reduce((x,y)=>x+y,0);
+  return MC("Quanto dinheiro há aqui?",brl(t),near(t,[100,50,500,1000,25,200]).map(brl),`Somando: ${it.map(brl).join(" + ")} = ${brl(t)}.`,{vis:V.money(it)});}
+ const itens=[["um lápis",200],["uma borracha",300],["um suco",500],["uma pipoca",600],["um caderno",1500],["um livro",2000],["uma bola",2500],["um picolé",400],["um gibi",800],["uma pipa",700],["um quebra-cabeça",3000],["uma caneca",1200]];
+ if(k===1){const [A]=dois();const a=P(itens),c=P(itens.filter(i=>i!==a));let tot=a[1]+c[1];if(b>=2&&Math.random()<.5){tot+=P([50,25]);}const pg=[1000,2000,5000,10000].find(x=>x>tot)||10000;
+  if(b===1)return NUM(`${A} comprou ${a[0]} por ${brl(a[1])} e ${c[0]} por ${brl(c[1])}. Quantos reais gastou?`,(a[1]+c[1])/100,`${brl(a[1])} + ${brl(c[1])} = ${brl(a[1]+c[1])}.`,{prob:true,unit:"reais"});
+  return MC(`${A} gastou ${brl(tot)} e pagou com uma cédula de ${brl(pg)}. Quanto recebeu de troco?`,brl(pg-tot),near(pg-tot,[100,50,500,1000]).map(brl),`Troco: ${brl(pg)} − ${brl(tot)} = ${brl(pg-tot)}.`,{vis:V.money([pg])});}
+ if(k===2){const f=P(b===1?[[200,100],[500,100],[1000,500],[1000,200],[2000,1000],[2000,500]]:[[100,50],[100,25],[200,50],[100,10],[500,100],[1000,200],[200,25],[50,10],[50,25]]);const n=f[0]/f[1];
+  const nome=c=>c>=200?`cédulas de ${brl(c)}`:c===100?"moedas de 1 real":`moedas de ${c} centavos`;return NUM(`Quantas ${nome(f[1])} são necessárias para formar ${brl(f[0])}?`,n,`${n} × ${brl(f[1])} = ${brl(f[0])}.`,{vis:V.money([f[1]])});}
+ if(k===3){const [A]=dois();const dinh=P([500,700,1000,1200,1500]);const pod=itens.filter(i=>i[1]<=dinh),npod=itens.filter(i=>i[1]>dinh);if(!npod.length||!pod.length)return M.din(lv,b);
+  const certo=P(pod);return MC(`${A} tem ${brl(dinh)}. O que dá para comprar <b>sem faltar dinheiro</b>?`,`${certo[0]} (${brl(certo[1])})`,npod.map(i=>`${i[0]} (${brl(i[1])})`).concat(itens.filter(i=>i[1]>dinh).map(i=>`${i[0]} (${brl(i[1])})`)),`${brl(certo[1])} é menos que ${brl(dinh)}, então dá para comprar.`);}
+ const a=P(itens),q=R(2,b>=3?5:3);return NUM(`Cada ${a[0].split(" ")[1]} custa ${brl(a[1])}. Quantos reais custam ${q}?`,a[1]*q/100,`${q} × ${brl(a[1])} = ${brl(a[1]*q)}.`,{prob:true,unit:"reais"});};
+M.med=(lv,b)=>{const L=[["o comprimento da sala de aula","fita métrica (metros)"],["a sua altura","fita métrica (centímetros)"],["o tamanho de um lápis","régua (centímetros)"],["quanto você pesa","balança (quilogramas)"],["o peso de uma maçã","balança (gramas)"],["quanto suco cabe em uma jarra","copo medidor (litros)"],["quanto tempo dura o recreio","relógio (minutos)"],["a temperatura do corpo","termômetro"]];
+ const k=R(0,b===1?2:4);
+ if(k===0){const i=R(0,L.length-1);return MC(`Qual é o melhor instrumento para medir <b>${L[i][0]}</b>?`,L[i][1],L.filter((_,j)=>j!==i).map(x=>x[1]),`Para medir ${L[i][0]}, usamos ${L[i][1]}.`);}
+ if(k===1){const [A,B]=dois();const x=R(5,8),y=x+R(1,3);return MC(`${A} mediu a mesa e encontrou ${x} palmos. ${B} mediu a mesma mesa e encontrou ${y} palmos. Por que os resultados foram diferentes?`,`Porque a mão de ${B} é menor`,[`Porque a mão de ${B} é maior`,"Porque a mesa mudou de tamanho","Porque palmo não serve para medir nada"],`Quanto menor a unidade (o palmo), mais vezes ela cabe. Por isso usamos unidades padronizadas, como o metro.`);}
+ if(k===2){const f=P([["a altura de uma porta","metros"],["o comprimento de uma borracha","centímetros"],["a distância entre duas cidades","quilômetros"],["o comprimento de uma formiga","milímetros"],["o comprimento de uma quadra","metros"],["a largura de um caderno","centímetros"]]);return MC(`Que unidade de medida usamos para <b>${f[0]}</b>?`,f[1],["metros","centímetros","quilômetros","milímetros","litros","quilogramas"],`Para ${f[0]}, o mais adequado é usar ${f[1]}.`);}
+ if(k===3){const f=P([["1 metro tem quantos centímetros?",100],["2 metros têm quantos centímetros?",200],["Meio metro tem quantos centímetros?",50],["1 centímetro tem quantos milímetros?",10],["300 centímetros são quantos metros?",3],["1 quilômetro tem quantos metros?",1000],["5 metros têm quantos centímetros?",500]]);return NUM(f[0],f[1],"Lembre: 1 m = 100 cm, 1 cm = 10 mm e 1 km = 1.000 m.");}
+ const a=R(20,90),c=R(10,60);return NUM(`Uma fita tinha ${a} cm. Cortaram ${Math.min(c,a-5)} cm. Quantos centímetros sobraram?`,a-Math.min(c,a-5),`${a} − ${Math.min(c,a-5)} = ${a-Math.min(c,a-5)} cm.`,{unit:"cm"});};
+M.massa=(lv,b)=>{const k=R(0,4);
+ if(k===0){const f=P([["um elefante","quilogramas"],["uma pena","gramas"],["um saco de arroz","quilogramas"],["uma bala","gramas"],["uma criança","quilogramas"],["um lápis","gramas"]]);return MC(`Para dizer quanto pesa <b>${f[0]}</b>, a unidade mais adequada é:`,f[1],["quilogramas","gramas","litros","mililitros","metros"],`Coisas leves medimos em gramas; coisas pesadas, em quilogramas.`);}
+ if(k===1){const f=P([["uma piscina","litros"],["uma colher de xarope","mililitros"],["um balde","litros"],["um copinho de café","mililitros"],["uma caixa-d'água","litros"],["um conta-gotas","mililitros"]]);return MC(`Para dizer quanto cabe em <b>${f[0]}</b>, usamos:`,f[1],["litros","mililitros","gramas","quilogramas","centímetros"],`Grandes quantidades de líquido: litros. Pequenas: mililitros.`);}
+ if(k===2){const f=P([["1 quilograma tem quantos gramas?",1000],["Meio quilo tem quantos gramas?",500],["1 litro tem quantos mililitros?",1000],["Meio litro tem quantos mililitros?",500],["Quantos copos de 250 mL enchem 1 litro?",4],["Quantas garrafas de 500 mL enchem 1 litro?",2],["2 quilogramas têm quantos gramas?",2000],["Quantos pacotes de 500 g formam 2 kg?",4]]);return NUM(f[0],f[1],"Lembre: 1 kg = 1.000 g e 1 L = 1.000 mL.");}
+ if(k===3){const a=R(2,9),c=R(2,9);return NUM(`Uma jarra tem ${a} litros de suco e outra tem ${c} litros. Quantos litros há ao todo?`,a+c,`${a} + ${c} = ${a+c} litros.`,{unit:"litros"});}
+ const it=PN([["🍉 melancia",4000],["🍎 maçã",150],["🐕 cachorro",12000],["📕 livro",500],["🍇 cacho de uva",400],["🧸 ursinho",300]],3);const mx=it.reduce((x,y)=>y[1]>x[1]?y:x);return MC("Qual destes costuma ser o <b>mais pesado</b>?",mx[0],it.map(x=>x[0]),`${mx[0]} é o mais pesado dos três.`);};
+M.esp=(lv,b)=>{const S=["cubo","bloco retangular","esfera","cilindro","cone","pirâmide"];const k=R(0,4);const n=P(S);
+ if(k===0)return MC("Qual é o nome desta figura geométrica?",n,S,`É ${["esfera","pirâmide"].includes(n)?"uma":"um"} ${n}.`,{vis:V.solid(n)});
+ if(k===1){const obj=P([["um dado","cubo"],["uma bola","esfera"],["uma lata de milho","cilindro"],["uma casquinha de sorvete","cone"],["uma caixa de sapato","bloco retangular"],["um chapéu de aniversário","cone"],["uma laranja","esfera"],["um rolo de papel","cilindro"],["um tijolo","bloco retangular"]]);return MC(`<b>${obj[0][0].toUpperCase()+obj[0].slice(1)}</b> lembra qual figura?`,obj[1],S,`${obj[0][0].toUpperCase()+obj[0].slice(1)} tem a forma de ${obj[1]}.`);}
+ if(k===2){const rola=["esfera","cilindro","cone"],nao=["cubo","bloco retangular","pirâmide"];if(Math.random()<.5)return MC("Qual destas figuras <b>rola</b> com facilidade?",P(rola),nao,"Figuras com partes arredondadas (corpos redondos) rolam: esfera, cilindro e cone.");return MC("Qual destas figuras <b>NÃO rola</b>?",P(nao),rola,"Figuras com todas as faces planas (poliedros) não rolam.");}
+ if(k===3){const f=P([["Quantas faces tem um cubo?",6,"cubo"],["Quantos vértices (pontas) tem um cubo?",8,"cubo"],["Quantas arestas tem um cubo?",12,"cubo"],["Quantas faces tem um bloco retangular?",6,"bloco retangular"],["Quantas faces tem esta pirâmide de base quadrada?",5,"pirâmide"],["Quantos vértices tem esta pirâmide de base quadrada?",5,"pirâmide"]]);return NUM(f[0],f[1],`Resposta: ${f[1]}. Conte com cuidado as ${/vértices/.test(f[0])?"pontas":/arestas/.test(f[0])?"linhas (arestas)":"faces"}, inclusive as que ficam escondidas atrás.`,{vis:V.solid(f[2])});}
+ const pol=["cubo","bloco retangular","pirâmide"],red=["esfera","cilindro","cone"];const ehP=pol.includes(n);return MC(`Esta figura é um <b>poliedro</b> ou um <b>corpo redondo</b>?`,ehP?"Poliedro":"Corpo redondo",["Poliedro","Corpo redondo"],ehP?"Só tem faces planas: é um poliedro.":"Tem parte arredondada: é um corpo redondo.",{vis:V.solid(n),keep:true,n:2});};
+M.plana=(lv,b)=>{const F=["triângulo","quadrado","retângulo","trapézio","paralelogramo"].concat(lv>1?["pentágono","hexágono","círculo"]:[]);const n=P(F);const k=R(0,3);
+ if(k===0)return MC("Qual é o nome desta figura plana?",n,F,`Esta figura é um ${n}.`,{vis:V.plana(n)});
+ if(k<=2&&n!=="círculo"){const t=k===1?"lados":"vértices";return NUM(`Quantos ${t} tem esta figura?`,LADOS[n],`O ${n} tem ${LADOS[n]} lados e ${LADOS[n]} vértices.`,{vis:V.plana(n)});}
+ const f=P([["Qual figura tem 3 lados?","triângulo"],["Qual figura tem 4 lados do mesmo tamanho e 4 cantos retos?","quadrado"],["Qual figura não tem lados nem vértices?","círculo"],["Qual figura tem 6 lados?","hexágono"],["Qual figura tem 5 lados?","pentágono"],["Qual figura tem 4 cantos retos, com 2 lados compridos e 2 curtos?","retângulo"]]);return MC(f[0],f[1],["triângulo","quadrado","retângulo","círculo","hexágono","pentágono","trapézio"],`Resposta: ${f[1]}.`);};
+const CATS=[[{e:"🍎",n:"Maçã"},{e:"🍌",n:"Banana"},{e:"🍇",n:"Uva"},{e:"🍓",n:"Morango"},{e:"🥭",n:"Manga"}],[{e:"⚽",n:"Futebol"},{e:"🪁",n:"Pipa"},{e:"🪀",n:"Ioiô"},{e:"🧩",n:"Quebra-cab."},{e:"🎨",n:"Pintura"}],[{e:"🐶",n:"Cachorro"},{e:"🐱",n:"Gato"},{e:"🐰",n:"Coelho"},{e:"🐢",n:"Tartaruga"},{e:"🐦",n:"Pássaro"}]];
+const TIT=["Fruta preferida da turma","Brincadeira preferida","Animal de estimação preferido"];
+M.graf=(lv,b)=>{const ti=R(0,2);const cats=PN(CATS[ti],4);const top=b===1?10:b===2?12:20;let vals;do{vals=cats.map(()=>R(2,top));}while(new Set(vals).size<4);
+ const k=R(0,b>=3?4:3);const i=R(0,3);let j=R(0,3);while(j===i)j=R(0,3);
+ if(k===4){const turmas=["3º A","3º B"];const m=[R(8,15),R(8,15)],f=[R(8,15),R(8,15)];const t=R(0,1),g=R(0,1);const tab=V.tabela(["Turma","Meninos","Meninas"],turmas.map((x,ii)=>[x,m[ii],f[ii]]));
+  if(Math.random()<.5)return NUM(`Quantos alunos há no <b>${turmas[t]}</b> ao todo?`,m[t]+f[t],`${m[t]} meninos + ${f[t]} meninas = ${m[t]+f[t]}.`,{vis:tab});
+  return NUM(`Quantas meninas há nas duas turmas juntas?`,f[0]+f[1],`${f[0]} + ${f[1]} = ${f[0]+f[1]}.`,{vis:tab});}
+ const vis=V.bars(cats,vals,TIT[ti]);const mx=vals.indexOf(Math.max(...vals)),mn=vals.indexOf(Math.min(...vals));
+ if(k===0){const mais=Math.random()<.5;const c=cats[mais?mx:mn].n;return MC(mais?"Qual opção recebeu <b>mais</b> votos?":"Qual opção recebeu <b>menos</b> votos?",c,cats.map(x=>x.n),`${c} teve ${vals[mais?mx:mn]} votos: é a barra ${mais?"mais alta":"mais baixa"}.`,{vis});}
+ if(k===1)return NUM(`Quantos votos teve <b>${cats[i].n}</b>?`,vals[i],`A barra de ${cats[i].n} chega no ${vals[i]}.`,{vis});
+ if(k===2){const a=Math.max(vals[i],vals[j]),c=Math.min(vals[i],vals[j]),na=vals[i]>vals[j]?cats[i].n:cats[j].n,nc=vals[i]>vals[j]?cats[j].n:cats[i].n;return NUM(`Quantos votos <b>${na}</b> teve a mais que <b>${nc}</b>?`,a-c,`${a} − ${c} = ${a-c}.`,{vis});}
+ const t=vals.reduce((x,y)=>x+y,0);return NUM("Quantas crianças votaram ao todo?",t,`${vals.join(" + ")} = ${t}.`,{vis});};
+M.arred=(lv,b)=>{const k=R(0,2);
+ if(k===0){let n=R(11,99);if(n%10===5)n++;const r=Math.round(n/10)*10;return MC(`Arredonde <b class="big">${n}</b> para a dezena mais próxima.`,r,[r+10,r-10,n+1,Math.floor(n/10)*10===r?Math.ceil(n/10)*10:Math.floor(n/10)*10].filter(x=>x>0),`${n} está mais perto de ${r}.`);}
+ if(k===1){let n=R(110,980);if(n%100===50)n++;const r=Math.round(n/100)*100;return MC(`Arredonde <b class="big">${n}</b> para a centena mais próxima.`,r,[r+100,r-100,Math.round(n/10)*10,(Math.floor(n/100)*100===r?Math.ceil(n/100):Math.floor(n/100))*100].filter(x=>x>0),`${n} está mais perto de ${r}.`);}
+ const x=R(2,9)*10+P([-1,-2,1,2]),y=R(2,9)*10+P([-1,1,2]);const ap=Math.round(x/10)*10+Math.round(y/10)*10;return MC(`Sem fazer a conta exata: <b class="big">${x} + ${y}</b> dá aproximadamente...`,ap,[ap+20,ap-20,ap+40,ap+100].filter(x=>x>0),`${x} ≈ ${Math.round(x/10)*10} e ${y} ≈ ${Math.round(y/10)*10}; ${Math.round(x/10)*10} + ${Math.round(y/10)*10} = ${ap}.`);};
+M.igual=(lv,b)=>{const k=R(0,1);const a=R(5,b>=4?60:20),c=R(2,b>=4?40:15),s=a+c;const d=R(2,s-2),e=s-d;
+ if(k===0)return NUM(`Complete para a igualdade ficar verdadeira: <b class="big">${a} + ${c} = ${d} + ___</b>`,e,`${a} + ${c} = ${s}. Para ${d} + ? dar ${s}, falta ${e}.`);
+ return MC(`Qual conta tem o <b>mesmo resultado</b> que <b class="big">${a} + ${c}</b>?`,`${d} + ${e}`,[`${d} + ${e+1}`,`${d+2} + ${e+1}`,`${a} + ${c+10}`,`${s} + ${c}`],`${a} + ${c} = ${s} e ${d} + ${e} = ${s}.`);};
+M.area=(lv,b)=>{const mk=n=>{const s=new Set(["2,3"]);while(s.size<n){const a=P([...s]).split(",").map(Number);const d=P([[0,1],[1,0],[0,-1],[-1,0]]);const r=a[0]+d[0],c=a[1]+d[1];if(r>=0&&r<5&&c>=0&&c<7)s.add(r+","+c);}return s;};
+ if(Math.random()<.6){const n=R(5,lv===1?9:16);return NUM("Quantos quadradinhos formam a figura verde? Essa é a área dela.",n,`Contando, a figura tem ${n} quadradinhos de área.`,{vis:V.area(mk(n))});}
+ let x=R(5,12),y=R(5,12);while(y===x)y=R(5,12);return MC("Qual figura tem a <b>maior área</b>?",x>y?"Figura A (verde)":"Figura B (laranja)",["Figura A (verde)","Figura B (laranja)"],`A figura A tem ${x} quadradinhos e a B tem ${y}.`,{vis:'<div class="duo"><div><b>A</b>'+V.area(mk(x))+'</div><div><b>B</b>'+V.area(mk(y),7,5,"#FF9F68")+"</div></div>",keep:true,n:2});};
+M.chance=(lv,b)=>{const cor=[["vermelha","#E5484D","vermelhas"],["azul","#3E7BFA","azuis"],["verde","#2FB36B","verdes"],["amarela","#F5C518","amarelas"]];const a=P(cor);let o=P(cor);while(o===a)o=P(cor);const na=R(0,8),no=R(0,8-Math.min(na,7));const tot=na+no;if(tot<3)return M.chance(lv,b);
+ const bolas=SH(Array(na).fill(a[1]).concat(Array(no).fill(o[1])));const alvo=P([a,o,P(cor.filter(c=>c!==a&&c!==o))]);const n=alvo===a?na:alvo===o?no:0;
+ const res=n===0?"Impossível":n===tot?"Certo":n>tot/2?"Provável":n===tot/2?"Tem a mesma chance de sair ou não":"Pouco provável";
+ return MC(`Tirando uma bola do saco sem olhar, sair uma bola <b>${alvo[0]}</b> é...`,res,["Certo","Provável","Pouco provável","Impossível"],`No saco há ${na} ${na===1?a[0]:a[2]} e ${no} ${no===1?o[0]:o[2]}. ${res}.`,{vis:V.saco(bolas),keep:true,n:res.startsWith("Tem")?5:4});};
+M.ordinal=(lv,b)=>{const ani=PN(["🐶","🐱","🐰","🦊","🐼","🐸","🐷","🦁","🐵","🐯"],R(6,8));const i=R(0,ani.length-1);const k=R(0,1);
+ if(k===0)return MC(`Contando da esquerda para a direita, quem é o <b>${i+1}º</b> da fila?`,ani[i],ani.filter((_,j)=>j!==i),`${i+1}º = ${ordw(i+1)}: ${ani[i]}.`,{vis:V.row(0,"")+'<div class="emrow fila">'+ani.map((a,j)=>`<span>${a}</span>`).join("")+"</div>"});
+ const n=R(2,20);return MC(`Como se lê <b class="big">${n}º</b>?`,ordw(n),[ordw(n===20?19:n+1),ordw(Math.max(1,n-1)),ext(n),ordw(n>10?n-10:n+10)],`${n}º se lê “${ordw(n)}”.`);};
+M.estrat=(lv,b)=>{const k=R(0,2);
+ if(k===0){const a=R(11,49),c=R(2,6);return MC(`Para calcular <b>${a} × ${c}</b> de cabeça, um bom jeito é:`,`${Math.floor(a/10)*10} × ${c} + ${a%10} × ${c}`,[`${a} + ${c}`,`${Math.floor(a/10)} × ${c} + ${a%10}`,`${a} × ${c+1}`],`Decompondo: ${a} = ${Math.floor(a/10)*10} + ${a%10}; ${Math.floor(a/10)*10*c} + ${a%10*c} = ${a*c}.`,{small:true});}
+ if(k===1){const a=R(21,89),c=R(11,69);return NUM(`Calcule pensando em dezenas e unidades: <b class="big">${a} + ${c}</b>`,a+c,`(${Math.floor(a/10)*10} + ${Math.floor(c/10)*10}) + (${a%10} + ${c%10}) = ${a+c}.`);}
+ const ops=[["+",(x,y)=>x+y],["−",(x,y)=>x-y],["×",(x,y)=>x*y],["÷",(x,y)=>x/y]];const n=R(2,9),q=R(2,9),x=n*q;const [s,f]=P(ops);const a=s==="÷"?x:s==="×"?q:R(20,99),c=s==="÷"?n:s==="×"?n:R(2,19);
+ const r=f(a,c);return MC(`Que sinal deixa a conta certa? <b class="big">${a} ___ ${c} = ${r}</b>`,s,["+","−","×","÷"],`${a} ${s} ${c} = ${r}.`,{keep:true});};
+
+// ===== LÍNGUA PORTUGUESA =====
+const L={};
+// ---- textos por bimestre (escritos para o jogo) ----
+const TX={
+1:[
+{g:"convite",t:`<b>Venha para a minha festa!</b><br>Vou fazer 9 anos e quero você comigo.<br>📅 Dia: sábado, 13 de março<br>⏰ Horário: das 15h às 18h<br>📍 Local: Rua das Palmeiras, 120<br>Traga sua alegria e um brinquedo para trocar!<br><i>Beijos, Lia</i>`,
+ qs:[["Quem está convidando?","Lia",["A professora","O vizinho","A mãe de Lia"],"Quem assina o convite é Lia."],["A que horas a festa começa?","15h",["18h","13h","9h"],"O convite diz: das 15h às 18h."],["Qual é o motivo da festa?","O aniversário de 9 anos de Lia",["Uma festa junina","A formatura da escola","Uma feira de troca"],"“Vou fazer 9 anos.”"],["O que o convidado deve levar?","Um brinquedo para trocar",["Um bolo","Um presente caro","Uma fantasia"],"“Traga um brinquedo para trocar.”"]]},
+{g:"bilhete",t:`Pedro,<br>fui à padaria comprar pão e volto logo. O lanche está na geladeira. Não esqueça de dar comida para o Bolinha!<br><i>Mamãe — 16h</i>`,
+ qs:[["Para quem é o bilhete?","Pedro",["Mamãe","Bolinha","A padaria"],"O bilhete começa com o nome de quem vai ler: Pedro."],["Onde a mãe foi?","À padaria",["Ao mercado","À escola","Ao parque"],"“Fui à padaria comprar pão.”"],["Quem provavelmente é o Bolinha?","Um animal de estimação",["O irmão de Pedro","O padeiro","Um amigo da escola"],"Pedro precisa dar comida para ele: é um bichinho de estimação."],["Para que serve um bilhete?","Dar um recado curto a alguém",["Contar uma história longa","Ensinar uma receita","Vender um produto"],"Bilhete é um recado curto e rápido."]]},
+{g:"receita",t:`<b>Salada de frutas</b><br><u>Ingredientes</u>: 1 banana, 1 maçã, 1 fatia de mamão, 10 uvas, suco de 1 laranja.<br><u>Modo de fazer</u>:<br>1. Peça a um adulto para cortar as frutas em pedaços.<br>2. Coloque tudo em uma tigela.<br>3. Regue com o suco de laranja e misture.<br>4. Sirva gelada.`,
+ qs:[["Quantas uvas a receita pede?","10",["1","5","12"],"Nos ingredientes: 10 uvas."],["O que se faz logo depois de cortar as frutas?","Colocar tudo em uma tigela",["Servir gelada","Regar com suco","Comprar as frutas"],"O passo 2 vem depois do passo 1."],["Como se chama a parte que mostra os passos?","Modo de fazer",["Ingredientes","Título","Assinatura"],"Os passos ficam no modo de fazer."],["Por que é preciso pedir ajuda a um adulto?","Para cortar as frutas com a faca em segurança",["Para comer tudo","Para lavar a louça","Para escolher a tigela"],"Faca pode machucar: o adulto corta as frutas."]]},
+{g:"lista",t:`<b>Lista do piquenique</b><br>• toalha xadrez<br>• sanduíches<br>• suco de uva<br>• frutas<br>• bola<br>• protetor solar`,
+ qs:[["Para que foi feita esta lista?","Para um piquenique",["Para uma festa de aniversário","Para ir à escola","Para uma viagem de avião"],"O título diz: lista do piquenique."],["Qual item serve para proteger a pele?","Protetor solar",["Toalha xadrez","Bola","Suco de uva"],"Protetor solar protege a pele do sol."],["Quantos itens há na lista?","6",["4","5","7"],"Contando: toalha, sanduíches, suco, frutas, bola e protetor = 6."]]},
+{g:"cardápio",t:`<b>Cardápio da Cantina Sabor</b><br>🥪 Misto quente ........ R$ 6,00<br>🍕 Pizza (fatia) ........ R$ 7,00<br>🥤 Suco natural ........ R$ 5,00<br>🍌 Vitamina de banana ... R$ 6,00<br>🍰 Bolo de cenoura ...... R$ 4,00`,
+ qs:[["Qual é o item mais barato?","Bolo de cenoura",["Pizza","Suco natural","Misto quente"],"O bolo custa R$ 4,00, o menor preço."],["Quanto custam um suco e um bolo juntos?","R$ 9,00",["R$ 11,00","R$ 10,00","R$ 8,00"],"R$ 5,00 + R$ 4,00 = R$ 9,00."],["Para que serve um cardápio?","Mostrar as comidas e os preços",["Contar uma notícia","Ensinar a cozinhar","Convidar para uma festa"],"O cardápio mostra o que há para comer e quanto custa."]]},
+{g:"agenda",t:`<b>Agenda da semana — 3º ano B</b><br>Segunda: entregar a pesquisa de Ciências<br>Terça: aula na biblioteca<br>Quarta: trazer garrafa PET para a oficina<br>Quinta: ensaio da apresentação<br>Sexta: passeio ao museu (trazer lanche)`,
+ qs:[["Em que dia é o passeio ao museu?","Sexta",["Segunda","Quarta","Quinta"],"Na sexta: passeio ao museu."],["O que é preciso levar na quarta-feira?","Uma garrafa PET",["Lanche","A pesquisa","Um livro"],"Quarta: trazer garrafa PET."],["Para que serve uma agenda?","Organizar os compromissos de cada dia",["Contar uma história","Anunciar um produto","Explicar um jogo"],"A agenda organiza o que vai acontecer em cada dia."]]},
+{g:"carta",t:`Marília, 20 de abril.<br>Querida vovó Rosa,<br>estou com saudades! Na escola aprendi a fazer um terrário e plantei uma muda de hortelã. Quando você vier, vou mostrar. Mande um beijo para o vovô.<br>Com carinho,<br><i>Davi</i>`,
+ qs:[["Quem escreveu a carta?","Davi",["Vovó Rosa","O vovô","A professora"],"Quem assina no final é Davi."],["Onde e quando a carta foi escrita?","Em Marília, em 20 de abril",["Na casa da vovó, em março","Na escola, em maio","Não diz"],"Local e data aparecem no começo: Marília, 20 de abril."],["O que Davi plantou?","Uma muda de hortelã",["Um pé de feijão","Uma árvore","Uma flor"],"“Plantei uma muda de hortelã.”"],["Qual parte da carta é “Com carinho”?","Despedida",["Saudação","Data","Endereço"],"“Com carinho” é a despedida, antes da assinatura."]]},
+{g:"e-mail",t:`<b>De:</b> helena@escola.com<br><b>Para:</b> turma3b@escola.com<br><b>Assunto:</b> Ensaio da peça<br><br>Oi, turma! O ensaio da peça mudou para quinta-feira, às 14h, no pátio. Não esqueçam o figurino.<br>Abraços, Helena`,
+ qs:[["Qual é o assunto do e-mail?","Ensaio da peça",["Festa da turma","Prova de Matemática","Passeio ao zoológico"],"Está escrito no campo “Assunto”."],["Onde será o ensaio?","No pátio",["Na sala de aula","No teatro da cidade","Na biblioteca"],"“Às 14h, no pátio.”"],["Quem vai receber este e-mail?","A turma do 3º B",["Só a Helena","A diretora","Os pais"],"O campo “Para” mostra quem recebe: turma3b."]]},
+{g:"regras de jogo",t:`<b>Batata quente</b><br>Jogadores: 5 ou mais.<br>Material: uma bola.<br>Como jogar: as crianças sentam em roda e passam a bola rapidamente enquanto alguém, de olhos fechados, canta “batata quente, quente, quente…”. Quando a pessoa disser “queimou!”, quem estiver com a bola sai da roda. Vence quem ficar por último.`,
+ qs:[["Quantos jogadores são necessários, no mínimo?","5",["2","3","10"],"“Jogadores: 5 ou mais.”"],["O que acontece com quem está com a bola no “queimou!”?","Sai da roda",["Ganha o jogo","Canta a música","Pega outra bola"],"Quem está com a bola sai da roda."],["Quem vence?","Quem ficar por último",["Quem cantar mais alto","Quem pegar a bola primeiro","Quem sair primeiro"],"“Vence quem ficar por último.”"],["Para que servem as regras de um jogo?","Explicar como jogar",["Contar uma notícia","Vender a bola","Convidar para uma festa"],"As regras ensinam como o jogo funciona."]]},
+{g:"poema",t:`<b>Chuva na janela</b><br>A chuva bate na janela,<br>faz barulho de panela.<br>Plic, plec, plic, ploc,<br>dança a gota no meu bloco.<br><br>Quando o sol volta a brilhar,<br>o arco-íris vem brincar.`,
+ qs:[["Quantas estrofes tem o poema?","2",["1","3","6"],"Estrofe é cada grupo de versos. Há 2 grupos."],["Qual palavra rima com “janela”?","panela",["chuva","brilhar","gota"],"Janela e panela terminam com o mesmo som: -ela."],["Quantos versos tem a primeira estrofe?","4",["2","3","6"],"Cada linha é um verso. A 1ª estrofe tem 4 linhas."],["“Plic, plec, plic, ploc” imita o som de quê?","Das gotas de chuva",["De um carro","De um sino","De um pássaro"],"São palavras que imitam o som da chuva."]]},
+{g:"fábula",t:`<b>A raposa e as uvas</b><br>Uma raposa com fome viu cachos de uvas bem altos em uma parreira. Pulou, pulou, mas não conseguiu alcançar. Então foi embora dizendo:<br>— Essas uvas estão verdes mesmo!<br><i>Moral: quem não consegue algo às vezes finge que não queria.</i>`,
+ qs:[["Por que a raposa não pegou as uvas?","Porque as uvas estavam muito altas",["Porque não gostava de uvas","Porque as uvas acabaram","Porque estava sem fome"],"Ela pulou, mas não alcançou."],["O que a raposa disse ao ir embora?","Que as uvas estavam verdes",["Que voltaria amanhã","Que estava cansada","Que as uvas eram doces"],"“Essas uvas estão verdes mesmo!”"],["Que parte da fábula traz um ensinamento?","A moral",["O título","O travessão","A raposa"],"A moral é o ensinamento no final."],["Em uma fábula, os personagens costumam ser...","Animais que falam e agem como pessoas",["Super-heróis do espaço","Só pessoas reais","Objetos da escola"],"Nas fábulas, animais falam e agem como pessoas."]]}
+],
+2:[
+{g:"notícia",t:`<b>Alunos plantam 50 mudas na praça do bairro</b><br>Na manhã desta sexta-feira, estudantes do 3º ano da EMEF Paulo Freire plantaram 50 mudas de ipê na Praça das Flores. A ação faz parte do projeto “Bairro Verde”. Segundo a professora Ana, os alunos vão visitar a praça todo mês para cuidar das árvores.`,
+ qs:[["Qual é a manchete (título) da notícia?","Alunos plantam 50 mudas na praça do bairro",["Projeto Bairro Verde","Praça das Flores","Professora Ana"],"A manchete é o título em destaque."],["Quantas mudas foram plantadas?","50",["5","15","100"],"“Plantaram 50 mudas de ipê.”"],["Quando aconteceu o fato?","Na manhã de sexta-feira",["No domingo à tarde","Na segunda à noite","No ano passado"],"“Na manhã desta sexta-feira.”"],["Qual é o objetivo de uma notícia?","Informar um fato que aconteceu",["Vender um produto","Ensinar uma receita","Contar uma história inventada"],"A notícia informa fatos reais."]]},
+{g:"anúncio",t:`<b>🚲 VENDO BICICLETA!</b><br>Aro 20, azul, com cestinha e campainha.<br>Muito conservada!<br>Apenas <b>R$ 250,00</b><br>Ligue: (14) 99999-0000 — falar com Bento`,
+ qs:[["O que está sendo vendido?","Uma bicicleta",["Uma cestinha","Um telefone","Uma campainha"],"“Vendo bicicleta!”"],["Qual é o preço?","R$ 250,00",["R$ 20,00","R$ 25,00","R$ 2.500,00"],"“Apenas R$ 250,00.”"],["Qual é o objetivo de um anúncio?","Convencer alguém a comprar ou participar",["Contar um fato do jornal","Explicar uma palavra","Contar uma lenda"],"O anúncio quer convencer o leitor."],["Por que o anúncio diz “muito conservada”?","Para convencer o comprador de que ela está boa",["Para dizer que é nova de fábrica","Para mostrar o preço","Para dar o telefone"],"É um argumento para atrair o comprador."]]},
+{g:"verbete",t:`<b>tatu</b> (ta-tu) <i>substantivo masculino</i><br>Mamífero que tem o corpo coberto por uma carapaça dura, formada por placas. Cava buracos na terra com as unhas fortes. <i>Exemplo: O tatu-bola se enrola quando sente perigo.</i>`,
+ qs:[["Onde encontramos um verbete como este?","Em um dicionário ou enciclopédia",["Em um convite","Em uma receita","Em um anúncio"],"Verbetes ficam em dicionários e enciclopédias."],["Como o tatu cava buracos?","Com as unhas fortes",["Com o rabo","Com os dentes","Com a carapaça"],"“Cava buracos na terra com as unhas fortes.”"],["O que significa “carapaça”, pelo texto?","Uma cobertura dura sobre o corpo",["Um tipo de comida","Um buraco na terra","Um filhote de tatu"],"O texto diz que a carapaça é dura e formada por placas."]]},
+{g:"resenha",t:`<b>Resenha: “O Menino Maluquinho”</b><br>O livro de Ziraldo conta a história de um menino muito levado, que usa uma panela na cabeça e vive aprontando. É divertido e cheio de ilustrações. Eu recomendo para quem gosta de rir e lembrar das brincadeiras de criança! ⭐⭐⭐⭐⭐<br><i>— Sofia, 3º ano</i>`,
+ qs:[["Qual é o objetivo de uma resenha?","Apresentar uma obra e dar uma opinião sobre ela",["Vender a panela","Informar o horário de um evento","Ensinar a cozinhar"],"A resenha resume e opina sobre um livro, filme etc."],["Qual é a opinião de Sofia?","Ela recomenda o livro",["Ela não gostou","Ela achou triste","Ela não leu"],"“Eu recomendo.”"],["Quem escreveu o livro?","Ziraldo",["Sofia","O Menino Maluquinho","A professora"],"“O livro de Ziraldo.”"]]},
+{g:"miniconto",t:`Acordou atrasado, vestiu a camisa do avesso, correu até o ponto. O ônibus já tinha partido. Olhou o calendário no celular: era sábado.`,
+ qs:[["O que o personagem descobriu no final?","Que era sábado e não precisava ter pressa",["Que tinha perdido o celular","Que a camisa era nova","Que o ônibus voltou"],"O final surpreende: era sábado."],["Por que esse texto é um miniconto?","Conta uma história completa em poucas linhas",["Tem muitos capítulos","Ensina uma receita","Dá uma notícia"],"Miniconto é uma história bem curtinha."],["Como o personagem estava se sentindo no começo?","Apressado",["Calmo","Com sono e feliz","Com fome"],"Ele acordou atrasado e correu."]]},
+{g:"conto",t:`Era uma tarde de vento quando Joana soltou sua pipa amarela. A linha arrebentou e a pipa voou para o quintal da dona Cida, que tinha fama de brava. Joana tocou a campainha tremendo. Dona Cida abriu a porta sorrindo, com a pipa na mão:<br>— Eu também soltava pipas quando era menina!`,
+ qs:[["Por que Joana estava tremendo?","Porque achava que dona Cida era brava",["Porque estava com frio","Porque perdeu a linha","Porque estava doente"],"Dona Cida “tinha fama de brava”."],["O que aconteceu no final?","Dona Cida devolveu a pipa sorrindo",["Joana perdeu a pipa","Dona Cida brigou","A pipa rasgou"],"Ela abriu a porta sorrindo, com a pipa na mão."],["Qual é o lugar onde a pipa caiu?","No quintal da dona Cida",["Na rua","Na escola","No telhado de Joana"],"“Voou para o quintal da dona Cida.”"]]},
+{g:"letra de canção",t:`<b>Quadrinha da roda</b><br>Lá na roda tem um sapo,<br>tem um grilo a cantar,<br>quem quiser entrar na roda<br>vai ter que se requebrar!`,
+ qs:[["Qual palavra rima com “cantar”?","requebrar",["sapo","roda","grilo"],"Cantar e requebrar terminam com o som -ar."],["Quantos versos tem a quadrinha?","4",["2","3","5"],"Quadrinha tem 4 versos."],["Quem está cantando na roda?","Um grilo",["Um sapo","As crianças","Um pássaro"],"“Tem um grilo a cantar.”"]]},
+{g:"tirinha",t:`<b>Quadrinho 1:</b> Leo olha a chuva pela janela. Balão de pensamento: “Vou ficar sem jogar bola…”<br><b>Quadrinho 2:</b> A avó aparece com um jogo de tabuleiro.<br><b>Quadrinho 3:</b> Leo grita (balão pontudo): “OBA! Revanche!”`,
+ qs:[["Como Leo se sentia no 1º quadrinho?","Chateado",["Animado","Com medo","Com sono"],"Ele pensa que vai ficar sem jogar bola."],["O balão de pensamento mostra...","O que o personagem está pensando",["Um grito","Um barulho","A fala de outro personagem"],"Balão em forma de nuvem = pensamento."],["Por que o balão do 3º quadrinho é pontudo?","Porque Leo está gritando",["Porque ele está dormindo","Porque está pensando","Porque está chovendo"],"Balão com pontas indica grito ou emoção forte."]]}
+],
+3:[
+{g:"lenda",t:`<b>A lenda da vitória-régia</b><br>Contam os povos indígenas da Amazônia que a jovem Naiá sonhava em virar uma estrela. Certa noite, viu o reflexo da Lua no rio e mergulhou para alcançá-la. Comovida, a Lua transformou Naiá em uma grande planta aquática, de flores perfumadas: a vitória-régia, a “estrela das águas”.`,
+ qs:[["O que Naiá desejava?","Virar uma estrela",["Ser rainha","Morar no rio","Ter um jardim"],"“Sonhava em virar uma estrela.”"],["Em que Naiá foi transformada?","Na vitória-régia",["Em uma estrela","Em um peixe","Na Lua"],"A Lua a transformou na vitória-régia."],["De onde vem essa lenda?","Dos povos indígenas da Amazônia",["Da Europa","Dos contos de fadas","De um jornal"],"O texto começa: “Contam os povos indígenas da Amazônia…”"],["O que uma lenda costuma explicar?","A origem de algo, de um jeito mágico",["Como fazer um bolo","O preço de um produto","As regras de um jogo"],"A lenda explica, de forma fantástica, a origem de algo."]]},
+{g:"lenda",t:`<b>O Curupira</b><br>Dizem que na mata vive o Curupira, um menino de cabelos vermelhos como fogo e pés virados para trás. Quem tenta seguir suas pegadas anda para o lado errado e se perde. Ele protege os animais e as árvores dos caçadores e de quem destrói a floresta.`,
+ qs:[["Como são os pés do Curupira?","Virados para trás",["Muito grandes","Com garras","Pés de cabra"],"“Pés virados para trás.”"],["Por que quem segue as pegadas se perde?","Porque as pegadas apontam para o lado contrário",["Porque a mata é escura","Porque o Curupira voa","Porque ele apaga as pegadas"],"Com os pés para trás, as pegadas enganam."],["O que o Curupira protege?","Os animais e as árvores da floresta",["Os caçadores","As cidades","Os rios do mar"],"Ele protege a floresta."]]},
+{g:"conto africano",t:`<b>Anansi e as histórias</b><br>Num conto do povo axânti, de Gana, todas as histórias do mundo pertenciam ao deus do céu, Nyame. A aranha Anansi, pequena mas muito esperta, cumpriu desafios difíceis usando a inteligência e ganhou as histórias. Por isso, até hoje, muitas histórias são chamadas de “histórias de Anansi”.`,
+ qs:[["Quem é Anansi?","Uma aranha muito esperta",["Um leão forte","O deus do céu","Um menino"],"Anansi é uma aranha esperta."],["Como Anansi conseguiu as histórias?","Usando a inteligência",["Usando a força","Comprando com ouro","Roubando à noite"],"Ela venceu os desafios com inteligência."],["De que país vem esse conto?","Gana, na África",["Brasil","Portugal","Japão"],"Do povo axânti, de Gana."]]},
+{g:"conto de suspense",t:`A casa estava silenciosa. De repente, Caio ouviu passos no corredor: toc… toc… toc… A porta do quarto rangeu devagar. Ele puxou o cobertor até os olhos. Uma sombra apareceu na parede… Era o gato Pirulito, que derrubou a vassoura com o rabo!`,
+ qs:[["O que fazia barulho no corredor?","O gato Pirulito",["Um fantasma","O pai de Caio","O vento"],"No final descobrimos que era o gato."],["Como Caio estava se sentindo?","Com medo",["Feliz","Com fome","Bravo"],"Ele puxou o cobertor até os olhos."],["O que deixa esse texto com suspense?","Os sons e a sombra que aparecem aos poucos",["A receita no final","As rimas","O preço dos objetos"],"O suspense cria mistério até o final."],["“Toc… toc… toc…” é uma...","Onomatopeia",["Rima","Moral","Manchete"],"Palavras que imitam sons são onomatopeias."]]},
+{g:"conto popular",t:`Um homem muito esperto chegou faminto a uma vila e disse que sabia fazer sopa de pedra. Curiosos, os moradores trouxeram uma panela. Ele colocou a pedra e pediu: “Um pouco de sal deixaria melhor”. Depois pediu batata, cenoura, cebola, carne… No final, todos tomaram uma sopa deliciosa — e a pedra continuava lá, inteira.`,
+ qs:[["O que realmente deu sabor à sopa?","Os ingredientes que os moradores trouxeram",["A pedra","Só o sal","A panela nova"],"A pedra não dá sabor: os ingredientes, sim."],["Como era o homem?","Esperto",["Bravo","Rico","Preguiçoso"],"“Um homem muito esperto.”"],["Um conto popular é...","Uma história contada de geração em geração",["Uma notícia de jornal","Um texto de ciências","Uma lista de compras"],"Contos populares passam de boca em boca."]]}
+],
+4:[
+{g:"conto de fadas",t:`Era uma vez uma princesa que não conseguia dormir. Toda noite, contava estrelas pela janela da torre. Uma fada, vendo sua tristeza, deu-lhe um travesseiro de nuvem. Desde então, a princesa sonhava com viagens pelo céu — e foi feliz para sempre.`,
+ qs:[["Como começa este conto de fadas?","Era uma vez",["Ontem à tarde","No jornal de hoje","Ingredientes:"],"“Era uma vez” é o começo típico dos contos de fadas."],["Qual elemento mágico aparece?","Um travesseiro de nuvem",["Uma torre","A janela","As estrelas"],"O travesseiro de nuvem foi um presente mágico da fada."],["Qual era o problema da princesa?","Não conseguia dormir",["Estava perdida","Não tinha amigos","Estava com fome"],"“Não conseguia dormir.”"]]},
+{g:"texto teatral",t:`<b>Cena 1 — Na cozinha</b><br>LUANA <i>(abrindo a geladeira)</i>: Mãe, cadê o bolo de chocolate?<br>MÃE <i>(disfarçando)</i>: Bolo? Que bolo?<br>LUANA <i>(olhando para o cachorro)</i>: Rex, por que você está com o focinho marrom?<br>REX <i>(abanando o rabo)</i>: Au! Au!`,
+ qs:[["O que indicam as partes entre parênteses?","Ações e jeitos dos personagens (rubricas)",["Falas do narrador","O preço do bolo","A moral da história"],"As rubricas dizem como os atores devem agir."],["Onde acontece a cena?","Na cozinha",["No quintal","Na escola","No parque"],"“Cena 1 — Na cozinha.”"],["Quem provavelmente comeu o bolo?","O cachorro Rex",["A mãe","Luana","Ninguém"],"O focinho marrom de Rex é a pista."],["Para que serve um texto teatral?","Para ser encenado por atores",["Para ser vendido","Para informar notícias","Para ensinar a cozinhar"],"Texto teatral é escrito para ser encenado."]]},
+{g:"relato de experimento",t:`<b>Feijão no algodão</b><br><u>Materiais</u>: copo, algodão, água e grãos de feijão.<br><u>Como fizemos</u>: molhamos o algodão, colocamos no copo e pusemos 3 feijões. Deixamos perto da janela e regamos um pouco a cada dia.<br><u>O que observamos</u>: no 3º dia apareceram as raízes; no 7º dia, as primeiras folhas.`,
+ qs:[["Em que dia apareceram as folhas?","No 7º dia",["No 1º dia","No 3º dia","No 10º dia"],"“No 7º dia, as primeiras folhas.”"],["Por que o copo ficou perto da janela?","Para a planta receber luz",["Para esfriar","Para ninguém ver","Para secar o algodão"],"As plantas precisam de luz para crescer."],["Como se chama a parte que mostra os resultados?","O que observamos",["Materiais","Título","Como fizemos"],"Os resultados ficam em “O que observamos”."]]},
+{g:"texto de divulgação científica",t:`<b>Você sabia? O polvo tem três corações!</b><br>O polvo é um animal marinho sem ossos. Ele tem oito braços cheios de ventosas, que ajudam a segurar presas. Ele também tem três corações: dois levam o sangue para as brânquias e um leva para o resto do corpo. E seu sangue é azul!`,
+ qs:[["Quantos corações tem o polvo?","3",["1","2","8"],"O título diz: três corações."],["Para que servem as ventosas?","Para segurar presas",["Para nadar mais rápido","Para respirar","Para enxergar"],"As ventosas ajudam a segurar presas."],["Qual é o objetivo deste texto?","Explicar curiosidades da ciência",["Vender um polvo","Contar uma lenda","Convidar para uma festa"],"Textos de divulgação científica explicam a ciência de um jeito simples."]]},
+{g:"crônica",t:`Toda manhã, seu Zé da banca abre as portas às seis em ponto. Cumprimenta o padeiro, o carteiro, as crianças com mochila nas costas. Nunca esquece um nome. Outro dia, perguntei qual era o segredo. Ele riu: “Quem dá bom-dia de verdade ganha a cidade inteira de amiga”.`,
+ qs:[["Do que trata essa crônica?","De um fato do dia a dia de um bairro",["De uma lenda indígena","De um experimento","De uma receita"],"Crônica fala de fatos do cotidiano."],["A que horas seu Zé abre a banca?","Às seis horas",["Ao meio-dia","Às oito horas","À noite"],"“Às seis em ponto.”"],["Qual é o “segredo” de seu Zé?","Dar bom-dia de verdade para as pessoas",["Vender barato","Acordar tarde","Ler muitos jornais"],"Ele diz que quem dá bom-dia de verdade ganha amigos."]]}
+]};
+// gênero do texto (pergunta extra)
+const ART={"convite":"um","bilhete":"um","e-mail":"um","poema":"um","conto":"um","miniconto":"um","verbete":"um","anúncio":"um","conto africano":"um","conto de suspense":"um","conto popular":"um","conto de fadas":"um","texto teatral":"um","relato de experimento":"um","texto de divulgação científica":"um","cardápio":"um","regras de jogo":""};
+const artG=g=>g==="regras de jogo"?"São regras de jogo":"É "+(ART[g]===undefined?"uma":ART[g])+" "+g;
+function qGenero(b){const T=TX[b];const t=P(T);const fam=g=>g.replace("mini","").split(" ")[0];const gs=uniq(Object.values(TX).flat().map(x=>x.g)).filter(g=>fam(g)!==fam(t.g)&&!(fam(t.g)==="lenda"&&fam(g)==="conto")&&!(fam(t.g)==="conto"&&fam(g)==="lenda"));return MC("Que tipo de texto é este?",t.g,gs,artG(t.g)+".",{vis:V.texto(t.t),key:"gen"+t.t.slice(0,30)});}
+L.texto=(lv,b,gens)=>{const T=gens?TX[b].filter(t=>gens.includes(t.g)):TX[b];if(Math.random()<.22)return qGenero(b);const t=P(T),q=P(t.qs);return MC(q[0],q[1],q[2],q[3],{vis:V.texto(t.t),key:t.g+q[0]});};
+
+// ---- palavras ----
+const SIL=["sol","mar","pão","flor","mãe","pé","céu","luz","giz","trem","chá","rei","boi","mel","sal","ca-sa","bo-la","ga-to","pa-to","li-vro","car-ro","chu-va","flo-res","pei-xe","ni-nho","sa-po","pra-to","nu-vem","lá-pis","fo-lha","bo-ne-ca","ja-ne-la","ca-va-lo","me-ni-no","sa-pa-to","pás-sa-ro","es-co-la","ga-li-nha","ca-dei-ra","to-ma-te","gi-ra-fa","pa-lha-ço","cas-te-lo","flo-res-ta","a-be-lha","bor-bo-le-ta","te-le-vi-são","cho-co-la-te","bi-ci-cle-ta","a-ba-ca-xi","ja-bu-ti-ca-ba","e-le-fan-te","di-nos-sau-ro","com-pu-ta-dor","ge-la-dei-ra","he-li-cóp-te-ro","ma-car-rão","a-pon-ta-dor","tar-ta-ru-ga","ma-ca-co"];
+const CLS=["monossílaba","dissílaba","trissílaba","polissílaba"];
+const clsS=n=>CLS[Math.min(n,4)-1];
+function errSep(w){const s=w.split("-"),j=s.join("");const out=new Set();for(let t=0;t<30&&out.size<5;t++){const cuts=[];let p=0;for(let i=0;i<s.length-1;i++){p+=s[i].length;cuts.push(p+P([-1,0,0,1]));}const cs=uniq(cuts.filter(c=>c>0&&c<j.length)).map(Number).sort((a,b)=>a-b);let r="",l=0;for(const c of cs){r+=j.slice(l,c)+"-";l=c;}r+=j.slice(l);if(r!==w)out.add(r);}return [...out];}
+L.silaba=(lv,b)=>{const w=P(SIL.filter(x=>lv===1?x.split("-").length<=3:true));const s=w.split("-"),j=s.join("");const k=R(0,2);
+ if(k===0)return NUM(`Quantas sílabas tem a palavra <b class="big">${j.toUpperCase()}</b>?`,s.length,`${w.toUpperCase()}: ${s.length} sílaba${s.length>1?"s":""}.`);
+ if(k===1&&s.length>1){const e=errSep(w);if(e.length>=2)return MC(`Qual é a separação silábica correta de <b class="big">${j.toUpperCase()}</b>?`,w.toUpperCase(),e.map(x=>x.toUpperCase()),`Separamos assim: ${w.toUpperCase()}.${/rr|ss/.test(j)?" Lembre: RR e SS ficam separados.":""}${/lh|nh|ch/.test(j)?" LH, NH e CH ficam juntos.":""}`);}
+ return MC(`A palavra <b class="big">${j.toUpperCase()}</b> é...`,clsS(s.length),CLS,`${w.toUpperCase()} tem ${s.length} sílaba${s.length>1?"s":""}: é ${clsS(s.length)}.`,{keep:true});};
+const TON=["ca-FÉ","so-FÁ","ja-ca-RÉ","pi-co-LÉ","cha-PÉU","ta-TU","ca-JU","u-ru-BU","ja-bu-TI","sa-CI","a-ba-ca-XI","fu-NIL","pa-PEL","co-LHER","a-MOR","na-RIZ","fe-LIZ","ma-ra-cu-JÁ","ro-BÔ","a-VÔ","vo-CÊ","be-BÊ","do-mi-NÓ","a-NEL","pin-CEL","CA-sa","ME-sa","BO-la","ca-DEI-ra","ja-NE-la","me-NI-no","bor-bo-LE-ta","LÁ-pis","a-ÇÚ-car","FÁ-cil","TÁ-xi","es-CO-la","sa-PA-to","to-MA-te","LI-vro","ca-DER-no","a-MI-go","gi-RA-fa","flo-RES-ta","ba-NA-na","PÁS-sa-ro","MÚ-si-ca","LÂM-pa-da","MÉ-di-co","ÁR-vo-re","FÓS-fo-ro","SÁ-ba-do","XÍ-ca-ra","MÁ-qui-na","Ó-cu-los","Ô-ni-bus","PÊS-se-go","re-LÂM-pa-go","a-BÓ-bo-ra","MÁ-gi-co","NÚ-me-ro","ma-te-MÁ-ti-ca","PRÍN-ci-pe","SÍ-la-ba","PÁ-li-do"];
+const TCL=["oxítona","paroxítona","proparoxítona"];
+L.tonica=(lv,b)=>{const w=P(TON),s=w.split("-"),ti=s.findIndex(x=>x!==x.toLowerCase()),low=s.map(x=>x.toLowerCase()),j=low.join(""),pos=s.length-1-ti,cl=TCL[pos];
+ if(Math.random()<.5&&s.length>1)return MC(`Qual é a <b>sílaba tônica</b> (a mais forte) de <b class="big">${j}</b>?`,low[ti],low.filter((_,i)=>i!==ti),`Falando ${low.map((x,i)=>i===ti?x.toUpperCase():x).join("-")}, a sílaba mais forte é “${low[ti]}”.`,{n:Math.min(4,s.length)});
+ return MC(`A palavra <b class="big">${j}</b> é...`,cl,TCL,`A sílaba tônica de ${j} é “${low[ti]}”, a ${["última","penúltima","antepenúltima"][pos]}: ${cl}.`,{keep:true,n:3});};
+const ACENTO=["sofá","café","jacaré","picolé","maracujá","avó","avô","você","bebê","robô","dominó","ipê","vovó","vovô","pé","pó","chá","já","pá","fé","nó","três","mês","pés","só"];
+const MONO=["pé","pó","chá","já","pá","fé","nó","três","mês","pés","só"];
+const SEMAC=["casa","mesa","bola","tatu","caju","urubu","janela","menino","saci","mar","sol","flor","gato","rua","lua","caneta","amor","papel","pote","dado"];
+L.acento=(lv,b)=>{const w=P(ACENTO),base=semAc(w);const k=R(0,2);
+ if(k===0)return MC("Qual destas palavras <b>precisa de acento</b>?",base,PN(SEMAC,6),`Escrevemos ${w}: ${MONO.includes(w)?"é monossílaba tônica":"é oxítona"} terminada em ${semAc(w).replace(/s$/,"").slice(-1).toUpperCase()}${w.endsWith("s")?" + S":""}.`);
+ if(k===1){const v=w.match(/[áéóâêô]/)[0],alt={"á":["a","â"],"é":["e","ê"],"ó":["o","ô"],"â":["a","á"],"ê":["e","é"],"ô":["o","ó"]}[v];return MC(`Qual é a escrita correta?`,w,alt.map(a=>w.replace(v,a)),`O certo é “${w}”. ${"áéó".includes(v)?"Acento agudo (´): som aberto.":"Acento circunflexo (^): som fechado."}`);}
+ const ok=Math.random()<.5;const shown=ok?w:base;return TF(`A palavra <b class="big">${shown}</b> está escrita corretamente.`,ok,ok?`Sim: “${w}” leva acento.`:`Não: o certo é “${w}”, com acento.`);};
+const DIG=[["abe__a","abelha","🐝"],["coe__o","coelho","🐰"],["o__o","olho","👁️"],["fo__a","folha","🍃"],["mi__o","milho","🌽"],["ore__a","orelha","👂"],["te__ado","telhado","🏠"],["i__a","ilha","🏝️"],["ervi__a","ervilha","🫛"],["gali__a","galinha","🐔"],["ara__a","aranha","🕷️"],["ni__o","ninho","🪺"],["u__a","unha","💅"],["monta__a","montanha","⛰️"],["rai__a","rainha","👸"],["pi__eiro","pinheiro","🌲"],["di__eiro","dinheiro","💰"],["ba__o","banho","🛁"],["so__o","sonho","😴"],["__uva","chuva","🌧️"],["__ave","chave","🔑"],["bi__o","bicho","🐛"],["ca__orro","cachorro","🐶"],["__ocolate","chocolate","🍫"],["__apéu","chapéu","🎩"],["mo__ila","mochila","🎒"],["__inelo","chinelo","🩴"],["bola__a","bolacha","🍪"],["fle__a","flecha","🏹"],["__upeta","chupeta","🍼"]];
+L.digrafo=(lv,b)=>{const d=P(DIG),dg=d[1].match(/lh|nh|ch/)[0].toUpperCase();const k=R(0,2);
+ if(k<2)return MC(`${d[2]} Complete a palavra: <b class="big">${d[0].replace("__","__").toUpperCase()}</b>`,dg,["LH","NH","CH"],`A palavra é ${d[1].toUpperCase()}, com ${dg}.`,{keep:true,n:3});
+ const alvo=P(["LH","NH","CH"]);const certo=P(DIG.filter(x=>x[1].includes(alvo.toLowerCase())));return MC(`Qual palavra tem o dígrafo <b class="big">${alvo}</b>?`,certo[1],PN(DIG.filter(x=>!x[1].includes(alvo.toLowerCase())),5).map(x=>x[1]),`${certo[1]} tem ${alvo}.`);};
+const ORTO=[["MP","ca_po","campo"],["MP","te_po","tempo"],["MP","se_pre","sempre"],["MB","po_ba","pomba"],["MP","li_po","limpo"],["MB","ta_bor","tambor"],["MB","sa_ba","samba"],["MP","e_pada","empada"],["N","ca_to","canto"],["N","po_te","ponte"],["N","ba_da","banda"],["N","li_do","lindo"],["N","ve_to","vento"],["N","o_da","onda"],["N","ma_ga","manga"],["N","ce_oura","cenoura"]];
+const RR=[["carroça","ca__oça","RR"],["garrafa","ga__afa","RR"],["terra","te__a","RR"],["barriga","ba__iga","RR"],["cachorro","cacho__o","RR"],["macarrão","maca__ão","RR"],["girafa","gi__afa","R"],["pera","pe__a","R"],["arara","a__ara","R"],["coruja","co__uja","R"],["parede","pa__ede","R"],["barata","ba__ata","R"]];
+const SS=[["pássaro","pá__aro","SS"],["osso","o__o","SS"],["passeio","pa__eio","SS"],["tosse","to__e","SS"],["assado","a__ado","SS"],["vassoura","va__oura","SS"],["pessoa","pe__oa","SS"],["girassol","gira__ol","SS"],["mesa","me__a","S"],["rosa","ro__a","S"],["camisa","cami__a","S"],["vaso","va__o","S"],["sapato","__apato","S"],["sorvete","__orvete","S"]];
+const GQ=[["queijo","__eijo","QU","C"],["moleque","mole__e","QU","C"],["esquilo","es__ilo","QU","C"],["parque","par__e","QU","C"],["casa","__asa","C","QU"],["copo","__opo","C","QU"],["guerra","__erra","GU","G"],["guitarra","__itarra","GU","G"],["fogueira","fo__eira","GU","G"],["mangueira","man__eira","GU","G"],["gato","__ato","G","GU"],["garfo","__arfo","G","GU"]];
+L.orto=(lv,b)=>{const k=R(0,3);
+ if(k===0){const o=P(ORTO);const c=o[0]==="N"?"N":"M";return MC(`Complete com M ou N: <b class="big">${o[1].toUpperCase()}</b>`,c,["M","N"],c==="M"?`${o[2].toUpperCase()}: antes de P e B usamos M.`:`${o[2].toUpperCase()}: antes de outras consoantes usamos N.`,{keep:true,n:2});}
+ if(k===1){const o=P(RR);return MC(`Complete com R ou RR: <b class="big">${o[1].toUpperCase()}</b>`,o[2],["R","RR"],o[2]==="RR"?`${o[0].toUpperCase()}: o som forte entre vogais é escrito com RR.`:`${o[0].toUpperCase()}: o som fraco entre vogais é escrito com R.`,{keep:true,n:2});}
+ if(k===2){const o=P(SS);return MC(`Complete com S ou SS: <b class="big">${o[1].toUpperCase()}</b>`,o[2],["S","SS"],o[2]==="SS"?`${o[0].toUpperCase()}: som de S entre vogais é escrito com SS.`:`${o[0].toUpperCase()}: ${o[1].startsWith("__")?"no começo da palavra usamos S":"S entre vogais tem som de Z"}.`,{keep:true,n:2});}
+ const o=P(GQ);return MC(`Complete: <b class="big">${o[1].toUpperCase()}</b>`,o[2],[o[3]],`A palavra é ${o[0].toUpperCase()}.`,{keep:true,n:2});};
+const PAL=["abacate","abelha","bola","boneca","borboleta","cachorro","caderno","cavalo","dado","dente","elefante","escola","faca","foca","fogão","gato","girafa","goiaba","hipopótamo","ilha","janela","jacaré","leão","lápis","livro","macaco","mesa","navio","ninho","ovo","ônibus","pato","peixe","queijo","rato","rua","sapo","sol","tatu","tomate","uva","urso","vaca","vela","xícara","zebra","banana","barco","bicicleta","casa","chuva","flor","folha","pipoca","praia","panela","tartaruga","telhado","caju","cenoura"];
+L.alfa=(lv,b)=>{const pool=lv===3?(()=>{const l=P("bcpt");return PAL.filter(p=>p[0]===l);})():PAL;const ws=PN(pool.length>=4?pool:PAL,4);const s=ws.slice().sort((x,y)=>semAc(x).localeCompare(semAc(y)));
+ if(Math.random()<.5)return ORD("Toque nas palavras em <b>ordem alfabética</b>.",s,"Ordem alfabética: "+s.join(", ")+(lv===3?". Quando a 1ª letra é igual, olhamos a 2ª.":""));
+ return MC("Qual palavra aparece <b>primeiro</b> no dicionário?",s[0],ws,`Em ordem alfabética: ${s.join(", ")}.`);};
+const PONT=[[".","Hoje está fazendo sol"],[".","Minha avó mora no sítio"],[".","O gato dormiu no sofá"],[".","Eu gosto de ler gibis"],[".","A aula de Arte foi divertida"],[".","Amanhã vamos à biblioteca"],["?","Você quer brincar comigo"],["?","Que horas são"],["?","Onde está a minha mochila"],["?","Quem comeu o último pedaço de bolo"],["?","Como se chama o seu cachorro"],["?","Qual é a sua cor favorita"],["!","Que susto você me deu"],["!","Parabéns pelo seu aniversário"],["!","Socorro"],["!","Que dia lindo"],["!","Uau, que castelo enorme"],["!","Cuidado com o degrau"],[".","O ônibus da escola chega às sete horas"],[".","Meu irmão aprendeu a andar de bicicleta"],[".","As tartarugas colocam ovos na areia"],[".","Nós plantamos feijão no algodão"],["?","Você já visitou um museu"],["?","Por que o céu é azul"],["?","Quantos anos você tem"],["?","Posso pegar um lápis emprestado"],["!","Que bolo delicioso"],["!","Viva, entramos de férias"],["!","Nossa, como você cresceu"],["!","Ai, que dor de dente"]];
+const DLG=[["Em um diálogo, que sinal indica a fala de um personagem?","Travessão (—)",["Ponto final (.)","Vírgula (,)","Parênteses ( )"],"O travessão marca a fala do personagem."],["Na frase “A professora perguntou: — Quem terminou?”, para que servem os dois-pontos?","Anunciar que alguém vai falar",["Terminar a frase","Fazer uma pergunta","Separar números"],"Os dois-pontos anunciam a fala que vem depois."],["Que sinal usamos no fim de uma pergunta?","Ponto de interrogação (?)",["Ponto final (.)","Ponto de exclamação (!)","Travessão (—)"],"Perguntas terminam com ?."],["Que sinal mostra surpresa, alegria ou susto?","Ponto de exclamação (!)",["Ponto de interrogação (?)","Vírgula (,)","Dois-pontos (:)"],"O ! mostra emoção."],["Na lista “Comprei pão, leite, frutas e suco”, para que servem as vírgulas?","Separar os itens da lista",["Fazer uma pergunta","Mostrar susto","Indicar a fala"],"A vírgula separa itens em sequência."]];
+L.pont=(lv,b)=>{if(b>=3&&Math.random()<.45){const d=P(DLG);return MC(d[0],d[1],d[2],d[3]);}const p=P(PONT);return MC(`Qual sinal completa a frase? <b class="big">${p[1]}___</b>`,p[0],[".","?","!"],{".":"É uma afirmação: ponto final.","?":"É uma pergunta: ponto de interrogação.","!":"Mostra emoção (susto, alegria, surpresa): ponto de exclamação."}[p[0]],{keep:true,n:3});};
+const FR=[["O gato preguiçoso dormiu no sofá.","gato","preguiçoso","dormiu"],["A menina alegre pulou corda.","menina","alegre","pulou"],["O cachorro peludo correu no parque.","cachorro","peludo","correu"],["A professora atenciosa leu uma história.","professora","atenciosa","leu"],["O menino curioso descobriu um ninho.","menino","curioso","descobriu"],["A borboleta colorida pousou na flor.","borboleta","colorida","pousou"],["O leão forte rugiu na floresta.","leão","forte","rugiu"],["A vovó carinhosa fez um bolo.","vovó","carinhosa","fez"],["O passarinho pequeno cantou na janela.","passarinho","pequeno","cantou"],["A tartaruga lenta atravessou a estrada.","tartaruga","lenta","atravessou"],["O palhaço engraçado contou piadas.","palhaço","engraçado","contou"],["A sopa quente esfriou no prato.","sopa","quente","esfriou"],["O sol brilhante iluminou a praia.","sol","brilhante","iluminou"],["A aranha esperta teceu uma teia.","aranha","esperta","teceu"],["O macaco brincalhão pulou de galho em galho.","macaco","brincalhão","pulou"],["A chuva forte molhou o quintal.","chuva","forte","molhou"],["O peixe dourado nadou no aquário.","peixe","dourado","nadou"],["A coruja sábia observou a noite.","coruja","sábia","observou"],["O bebê sonolento bocejou no berço.","bebê","sonolento","bocejou"],["A girafa alta comeu as folhas.","girafa","alta","comeu"],["O vento gelado balançou as árvores.","vento","gelado","balançou"],["A abelha trabalhadora visitou as flores.","abelha","trabalhadora","visitou"],["O jardineiro cuidadoso regou as plantas.","jardineiro","cuidadoso","regou"],["A estrela cadente cruzou o céu.","estrela","cadente","cruzou"]];
+const VB=["correr","pular","cantar","desenhar","nadar","escrever","brincar","estudar","dançar","dormir"],SB=["escola","caderno","árvore","cidade","janela","amigo","bicicleta","girafa","sapato","biblioteca"],AJ=["bonito","alegre","gelado","macio","cheiroso","corajoso","enorme","feliz","barulhento","delicado"];
+L.classe=(lv,b)=>{const comAdj=b===3;const tipos=comAdj?["substantivo","adjetivo","verbo"]:["substantivo","verbo"];const t=P(tipos);
+ const def={substantivo:"nomeia seres, objetos e lugares",adjetivo:"dá uma característica ao substantivo",verbo:"indica ação"};
+ if(Math.random()<.6){const f=P(FR);const m={substantivo:f[1],adjetivo:f[2],verbo:f[3]};return MC(`Na frase <b>“${f[0]}”</b>, qual palavra é ${t==="adjetivo"?"um":"o"} <b>${t.toUpperCase()}</b>${t==="substantivo"?" que faz a ação":""}?`,m[t],tipos.filter(x=>x!==t).map(x=>m[x]).concat(comAdj?[]:[f[2]]),`“${m[t]}” é ${t}: ${def[t]}.`);}
+ const lst={substantivo:SB,adjetivo:AJ,verbo:VB};const c=P(lst[t]);const ds=tipos.filter(x=>x!==t).flatMap(x=>PN(lst[x],2));return MC(`Qual destas palavras é um <b>${t.toUpperCase()}</b> (${def[t]})?`,c,ds,`“${c}” ${def[t]}: é ${t}.`);};
+const AFIX=[["Qual palavra quer dizer “não feliz”?","infeliz",["desfeliz","felizão","felicidade"],"O prefixo in- indica o contrário: infeliz."],["Qual prefixo forma o contrário de “fazer”?","des- (desfazer)",["in- (infazer)","-inho (fazerzinho)","-eiro (fazeiro)"],"Des- indica o contrário: desfazer."],["“Refazer” quer dizer...","fazer de novo",["não fazer","fazer pouco","fazer rápido"],"O prefixo re- indica repetição."],["“Reler” quer dizer...","ler novamente",["não ler","ler devagar","ler para alguém"],"Re- = de novo."],["Quem faz pão é o...","padeiro",["padaria","pãozinho","empadão"],"O sufixo -eiro indica profissão: padeiro."],["Quem conserta sapatos é o...","sapateiro",["sapataria","sapatinho","sapatão"],"Sapato + -eiro = sapateiro."],["Quem cuida do jardim é o...","jardineiro",["jardinzinho","jardinagem","jardinar"],"Jardim + -eiro = jardineiro."],["Quem entrega cartas é o...","carteiro",["cartinha","cartaz","carteira"],"Carta + -eiro = carteiro."],["Quem constrói casas com tijolos é o...","pedreiro",["pedrinha","pedregulho","pedrada"],"Pedra + -eiro = pedreiro."],["“Gatinho” indica um gato...","pequeno",["grande","bravo","velho"],"O sufixo -inho indica tamanho pequeno ou carinho."],["“Casarão” indica uma casa...","grande",["pequena","antiga","colorida"],"O sufixo -ão indica tamanho grande."],["Qual palavra indica um livro pequeno?","livrinho",["livraria","livreiro","livrão"],"Livro + -inho = livrinho."],["Lugar onde se vendem livros:","livraria",["livrinho","livreto","livrão"],"O sufixo -aria indica lugar de venda: livraria."],["Lugar onde se vende pão:","padaria",["padeiro","pãozinho","paneiro"],"Padaria: lugar onde se faz e vende pão."],["Qual palavra tem o sufixo -mente?","rapidamente",["rápido","rapidez","rapidinho"],"Rápido + -mente = rapidamente."],["“Impossível” é o contrário de...","possível",["passível","imposto","pensável"],"Im- (in-) indica o contrário."],["“Descobrir” é o contrário de...","cobrir",["cobra","coberta","descer"],"Des- + cobrir."],["Qual palavra NÃO tem prefixo?","mesa",["desligar","refazer","infeliz"],"Mesa é uma palavra primitiva, sem prefixo."],["Uma colher cheia é uma...","colherada",["colherinha","colheita","colherão"],"O sufixo -ada pode indicar porção: colherada."],["Muitos bois juntos formam uma...","boiada",["boizinho","boiadeiro","boizão"],"Boi + -ada = boiada."],["Qual palavra é derivada de “flor”?","florista",["flauta","folha","frio"],"Flor + -ista = florista."],["Qual palavra é derivada de “terra”?","enterrar",["tesoura","tempo","tarde"],"En- + terra + -ar = enterrar."],["O contrário de “obedecer”, usando prefixo, é...","desobedecer",["inobedecer","reobedecer","obedecido"],"Des- + obedecer."],["O contrário de “ligar” é...","desligar",["religar","inligar","ligação"],"Des- + ligar."]];
+L.afix=()=>{const a=P(AFIX);return MC(a[0],a[1],a[2],a[3]);};
+const VAR=[["Mandioca, aipim e macaxeira são...","O mesmo alimento com nomes diferentes em cada região",["Três frutas diferentes","Palavras escritas errado","Nomes de cidades"],"Cada região do Brasil usa um nome. Todos estão certos!"],["Tangerina, mexerica e bergamota são...","Nomes regionais da mesma fruta",["Frutas de países diferentes","Doces de festa junina","Tipos de laranja azeda"],"São nomes usados em lugares diferentes para a mesma fruta."],["No Sul do Brasil, a palavra “guri” quer dizer...","menino",["cachorro","bolo","professor"],"“Guri” é um jeito regional de dizer menino."],["No Rio Grande do Sul, o pão francês é chamado de...","cacetinho",["pão de queijo","bisnaga de milho","broa"],"Cacetinho é o nome gaúcho para o pão francês."],["No Nordeste, a abóbora também é chamada de...","jerimum",["chuchu","quiabo","maxixe"],"Jerimum é o nome nordestino da abóbora."],["Pessoas de lugares diferentes falam de jeitos diferentes. Isso é...","Normal, e todos os jeitos devem ser respeitados",["Errado, todos devem falar igual","Motivo para dar risada","Proibido na escola"],"As variedades linguísticas fazem parte da língua. Preconceito linguístico não!"],["Em alguns lugares se diz “sinal”, em outros “farol” ou “semáforo”. São...","Jeitos diferentes de falar da mesma coisa",["Três objetos diferentes","Palavras erradas","Nomes de ruas"],"Todos indicam o semáforo de trânsito."],["Na roça, um senhor diz “Vô ali e já volto”. Esse jeito de falar...","é uma variedade da língua e deve ser respeitado",["está errado e deve ser corrigido com risadas","não é português","só existe em livros"],"Respeitar o jeito de falar das pessoas é combater o preconceito linguístico."],["Biscoito ou bolacha?","As duas palavras são usadas, dependendo da região",["Só “biscoito” está certo","Só “bolacha” está certo","Nenhuma das duas existe"],"É a mesma coisa com nomes regionais diferentes."]];
+L.variedade=()=>{const a=P(VAR);return MC(a[0],a[1],a[2],a[3]);};
+const LEN=[["Qual personagem tem uma perna só, usa gorro vermelho e aparece nos redemoinhos?","Saci",["Curupira","Boto","Iara"],"O Saci-Pererê tem uma perna só e gorro vermelho."],["Qual personagem tem os pés virados para trás e protege a floresta?","Curupira",["Saci","Mula sem cabeça","Boitatá"],"O Curupira confunde os caçadores com seus pés virados."],["Qual personagem é uma sereia dos rios que encanta com seu canto?","Iara",["Cuca","Boto","Saci"],"Iara é a “mãe-d’água” dos rios."],["Qual personagem vira um rapaz de chapéu branco nas festas da Amazônia?","Boto-cor-de-rosa",["Curupira","Saci","Boitatá"],"O boto usa chapéu para esconder o furinho da cabeça."],["Qual personagem é uma cobra de fogo que protege os campos?","Boitatá",["Iara","Saci","Cuca"],"Boitatá é a cobra de fogo."],["A lenda do guaraná diz que a fruta lembra...","olhos",["estrelas","dentes","flores"],"A fruta aberta parece um olho, como conta a lenda dos Sateré-Mawé."],["Uma lenda é...","Uma história tradicional, passada de geração em geração",["Uma notícia de jornal","Um texto que vende produtos","Uma lista de compras"],"Lendas são contadas há muito tempo pelo povo."],["Um mito costuma explicar...","A origem do mundo, da natureza ou dos fenômenos",["O preço das coisas","Como montar um brinquedo","O horário da aula"],"Mitos explicam origens de forma simbólica."],["Um conto de suspense quer deixar o leitor...","curioso e com um pouco de medo",["com sono","com fome","bravo"],"O suspense prende a atenção até o final."],["Quem é Anansi, nos contos africanos?","Uma aranha esperta",["Um leão","Uma tartaruga","Um rei"],"Anansi é a aranha esperta dos contos do povo axânti."]];
+L.lenda=(lv,b)=>Math.random()<.5?(()=>{const a=P(LEN);return MC(a[0],a[1],a[2],a[3]);})():L.texto(lv,b);
+const SENT=[["O menino ficou <b>exausto</b> depois da corrida.","muito cansado",["muito feliz","com fome","com frio"]],["A sala ficou <b>imunda</b> depois da festa.","muito suja",["muito cheia","muito bonita","vazia"]],["O cachorro é <b>dócil</b>: deixa todo mundo fazer carinho.","manso",["bravo","agitado","barulhento"]],["Ana ficou <b>radiante</b> com o presente.","muito feliz",["triste","assustada","com sono"]],["A tartaruga caminhava <b>vagarosamente</b>.","devagar",["depressa","pulando","nadando"]],["O herói era <b>destemido</b> e enfrentou o dragão.","sem medo",["com medo","pequeno","cansado"]],["Era um castelo <b>imenso</b>, com cem janelas.","muito grande",["muito pequeno","muito velho","escondido"]],["Pedro ficou <b>aflito</b> quando perdeu o ônibus.","preocupado",["alegre","calmo","orgulhoso"]],["A sopa estava <b>insossa</b>: faltou sal.","sem gosto",["muito salgada","muito quente","doce"]],["Lia é <b>generosa</b>: divide o lanche com todos.","gosta de compartilhar",["é egoísta","é brava","é tímida"]],["O passarinho <b>alçou voo</b> quando ouviu o barulho.","começou a voar",["caiu no chão","dormiu","cantou"]],["O céu estava <b>nublado</b> e parecia que ia chover.","cheio de nuvens",["sem nuvens","colorido","escuro de noite"]],["O gato <b>arisco</b> fugiu quando tentei pegá-lo.","que foge das pessoas",["muito manso","dorminhoco","gordinho"]],["Depois do jogo, o time estava <b>eufórico</b> com a vitória.","muito animado",["muito triste","com sono","com medo"]],["O caminho era <b>estreito</b>: só passava uma pessoa por vez.","apertado",["largo","comprido","bonito"]],["A bruxa deu uma risada <b>assustadora</b>.","que dá medo",["que dá sono","que dá fome","que dá alegria"]],["O sorvete <b>derreteu</b> no sol quente.","ficou líquido",["congelou","cresceu","sumiu de vez"]],["Caio é muito <b>tímido</b> e fala baixinho com quem não conhece.","envergonhado",["bagunceiro","bravo","falante"]]];
+L.sentido=()=>{const s=P(SENT);return MC(`${s[0]}<br>Pelo sentido da frase, a palavra destacada quer dizer:`,s[1],s[2],`Pelo resto da frase, entendemos que significa “${s[1]}”.`);};
+const ONO=[["TOC TOC","alguém batendo na porta"],["ATCHIM!","um espirro"],["ZZZ","alguém dormindo"],["TIC-TAC","um relógio"],["TRIM-TRIM","um telefone tocando"],["NHAC!","uma mordida"],["SPLASH!","água espirrando"],["VRUUUM!","um carro acelerando"],["AU AU","um cachorro latindo"],["MIAU","um gato"],["CABRUM!","um trovão"],["PLOFT!","algo caindo no chão"]];
+const HQ=[["Nas histórias em quadrinhos, a fala do personagem aparece dentro do...","balão",["título","rodapé","verbete"],"As falas ficam nos balões."],["O balão em forma de nuvenzinha indica que o personagem está...","pensando",["gritando","cochichando","cantando"],"Balão de nuvem = pensamento."],["O balão com bordas pontudas indica que o personagem está...","gritando",["pensando","dormindo","sussurrando"],"Bordas em zigue-zague = grito ou susto."],["Uma tirinha é...","Uma história curta contada em poucos quadrinhos",["Um texto de jornal sem imagens","Uma receita ilustrada","Um poema com rimas"],"Tirinha: história curtinha em quadrinhos."]];
+L.hq=(lv,b)=>{const k=R(0,2);if(k===0){const o=P(ONO);return MC(`A onomatopeia <b class="big">${o[0]}</b> imita o som de...`,o[1],ONO.filter(x=>x!==o).map(x=>x[1]),`${o[0]} imita ${o[1]}.`);}
+ if(k===1){const o=P(ONO);return MC("Qual destas palavras é uma <b>onomatopeia</b> (imita um som)?",o[0],["CASA","ESCOLA","JANELA","PRAIA","AMIGO","CADERNO"],`${o[0]} imita ${o[1]}.`);}
+ const h=P(HQ);return MC(h[0],h[1],h[2],h[3]);};
+const RIMA=[["pão","mão"],["gato","rato"],["flor","amor"],["janela","panela"],["bola","cola"],["sapo","papo"],["dia","alegria"],["coração","canção"],["feijão","limão"],["luar","mar"],["sorvete","foguete"],["caneca","boneca"],["pipoca","minhoca"],["macaco","buraco"],["estrela","vela"],["chinelo","martelo"]];
+L.rima=()=>{const p=P(RIMA),i=R(0,1),w=p[i],c=p[1-i];const end=x=>semAc(x).slice(-2);const ds=RIMA.flat().filter(x=>end(x)!==end(w)&&end(x)!==end(c));return MC(`Qual palavra <b>rima</b> com <b class="big">${w.toUpperCase()}</b>?`,c,ds,`${w} e ${c} terminam com o mesmo som.`);};
+const PRON=[["foi à biblioteca","foram à biblioteca","escolheu um livro de aventuras","escolheram livros de aventuras"],["acordou cedo","acordaram cedo","tomou café com pão","tomaram café com pão"],["plantou uma semente","plantaram sementes","regou a terra todos os dias","regaram a terra todos os dias"],["ganhou um quebra-cabeça","ganharam um quebra-cabeça","montou tudo em uma tarde","montaram tudo em uma tarde"],["visitou o museu","visitaram o museu","viu um esqueleto de dinossauro","viram um esqueleto de dinossauro"],["treinou futebol","treinaram futebol","marcou dois gols","marcaram dois gols"],["fez um desenho","fizeram um desenho","pintou com lápis de cor","pintaram com lápis de cor"]];
+const PRON2=[["Este caderno é da Ana. O caderno é ___.","dela",["dele","delas","meu"],"Da Ana = dela."],["A bola é do Pedro. A bola é ___.","dele",["dela","deles","nossa"],"Do Pedro = dele."],["Os brinquedos são de Lia e Sofia. Os brinquedos são ___.","delas",["deles","dela","dele"],"De Lia e Sofia (meninas) = delas."],["Eu e meus amigos fizemos um cartaz. O cartaz é ___.","nosso",["deles","seu","dela"],"Eu + meus amigos = nós; o cartaz é nosso."],["Para não repetir “o menino”, usamos...","ele",["ela","nós","elas"],"O menino = ele."]];
+L.pron=()=>{if(Math.random()<.3){const a=P(PRON2);return MC(a[0],a[1],a[2],a[3]);}const p=P(PRON);const k=R(0,2);let suj,pr;
+ if(k===0){const f=Math.random()<.5;suj=P(f?NOMES_F:NOMES_M);pr=f?"Ela":"Ele";return MC(`${suj} ${p[0]}. ___ ${p[2]}.<br>Qual palavra substitui o nome e evita a repetição?`,pr,["Ele","Ela","Eles","Elas"].filter(x=>x!==pr),`${suj} = ${pr.toLowerCase()}.`,{keep:true});}
+ const tipo=P(["ff","mm","fm"]);const a=tipo[0]==="f"?P(NOMES_F):P(NOMES_M);let c=tipo[1]==="f"?P(NOMES_F):P(NOMES_M);while(c===a)c=tipo[1]==="f"?P(NOMES_F):P(NOMES_M);pr=tipo==="ff"?"Elas":"Eles";
+ return MC(`${a} e ${c} ${p[1]}. ___ ${p[3]}.<br>Qual palavra substitui os nomes?`,pr,["Ele","Ela","Eles","Elas"].filter(x=>x!==pr),`${a} e ${c} = ${pr.toLowerCase()}${tipo==="fm"?" (quando há menino e menina juntos, usamos “eles”)":""}.`,{keep:true});};
+const HW=["hoje","hora","homem","hospital","hotel","horta","hino","história","higiene","humor","hábito","harpa","hipopótamo"],SH_=["ovo","uva","ontem","ilha","elefante","árvore","ouro","óculos","escada","umbigo","ímã","ave"];
+L.hini=(lv,b)=>{const k=R(0,2);if(k===0){const w=P(HW);return MC(`Complete: <b class="big">__${w.slice(1).toUpperCase()}</b>`,"H",["Sem letra"],`Escrevemos ${w.toUpperCase()}, com H inicial (que não tem som).`,{keep:true,n:2});}
+ if(k===1){const w=P(SH_);return MC(`Complete: <b class="big">__${w.toUpperCase()}</b>`,"Sem letra",["H"],`Escrevemos ${w.toUpperCase()}, sem H.`,{keep:true,n:2});}
+ const w=P(HW);return MC("Qual palavra é escrita com <b>H</b> no começo?",w,PN(SH_,3).map(x=>"h"+x),`O certo é “${w}”. O H inicial não tem som, por isso precisamos memorizar ou consultar o dicionário.`);};
+const DISC=[["Qual frase está no <b>discurso direto</b>?","— Eu adoro sorvete! — disse Lia.",["Lia disse que adorava sorvete.","Lia contou que gostava de sorvete.","Lia falou sobre sorvete."],"No discurso direto, a fala do personagem aparece com travessão."],["Qual frase está no <b>discurso indireto</b>?","Pedro falou que estava com fome.",["Pedro falou: — Estou com fome!","— Estou com fome — falou Pedro.","— Fome! — gritou Pedro."],"No indireto, o narrador conta o que o personagem disse, sem travessão."],["Passe para o discurso indireto: <b>João disse: — Eu vou à praia.</b>","João disse que ia à praia.",["João disse: — Vou à praia.","João disse que eu vou à praia.","— João vai à praia."],"No indireto: “João disse que ia à praia”."],["Na frase “O menino gritou: — Gol!”, qual palavra mostra <b>como</b> o personagem falou?","gritou",["menino","Gol","o"],"“Gritou” é um verbo de enunciação: mostra o jeito de falar."],["Na frase “— Quem quer bolo? — perguntou a vovó.”, quem está falando?","a vovó",["o narrador","o bolo","as crianças"],"Depois da fala vem: perguntou a vovó."],["Qual verbo mostra que o personagem falou baixinho?","cochichou",["gritou","berrou","exclamou"],"Cochichar é falar bem baixinho."],["No discurso indireto, as falas aparecem...","Contadas pelo narrador, sem travessão",["Com travessão","Dentro de balões","Entre parênteses"],"O narrador conta o que foi dito."],["Passe para o discurso indireto: <b>Ana perguntou: — Posso brincar?</b>","Ana perguntou se podia brincar.",["Ana perguntou: — Posso?","— Ana pode brincar.","Ana perguntou que eu posso brincar."],"No indireto: “Ana perguntou se podia brincar”."],["Qual verbo mostra que o personagem fez uma pergunta?","perguntou",["respondeu","gritou","cochichou"],"“Perguntou” introduz uma pergunta."],["Qual verbo mostra que o personagem deu uma resposta?","respondeu",["perguntou","berrou","chamou"],"“Respondeu” introduz uma resposta."],["Em “— Que lindo! — exclamou Lia”, o verbo “exclamou” mostra que Lia falou...","com emoção",["baixinho","com dúvida","dormindo"],"Exclamar é falar com emoção, admiração."]];
+L.disc=()=>{const a=P(DISC);return MC(a[0],a[1],a[2],a[3]);};
+const GEN2=[["Em uma notícia, o título principal se chama...","manchete",["moral","rima","rubrica"],"O título da notícia é a manchete."],["O verbete aparece em...","dicionários e enciclopédias",["convites","cardápios","bilhetes"],"Verbete explica o significado de uma palavra."],["O anúncio quer...","convencer o leitor",["contar uma lenda","informar a temperatura","explicar uma palavra"],"O anúncio tenta convencer a comprar ou participar."],["Uma resenha traz...","um resumo e uma opinião sobre uma obra",["os ingredientes de uma receita","o horário do ônibus","uma lista de compras"],"A resenha apresenta e avalia livros, filmes, peças..."],["O repente e a embolada são cantorias típicas do...","Nordeste",["Sul","Japão","Polo Norte"],"Repentistas criam versos na hora, com viola ou pandeiro."]];
+const GEN4=[["Nos contos de fadas, é comum o final...","“e foram felizes para sempre”",["“Ingredientes:”","“Manchete do dia”","“Ligue já!”"],"Finais felizes são típicos dos contos de fadas."],["Em um texto teatral, as rubricas mostram...","como os personagens agem e onde a cena acontece",["o preço do ingresso","a moral da história","as rimas do poema"],"Rubricas orientam os atores."],["A crônica fala de...","fatos do dia a dia, com um olhar pessoal",["regras de jogos","origem mágica das coisas","produtos à venda"],"A crônica observa o cotidiano."],["Em um relato de experimento, depois dos materiais vem...","como o experimento foi feito",["a moral","a manchete","a despedida"],"Materiais → procedimento → resultados."],["Um texto de divulgação científica serve para...","explicar a ciência de um jeito fácil",["vender brinquedos","contar uma piada","convidar para uma festa"],"Ele divulga conhecimentos científicos para todos."],["Para fazer um resumo, precisamos...","escrever só as ideias mais importantes",["copiar o texto inteiro","inventar um final novo","trocar os personagens"],"Resumo = ideias principais, com poucas palavras."]];
+L.gen=(lv,b)=>{const B=b===2?GEN2:GEN4;if(Math.random()<.4){const a=P(B);return MC(a[0],a[1],a[2],a[3]);}return L.texto(lv,b);};
+
+// ---- habilidades por bimestre ----
+const HAB={
+mat:{
+1:[["ext","EF03MA01","Ler e escrever números",M.ext],["comp","EF03MA01","Comparar e ordenar números",M.comp],["dec","EF03MA02","Composição e decomposição",M.dec],["seq","EF03MA10","Sequências numéricas",M.seq],["par","EF03MA10","Pares e ímpares",M.par],["calc","EF03MA03","Adição e subtração",M.calc],["prob","EF03MA06","Problemas de adição e subtração",M.prob],["mult","EF03MA07","Multiplicação (ideia)",M.mult],["loc","EF03MA12","Localização e deslocamento",M.loc],["tempo","EF03MA22","Medidas de tempo",M.tempo],["din","EF03MA24","Sistema monetário",M.din],["med","EF03MA17/18","Unidades e instrumentos de medida",M.med],["graf","EF03MA26/27","Tabelas e gráficos",M.graf]],
+2:[["esp","EF03MA13/14","Figuras geométricas espaciais",M.esp],["din","EF03MA24","Sistema monetário",M.din],["ext","EF03MA01","Números até 1.000",M.ext],["vp","EF03MA02","Valor posicional",M.vp],["dec","EF03MA02","Composição e decomposição",M.dec],["calc","EF03MA05","Adição e subtração (com reagrupamento)",M.calc],["prob","EF03MA06","Problemas de adição e subtração",M.prob],["arred","EF03MA05","Estimativa e arredondamento",M.arred],["med","EF03MA19","Medidas de comprimento",M.med],["mult","EF03MA07","Multiplicação",M.mult],["div","EF03MA08","Divisão em partes iguais",M.div],["igual","EF03MA11","Igualdade",M.igual],["graf","EF03MA26/27","Tabelas e gráficos",M.graf]],
+3:[["ext","EF03MA01","Números até 7.000",M.ext],["comp","EF03MA01","Comparar e ordenar",M.comp],["dec","EF03MA02","Composição e decomposição",M.dec],["ord","PCM03MA01","Números ordinais",M.ordinal],["prob","EF03MA06","Problemas de adição e subtração",M.prob],["mult","EF03MA07","Multiplicação: dobro, triplo e disposição retangular",M.mult],["div","EF03MA08","Divisão com e sem resto",M.div],["parte","EF03MA09","Metade e terça parte",M.parte],["seq","EF03MA10","Sequências",M.seq],["plana","EF03MA15","Figuras planas",M.plana],["massa","EF03MA20","Massa e capacidade",M.massa],["tempo","EF03MA22","Medidas de tempo",M.tempo],["din","EF03MA24","Sistema monetário",M.din],["graf","EF03MA26/27","Tabelas de dupla entrada e gráficos",M.graf]],
+4:[["ext","EF03MA01","Números até 9.999",M.ext],["dec","EF03MA02","Composição e decomposição",M.dec],["loc","EF03MA12","Localização e deslocamento",M.loc],["med","EF03MA19","Medidas de comprimento",M.med],["massa","EF03MA20","Massa e capacidade",M.massa],["mult","EF03MA07","Multiplicação",M.mult],["div","EF03MA08","Divisão",M.div],["parte","EF03MA09","Metade, terça, quarta, quinta e décima parte",M.parte],["area","EF03MA21","Área com quadradinhos",M.area],["igual","EF03MA11","Igualdade",M.igual],["chance","EF03MA25","Chance (probabilidade)",M.chance],["seq","EF03MA10","Sequências",M.seq],["graf","EF03MA26/27","Tabelas e gráficos",M.graf],["din","EF03MA24","Compra, venda e troca",M.din],["tempo","EF03MA22","Horas no relógio",M.tempo],["estrat","EF03MA29","Estratégias de cálculo",M.estrat]]},
+lp:{
+1:[["txt1","EF15LP03","Convite, bilhete, receita, lista, cardápio, agenda",(l,b)=>L.texto(l,b,["convite","bilhete","receita","lista","cardápio","agenda"])],["txt2","EF35LP03","Carta, e-mail, regras de jogo, poema e fábula",(l,b)=>L.texto(l,b,["carta","e-mail","regras de jogo","poema","fábula"])],["rima","EF35LP27","Rimas",L.rima],["alfa","EF35LP12","Ordem alfabética",L.alfa],["orto","EF03LP01","Ortografia: M/N, R/RR, S/SS, C/QU, G/GU",L.orto],["sil","EF03LP02","Sílabas",L.silaba],["pont","EF03LP07","Pontuação",L.pont]],
+2:[["txt","EF15LP03","Notícia, anúncio, verbete, resenha, conto e canção",L.texto],["gen","EF35LP26","Características dos gêneros",L.gen],["hq","EF15LP14","Tirinhas, HQ e onomatopeias",L.hq],["sil","EF03LP05","Número de sílabas",L.silaba],["pont","EF03LP07","Pontuação",L.pont],["sent","EF35LP05","Sentido das palavras",L.sentido],["alfa","EF35LP12","Ordem alfabética e dicionário",L.alfa]],
+3:[["lenda","EF15LP16","Lendas, mitos e contos populares",L.lenda],["dig","EF03LP03","Dígrafos LH, NH e CH",L.digrafo],["acento","EF03LP04","Acentuação",L.acento],["ton","EF03LP06","Sílaba tônica",L.tonica],["pont","EF03LP07","Pontuação e diálogo",L.pont],["classe","EF03LP08/09","Substantivo, adjetivo e verbo",L.classe],["afix","EF03LP10","Prefixos e sufixos",L.afix],["var","EF35LP11","Variedades linguísticas",L.variedade],["disc","EF35LP30","Discurso direto e indireto",L.disc]],
+4:[["gen","EF35LP26","Contos de fadas, teatro, crônica, relato e divulgação",L.gen],["txt","EF15LP03","Leitura e compreensão",L.texto],["pron","EF35LP14","Pronomes",L.pron],["afix","EF03LP10","Prefixos e sufixos",L.afix],["ton","EF03LP06","Sílaba tônica",L.tonica],["hini","EF35LP13","H inicial e dicionário",L.hini],["disc","EF35LP30","Discurso direto e indireto",L.disc],["classe","EF03LP08","Substantivo e verbo",L.classe]]}};
+// conta o banco escrito
+function contaEscritas(){let n=0;for(const b in TX)for(const t of TX[b])n+=t.qs.length+1;return n+AFIX.length+VAR.length+LEN.length+SENT.length+HQ.length+ONO.length*2+DLG.length+PONT.length+PRON2.length+DISC.length+GEN2.length+GEN4.length+FR.length*3+DIG.length*2+ORTO.length+RR.length+SS.length+GQ.length+SIL.length*3+TON.length*2+ACENTO.length*3+RIMA.length*2+HW.length*2+SH_.length;}
+
+// ===== JOGO =====
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS="construtores-cidade-v1",LSV="construtores-vistas-v1";
+const TEAM_C=["#E5484D","#1F7AE0","#1FA35B","#9B51E0"],TEAM_N=["Equipe Tijolo","Equipe Telhado","Equipe Janela","Equipe Ponte"];
+const TOOLS=[{k:1,e:"🧱",n:"Tijolo",d:"Pergunta fácil",v:1},{k:2,e:"🪵",n:"Viga",d:"Pergunta média",v:2},{k:3,e:"🏗️",n:"Guindaste",d:"Pergunta difícil",v:3}];
+const BLD=[{k:"arv",e:"🌳",n:"Árvore",c:1,t:"Natureza"},{k:"casa",e:"🏠",n:"Casa",c:2,t:"Moradia"},{k:"praca",e:"⛲",n:"Praça",c:3,t:"Lazer"},{k:"merc",e:"🏪",n:"Mercadinho",c:3,t:"Comércio"},{k:"esc",e:"🏫",n:"Escola",c:4,t:"Serviço"},{k:"bib",e:"📚",n:"Biblioteca",c:4,t:"Cultura"},{k:"pred",e:"🏢",n:"Prédio",c:4,t:"Moradia"},{k:"hosp",e:"🏥",n:"Hospital",c:5,t:"Serviço"},{k:"bomb",e:"🚒",n:"Bombeiros",c:5,t:"Serviço"},{k:"parq",e:"🎡",n:"Parque",c:5,t:"Lazer"},{k:"mus",e:"🏛️",n:"Museu",c:6,t:"Cultura"},{k:"est",e:"🏟️",n:"Estádio",c:7,t:"Lazer"}];
+const BK=Object.fromEntries(BLD.map(b=>[b.k,b]));
+const CATEG=["Natureza","Moradia","Lazer","Comércio","Serviço","Cultura"];
+let G=null,S={},vistas=new Set();
+try{G=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
+try{vistas=new Set(JSON.parse(localStorage.getItem(LSV)||"[]"));}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(G));}catch(e){}};
+const saveV=()=>{try{localStorage.setItem(LSV,JSON.stringify([...vistas].slice(-1500)));}catch(e){}};
+// som
+let ac=null,somOn=true;function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();}
+function tone(f,d=.15,t="triangle",v=.07,dl=0){if(!ac||!somOn)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+dl;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d+.03);}catch(e){}}
+const sOk=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.16,"triangle",.07,i*.09));};
+const sNo=()=>{tone(220,.25,"sawtooth",.05);tone(165,.35,"sawtooth",.05,.18);};
+const sBuild=()=>{tone(130,.12,"square",.06);tone(130,.12,"square",.06,.16);tone(784,.2,"triangle",.06,.32);};
+const sEvt=()=>{[392,523,659,523,784].forEach((f,i)=>tone(f,.14,"triangle",.06,i*.11));};
+const sTick=()=>tone(880,.05,"square",.03);
+document.addEventListener("pointerdown",audio,{once:false});
+// fala
+function falar(html){try{const t=document.createElement("div");t.innerHTML=html;const u=new SpeechSynthesisUtterance(t.textContent.replace(/___/g," espaço ").replace(/\s+/g," "));u.lang="pt-BR";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+// confete
+function confete(){const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const ps=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,r:4+Math.random()*6,c:P(["#FF8A1F","#FFD23F","#1FA35B","#1F7AE0","#E5484D","#9B51E0"]),a:Math.random()*6}));let n=0;(function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.a+=.1;x.fillStyle=p.c;x.fillRect(p.x+Math.sin(p.a)*8,p.y,p.r,p.r*1.6);});if(++n<240)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();}
+
+// ===== banco =====
+function habsDe(disc,bim){const out=[];if(disc!=="lp")HAB.mat[bim].forEach(h=>out.push({id:"mat-"+h[0],d:"mat",code:h[1],nome:h[2],f:h[3]}));if(disc!=="mat")HAB.lp[bim].forEach(h=>out.push({id:"lp-"+h[0],d:"lp",code:h[1],nome:h[2],f:h[3]}));return out;}
+function chaveQ(q){return (q.key||"")+"|"+q.q.replace(/<[^>]+>/g,"")+"|"+(q.ans??q.items?.join(","))+"|"+(q.vis||"").length;}
+function gerar(hab,lv,bim){let q=null;for(let i=0;i<40;i++){try{q=hab.f(lv,bim);}catch(e){console.warn(hab.id,e);q=null;}if(!q)continue;const k=chaveQ(q);if(!vistas.has(k)){vistas.add(k);saveV();break;}}
+ if(!q)return null;q.hab=hab;if(q.t==="mc"){q.o=q.keep?q.o:SH(q.o);}return q;}
+function escolheHab(){const hs=S.habs;let menor=Infinity;for(const h of hs)menor=Math.min(menor,G.uso[h.id]||0);let pool=hs.filter(h=>(G.uso[h.id]||0)===menor);
+ if(G.disc==="mix"){const quer=G.proxDisc||P(["lp","mat"]);const p2=pool.filter(h=>h.d===quer);if(p2.length)pool=p2;else{const p3=hs.filter(h=>h.d===quer);if(p3.length)pool=p3;}G.proxDisc=quer==="lp"?"mat":"lp";}
+ const h=P(pool);G.uso[h.id]=(G.uso[h.id]||0)+1;return h;}
+function totalBanco(){return contaEscritas();}
+
+// ===== telas =====
+function topo(extra=""){return `<div class="top"><h1>🏗️ Construtores da Cidade</h1><span class="sp"></span>${extra}<button class="ico" id="bSom" title="Som">${somOn?"🔊":"🔈"}</button><button class="ico" id="bCasa" title="Início">🏠 Início</button></div><div class="stripe"></div>`;}
+function ligaTopo(){$("#bSom").onclick=()=>{somOn=!somOn;$("#bSom").textContent=somOn?"🔊":"🔈";};$("#bCasa").onclick=()=>{if(G&&!G.fim&&S.tela==="play"&&!S.confirmaSair){S.confirmaSair=true;$("#bCasa").textContent="Sair? Toque de novo";setTimeout(()=>{S.confirmaSair=false;const b=$("#bCasa");if(b)b.textContent="🏠 Início";},2500);return;}S.confirmaSair=false;home();};}
+function home(){S={tela:"home"};const tem=G&&!G.fim;
+ app.innerHTML=`<div class="hero"><div><p class="chip">EMEF Prof. Paulo Reglus Neves Freire · 3º ano</p><h1>Construtores da <span>Cidade</span></h1><p>As equipes respondem desafios de Língua Portuguesa e Matemática do bimestre, ganham moedas e constroem a sua cidade. Quem tiver a cidade com mais estrelas no fim vence!</p>
+ <div class="menu"><button class="btn" id="hNova">🏗️ Nova partida em equipes</button>${tem?`<button class="btn ok" id="hCont">▶️ Continuar a partida (rodada ${G.round} de ${G.rounds})</button>`:""}<button class="btn sec" id="hTreino">🎯 Treino individual (reforço)</button><button class="btn sec" id="hComo">📋 Como jogar</button></div></div>
+ <div><div class="skyline">🌳🏠🏫🏢<br>🏥⛲🏛️🏟️🎡</div><div class="road"></div></div></div>`;
+ $("#hNova").onclick=()=>setup("eq");$("#hTreino").onclick=()=>setup("tr");$("#hComo").onclick=como;if(tem)$("#hCont").onclick=()=>{S.habs=habsDe(G.disc,G.bim).filter(h=>G.habs.includes(h.id));jogar();};}
+function como(){S={tela:"como"};app.innerHTML=topo()+`<div class="panel help"><h2>Como jogar</h2><ol>
+<li><b>Monte as equipes</b> (2 a 4), escolha o <b>bimestre</b>, a disciplina (LP, Matemática ou as duas) e, se quiser, só algumas habilidades.</li>
+<li>Na sua vez, a equipe escolhe a ferramenta: <b>🧱 Tijolo</b> (fácil, 1 moeda), <b>🪵 Viga</b> (média, 2 moedas) ou <b>🏗️ Guindaste</b> (difícil, 3 moedas).</li>
+<li>Acertou? Ganha as moedas. Errou? Outra equipe pode <b>roubar a obra</b> e ganhar metade das moedas.</li>
+<li>Depois de responder, a equipe pode <b>construir</b>: cada construção vale estrelas ⭐ (o mesmo que custou). Moedas guardadas não valem estrelas no fim!</li>
+<li><b>Bônus:</b> 3 acertos seguidos = +1 moeda. Bairro completo (Moradia + Serviço + Lazer) = +3 ⭐. Cidade completa (as 6 categorias) = +5 ⭐.</li>
+<li>No fim de cada rodada sai uma notícia do <b>Jornal da Cidade</b>, que pode mudar o jogo.</li>
+<li>Toque em 🔊 na pergunta para ouvir o enunciado. As perguntas não se repetem: o jogo guarda as que já saíram neste computador.</li></ol>
+<p>O banco mistura perguntas escritas (textos, gêneros, ortografia, gramática) com perguntas montadas na hora (números, contas, problemas, relógio, dinheiro, gráficos, mapas e figuras), por isso cada partida é diferente.</p><button class="btn" id="cV">Voltar</button></div>`;ligaTopo();$("#cV").onclick=home;}
+function setup(modo){S={tela:"setup",modo,bim:(G&&G.bim)||1,disc:"mix",nt:3,rounds:8,timer:0,nq:10,names:TEAM_N.slice(),sel:null};desenhaSetup();}
+function desenhaSetup(){const hs=habsDe(S.disc,S.bim);if(!S.sel||S.sel.bim!==S.bim||S.sel.disc!==S.disc)S.sel={bim:S.bim,disc:S.disc,ids:hs.map(h=>h.id)};
+ const segB=(id,arr,cur)=>`<div class="seg" id="${id}">${arr.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
+ app.innerHTML=topo()+`<div class="panel"><h2>${S.modo==="eq"?"Nova partida em equipes":"Treino individual"}</h2><div class="grid2" style="margin-top:14px"><div>
+ <p class="lbl">Bimestre</p>${segB("sB",[[1,"1º bimestre"],[2,"2º bimestre"],[3,"3º bimestre"],[4,"4º bimestre"]],S.bim)}
+ <p class="lbl" style="margin-top:14px">Disciplina</p>${segB("sD",[["mix","LP + Matemática"],["lp","Língua Portuguesa"],["mat","Matemática"]],S.disc)}
+ ${S.modo==="eq"?`<p class="lbl" style="margin-top:14px">Rodadas</p>${segB("sR",[[5,"5"],[8,"8"],[10,"10"],[12,"12"]],S.rounds)}
+ <p class="lbl" style="margin-top:14px">Tempo para responder</p>${segB("sT",[[0,"Sem tempo"],[45,"45 s"],[60,"60 s"],[90,"90 s"]],S.timer)}`:`<p class="lbl" style="margin-top:14px">Quantas perguntas</p>${segB("sQ",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]],S.nq)}<p class="lbl" style="margin-top:14px">Nível</p>${segB("sL",[[1,"🧱 Fácil"],[2,"🪵 Médio"],[3,"🏗️ Difícil"],[0,"Misturado"]],S.lv??0)}`}
+ </div><div>${S.modo==="eq"?`<p class="lbl">Equipes</p>${segB("sN",[[2,"2"],[3,"3"],[4,"4"]],S.nt)}<div class="teams" style="margin-top:10px">${Array.from({length:S.nt},(_,i)=>`<div class="teamrow"><span class="sw" style="background:${TEAM_C[i]}"></span><input data-i="${i}" value="${esc(S.names[i])}" maxlength="22" aria-label="Nome da equipe ${i+1}"></div>`).join("")}</div>`:`<p class="lbl">Nome (opcional)</p><div class="teamrow"><input id="trNome" value="${esc(S.nome||"")}" maxlength="30" placeholder="Nome do aluno"></div>`}</div></div>
+ <p class="lbl" style="margin-top:16px">Habilidades (${S.sel.ids.length} de ${hs.length}) <button class="ico" id="sTodas" style="font-size:15px">Marcar todas</button> <button class="ico" id="sNenh" style="font-size:15px">Desmarcar</button></p>
+ <div class="habs">${hs.map(h=>`<label><input type="checkbox" data-id="${h.id}" ${S.sel.ids.includes(h.id)?"checked":""}><span>${h.d==="lp"?"📖":"🔢"} ${esc(h.nome)}<small>${h.code}</small></span></label>`).join("")}</div>
+ <div class="row"><button class="btn" id="sGo" ${S.sel.ids.length?"":"disabled"}>${S.modo==="eq"?"Começar a construir! 🏗️":"Começar o treino 🎯"}</button><button class="btn sec" id="sV">Voltar</button></div></div>`;
+ ligaTopo();
+ const seg=(id,k,num=true)=>{const el=$("#"+id);if(!el)return;el.onclick=e=>{const b=e.target.closest("button");if(!b)return;lerNomes();S[k]=num?+b.dataset.v:b.dataset.v;desenhaSetup();};};
+ seg("sB","bim");seg("sD","disc",false);seg("sR","rounds");seg("sT","timer");seg("sN","nt");seg("sQ","nq");seg("sL","lv");
+ app.querySelectorAll(".habs input").forEach(i=>i.onchange=()=>{const id=i.dataset.id;S.sel.ids=i.checked?uniq(S.sel.ids.concat(id)):S.sel.ids.filter(x=>x!==id);lerNomes();desenhaSetup();});
+ $("#sTodas").onclick=()=>{lerNomes();S.sel.ids=hs.map(h=>h.id);desenhaSetup();};$("#sNenh").onclick=()=>{lerNomes();S.sel.ids=[];desenhaSetup();};
+ $("#sV").onclick=home;$("#sGo").onclick=()=>{lerNomes();S.modo==="eq"?novaPartida():novoTreino();};}
+function lerNomes(){app.querySelectorAll(".teamrow input[data-i]").forEach(i=>S.names[+i.dataset.i]=i.value.trim()||TEAM_N[+i.dataset.i]);const n=$("#trNome");if(n)S.nome=n.value.trim();}
+function novaPartida(){G={v:1,bim:S.bim,disc:S.disc,habs:S.sel.ids.slice(),rounds:S.rounds,timer:S.timer,round:1,turn:0,uso:{},fim:false,ef:{},
+ teams:Array.from({length:S.nt},(_,i)=>({n:S.names[i],c:TEAM_C[i],coins:0,bld:[],bon:[],streak:0,ac:0,er:0}))};S.habs=habsDe(G.disc,G.bim).filter(h=>G.habs.includes(h.id));save();jogar();}
+
+// ===== partida =====
+const estrelas=t=>t.bld.reduce((s,k)=>s+BK[k].c,0)+(t.bon.includes("bairro")?3:0)+(t.bon.includes("cidade")?5:0);
+function cidadesHTML(){return '<div class="cities">'+G.teams.map((t,i)=>`<div class="city ${i===G.turn&&S.fase!=="evento"?"on":""}" style="--c:${t.c}"><h3>${esc(t.n)}</h3><div class="st"><span>🪙 ${t.coins}</span><span>⭐ ${estrelas(t)}</span><span title="sequência de acertos">${t.streak?"🔥".repeat(Math.min(t.streak,3)):""}</span></div><div class="bl">${t.bld.length?t.bld.map((k,j)=>`<span class="${S.novo===i+"-"+j?"new":""}" title="${BK[k].n}">${BK[k].e}</span>`).join(""):'<span class="vz">terreno vazio</span>'}</div>${t.bon.length?`<div class="bon">${t.bon.includes("bairro")?"🏘️ Bairro completo +3⭐ ":""}${t.bon.includes("cidade")?"🌆 Cidade completa +5⭐":""}</div>`:""}</div>`).join("")+"</div>";}
+function jogar(){S.tela="play";S.fase=S.fase&&S.fase!=="home"?S.fase:"tool";if(!S.habs)S.habs=habsDe(G.disc,G.bim).filter(h=>G.habs.includes(h.id));desenha();}
+function desenha(){const t=G.teams[G.turn];const tag=`<span class="chip">${G.bim}º bimestre · ${G.disc==="mix"?"LP + Mat":G.disc==="lp"?"Língua Portuguesa":"Matemática"}</span><span class="chip">Rodada ${G.round} de ${G.rounds}</span>`;
+ app.innerHTML=topo(tag)+`<div class="play"><div class="panel stage" id="stage"></div><aside>${cidadesHTML()}</aside></div>`;ligaTopo();
+ ({tool:faseTool,q:faseQ,shop:faseShop,evento:faseEvento,flash:faseFlash})[S.fase]();}
+function cab(t){return `<div class="turn"><span class="dot" style="--c:${t.c}"></span>Vez da <span style="color:${t.c}">${esc(t.n)}</span></div>`;}
+function faseTool(){const t=G.teams[G.turn],st=$("#stage");const ef=G.ef;
+ const tools=ef.guindaste?TOOLS.filter(x=>x.k===3):TOOLS;
+ st.innerHTML=cab(t)+`${ef.extra?'<p class="chip" style="margin-top:8px">☔ Chuva de ideias: acertos valem +1 moeda nesta rodada</p>':""}${ef.desconto?'<p class="chip" style="margin-top:8px">🏷️ Promoção: construções custam 1 moeda a menos nesta rodada</p>':""}${ef.guindaste?'<p class="chip" style="margin-top:8px">🏗️ Desafio do Guindaste: só perguntas difíceis, valendo 4</p>':""}
+ <p style="font-size:22px;margin:12px 0 0">Escolha a ferramenta da obra:</p><div class="tools">${tools.map(x=>`<button class="tool" data-k="${x.k}"><span class="e">${x.e}</span><b>${x.n}</b><span>${x.d}</span><span class="v">+${ef.guindaste?4:x.v} 🪙</span></button>`).join("")}</div>
+ <div class="row" style="margin-top:auto;padding-top:18px">${t.coins>=1?`<button class="btn sec" id="tShop">🏪 Construir sem responder (${t.coins} 🪙)</button>`:""}</div>`;
+ st.querySelectorAll(".tool").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.lv=k;S.val=ef.guindaste?4:TOOLS[k-1].v;S.hab=escolheHab();S.q=gerar(S.hab,k,G.bim);S.resp=G.turn;S.roubo=false;S.feito=false;S.fase="q";save();desenha();});
+ const sh=$("#tShop");if(sh)sh.onclick=()=>{S.fase="shop";desenha();};}
+// ---- pergunta ----
+function htmlPergunta(q){return `<div class="qhead"><span class="chip">${q.hab.d==="lp"?"📖 Língua Portuguesa":"🔢 Matemática"}</span><span class="chip">${esc(q.hab.nome)} · ${q.hab.code}</span><button class="ico" id="qFala" title="Ouvir">🔊 Ouvir</button></div><div class="qtext ${q.small?"small":""}">${q.q}</div>${q.vis?`<div class="visbox">${q.vis}</div>`:""}`;}
+function faseQ(){const q=S.q,st=$("#stage"),t=G.teams[S.resp];if(!q){st.innerHTML="<p>Não foi possível gerar uma pergunta. Escolha outra ferramenta.</p>";S.fase="tool";setTimeout(desenha,1200);return;}
+ st.innerHTML=`${S.roubo?`<div class="turn">🦝 Roubo da obra: <span style="color:${t.c}">${esc(t.n)}</span> tenta!</div>`:cab(t)}${G.timer&&!S.feito?'<div class="timer"><i id="tBar" style="width:100%"></i></div>':""}`+htmlPergunta(q)+'<div id="ans"></div><div id="fb"></div>';
+ $("#qFala").onclick=()=>falar(q.q);montaResposta(q,$("#ans"),ok=>resolve(ok));if(G.timer&&!S.feito)iniciaTimer();}
+function montaResposta(q,box,cb){
+ if(q.t==="mc"){const L="ABCDE";box.innerHTML='<div class="opts">'+q.o.map((o,i)=>`<button class="opt ${S.tirada&&S.tirada.includes(o)?"out":""}" data-o="${esc(o)}" ${S.tirada&&S.tirada.includes(o)?"disabled":""}><span class="k">${L[i]}</span><span>${o}</span></button>`).join("")+"</div>";
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const v=b.dataset.o;const ok=v===String(q.ans);box.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add(ok?"ok":"no");S.ultima=v;cb(ok);});}
+ if(q.t==="num"){let v="";box.innerHTML=`<div class="numbox"><div><div class="disp" id="nD">&nbsp;</div>${q.unit?`<p class="help" style="margin:6px 0 0">Responda em ${q.unit}.</p>`:""}</div><div class="pad">${[7,8,9,4,5,6,1,2,3].map(n=>`<button data-n="${n}">${n}</button>`).join("")}<button data-n="del">⌫</button><button data-n="0">0</button><button data-n="ok" class="go">OK</button></div></div>`;
+  const D=$("#nD");const upd=()=>D.innerHTML=v?fmt(+v):"&nbsp;";const fim=()=>{if(!v)return;box.querySelectorAll(".pad button").forEach(x=>x.disabled=true);document.onkeydown=null;const ok=+v===+q.ans;D.style.borderColor=ok?"var(--ok)":"var(--no)";S.ultima=v;cb(ok);};
+  box.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(n==="del")v=v.slice(0,-1);else if(n==="ok")return fim();else if(v.length<6)v=(v==="0"?"":v)+n;upd();});
+  document.onkeydown=e=>{if(/^\d$/.test(e.key)&&v.length<6){v=(v==="0"?"":v)+e.key;upd();}else if(e.key==="Backspace"){v=v.slice(0,-1);upd();}else if(e.key==="Enter")fim();};}
+ if(q.t==="ord"){const its=SH(q.items.map((x,i)=>({x,i})));let esc2=[];const draw=()=>{box.innerHTML=`<div class="ordarea"><div class="ordrow ans">${esc2.length?esc2.map(o=>`<button disabled>${o.x}</button>`).join(""):'<span class="help">Toque na ordem certa…</span>'}</div><div class="ordrow">${its.filter(o=>!esc2.includes(o)).map(o=>`<button data-i="${o.i}">${o.x}</button>`).join("")}</div><div class="row"><button class="btn sec" id="oDes" ${esc2.length?"":"disabled"}>↩️ Desfazer</button></div></div>`;
+   box.querySelectorAll(".ordrow:not(.ans) button").forEach(b=>b.onclick=()=>{esc2.push(its.find(o=>o.i===+b.dataset.i));if(esc2.length===its.length){const ok=esc2.every((o,i)=>o.x===q.items[i]);draw();box.querySelectorAll("button").forEach(x=>x.disabled=true);box.querySelector(".ordrow.ans").style.borderColor=ok?"var(--ok)":"var(--no)";S.ultima="ord";cb(ok);}else draw();});
+   const d=$("#oDes");if(d&&!d.disabled)d.onclick=()=>{esc2.pop();draw();};};draw();}}
+let TM=null;function iniciaTimer(){clearInterval(TM);let r=G.timer;const bar=$("#tBar");TM=setInterval(()=>{r--;if(bar)bar.style.width=(r/G.timer*100)+"%";if(r<=5&&r>0)sTick();if(r<=0){clearInterval(TM);if(!S.feito){app.querySelectorAll("#ans button").forEach(b=>b.disabled=true);document.onkeydown=null;S.ultima=null;resolve(false,true);}}},1000);}
+function respostaTexto(q){return q.t==="ord"?q.items.join(" → "):q.t==="num"?fmt(q.ans)+(q.unit?" "+q.unit:""):q.ans;}
+function resolve(ok,tempo){clearInterval(TM);S.feito=true;const t=G.teams[S.resp];const fb=$("#fb");document.onkeydown=null;
+ if(ok){let v=S.roubo?Math.ceil(S.val/2):S.val;if(G.ef.extra)v++;t.coins+=v;t.ac++;let bonus="";if(!S.roubo){t.streak++;if(t.streak%3===0){t.coins++;bonus=`<p>🔥 3 acertos seguidos! +1 moeda de bônus.</p>`;}}
+  sOk();fb.innerHTML=`<div class="fb ok"><h3>✅ Certo! +${v} 🪙</h3>${bonus}<p>${S.q.ex}</p></div><div class="row"><button class="btn" id="fShop">🏪 Construir</button><button class="btn sec" id="fNext">Guardar moedas e passar a vez</button></div>`;save();refreshCities();
+  $("#fShop").onclick=()=>{S.fase="shop";S.shopTeam=S.resp;desenha();};$("#fNext").onclick=proxima;return;}
+ sNo();t.er++;if(!S.roubo)t.streak=0;if(S.q.t==="mc"&&S.ultima){S.tirada=(S.tirada||[]).concat(S.ultima);}
+ const outros=G.teams.map((x,i)=>i).filter(i=>i!==G.turn&&i!==S.resp);
+ if(!S.roubo&&outros.length){fb.innerHTML=`<div class="fb no"><h3>${tempo?"⏰ O tempo acabou!":"❌ Não foi dessa vez!"}</h3><p>Outra equipe quer <b>roubar a obra</b> e ganhar ${Math.ceil(S.val/2)} 🪙?</p></div><div class="row">${outros.map(i=>`<button class="btn" style="background:${G.teams[i].c};box-shadow:0 5px 0 rgba(0,0,0,.25)" data-i="${i}">🦝 ${esc(G.teams[i].n)}</button>`).join("")}<button class="btn sec" id="fVer">Mostrar a resposta</button></div>`;
+  fb.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{S.roubo=true;S.resp=+b.dataset.i;S.feito=false;desenha();});$("#fVer").onclick=()=>mostraResp(tempo);save();refreshCities();return;}
+ mostraResp(tempo);}
+function mostraResp(tempo){const fb=$("#fb");fb.innerHTML=`<div class="fb no"><h3>${S.roubo?"❌ Ninguém acertou":tempo?"⏰ O tempo acabou!":"❌ Não foi dessa vez!"}</h3><p>Resposta: <b>${respostaTexto(S.q)}</b></p><p>${S.q.ex}</p></div><div class="row">${G.teams[G.turn].coins?`<button class="btn" id="fShop">🏪 ${esc(G.teams[G.turn].n)} quer construir</button>`:""}<button class="btn sec" id="fNext">Passar a vez</button></div>`;
+ if(S.q.t==="mc")app.querySelectorAll(".opt").forEach(b=>{if(b.dataset.o===String(S.q.ans))b.classList.add("ok");});
+ const s=$("#fShop");if(s)s.onclick=()=>{S.fase="shop";S.shopTeam=G.turn;desenha();};$("#fNext").onclick=proxima;save();refreshCities();}
+function refreshCities(){const a=app.querySelector("aside");if(a)a.innerHTML=cidadesHTML();}
+// ---- loja ----
+const preco=b=>Math.max(1,b.c-(G.ef.desconto?1:0));
+function faseShop(){const ti=S.shopTeam??G.turn,t=G.teams[ti],st=$("#stage");
+ const tem=new Set(t.bld.map(k=>BK[k].t));const falta=CATEG.filter(c=>!tem.has(c));
+ st.innerHTML=`<div class="turn"><span class="dot" style="--c:${t.c}"></span>Loja · <span style="color:${t.c}">${esc(t.n)}</span> · 🪙 ${t.coins}<span style="flex:1"></span><button class="btn ok" id="sFim">✔️ Terminar e passar a vez</button></div>
+ <p class="help" style="margin:6px 0 0">Cada construção vale estrelas ⭐ iguais ao preço normal.${falta.length?` Para a <b>cidade completa</b> (+5⭐) faltam: ${falta.join(", ")}.`:" Cidade completa!"}</p>
+ <div class="shop">${BLD.map(b=>`<button class="bld" data-k="${b.k}" ${t.coins>=preco(b)?"":"disabled"}><span class="e">${b.e}</span><b>${b.n}</b><small>${b.t} · ⭐ ${b.c}</small><span class="pr">${preco(b)} 🪙${G.ef.desconto&&preco(b)<b.c?" (promo)":""}</span></button>`).join("")}</div>`;
+ st.querySelectorAll(".bld").forEach(b=>b.onclick=()=>{const bd=BK[b.dataset.k];if(t.coins<preco(bd))return;t.coins-=preco(bd);t.bld.push(bd.k);S.novo=ti+"-"+(t.bld.length-1);sBuild();
+  const cs=new Set(t.bld.map(k=>BK[k].t));let msg="";if(!t.bon.includes("bairro")&&["Moradia","Serviço","Lazer"].every(c=>cs.has(c))){t.bon.push("bairro");msg="🏘️ Bairro completo! +3 ⭐";}
+  if(!t.bon.includes("cidade")&&CATEG.every(c=>cs.has(c))){t.bon.push("cidade");msg="🌆 Cidade completa! +5 ⭐";}
+  save();desenha();if(msg){const p=document.createElement("div");p.className="fb ok";p.innerHTML="<h3>"+msg+"</h3>";$("#stage").insertBefore(p,$("#stage").children[1]);sEvt();confete();}});
+ $("#sFim").onclick=proxima;}
+function proxima(){S.novo=null;S.tirada=null;S.shopTeam=null;S.q=null;G.turn++;
+ if(G.turn>=G.teams.length){G.turn=0;G.ef={};if(G.round>=G.rounds){G.fim=true;save();return fim();}G.round++;S.fase="evento";S.evt=sorteiaEvento();save();return desenha();}
+ S.fase="tool";save();desenha();}
+// ---- jornal da cidade ----
+const EVT=[
+ {e:"🤝",t:"Mutirão da vizinhança!",d:"Todo mundo ajudou na obra. Cada equipe ganha 1 moeda.",f:()=>G.teams.forEach(t=>t.coins++)},
+ {e:"🧱",t:"Doação de tijolos",d:"A equipe com menos estrelas ganha 2 moedas para não ficar para trás.",f:()=>{const m=Math.min(...G.teams.map(estrelas));G.teams.filter(t=>estrelas(t)===m).forEach(t=>t.coins+=2);}},
+ {e:"🏷️",t:"Promoção na loja de materiais",d:"Nesta rodada, toda construção custa 1 moeda a menos!",f:()=>G.ef.desconto=true},
+ {e:"☔",t:"Chuva de ideias",d:"Nesta rodada, cada acerto vale 1 moeda a mais.",f:()=>G.ef.extra=true},
+ {e:"🏗️",t:"Desafio do Guindaste",d:"Nesta rodada só há perguntas difíceis, e cada uma vale 4 moedas!",f:()=>G.ef.guindaste=true},
+ {e:"⚡",t:"Pergunta relâmpago!",d:"Todas as equipes pensam juntas. Quem acertar primeiro ganha 2 moedas.",flash:true},
+ {e:"🎉",t:"Festa na praça",d:"Cada equipe que tem praça, parque ou estádio ganha 2 moedas.",f:()=>G.teams.forEach(t=>{if(t.bld.some(k=>BK[k].t==="Lazer"))t.coins+=2;})},
+ {e:"🏫",t:"Escola nota 10",d:"Cada equipe com escola ou biblioteca ganha 2 moedas.",f:()=>G.teams.forEach(t=>{if(t.bld.some(k=>k==="esc"||k==="bib"))t.coins+=2;})},
+ {e:"🌳",t:"Dia da árvore",d:"Cada árvore da cidade rende 1 moeda.",f:()=>G.teams.forEach(t=>t.coins+=t.bld.filter(k=>k==="arv").length)},
+ {e:"🎩",t:"Visita da prefeita",d:"A equipe com mais tipos diferentes de construção ganha 2 moedas.",f:()=>{const tp=t=>new Set(t.bld).size;const m=Math.max(...G.teams.map(tp));if(m>0)G.teams.filter(t=>tp(t)===m).forEach(t=>t.coins+=2);}},
+ {e:"☀️",t:"Dia tranquilo",d:"Nada de diferente aconteceu. A cidade segue crescendo!",f:()=>{}},
+ {e:"🛒",t:"Feira no mercadinho",d:"Cada equipe com mercadinho ganha 2 moedas.",f:()=>G.teams.forEach(t=>{if(t.bld.includes("merc"))t.coins+=2;})}];
+function sorteiaEvento(){G.evUsados=G.evUsados||[];let pool=EVT.map((e,i)=>i).filter(i=>!G.evUsados.includes(i));if(!pool.length){G.evUsados=[];pool=EVT.map((e,i)=>i);}const i=P(pool);G.evUsados.push(i);return i;}
+function faseEvento(){const ev=EVT[S.evt],st=$("#stage");sEvt();st.innerHTML=`<div class="evt"><div class="paper"><div style="display:flex;gap:16px;align-items:center"><span class="e" style="font-size:90px">${ev.e}</span><div><h2>${ev.t}</h2><p style="margin:0;font-size:24px">${ev.d}</p></div></div></div><div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="eOk">${ev.flash?"⚡ Ver a pergunta":"Começar a rodada "+G.round}</button></div></div>`;
+ $("#eOk").onclick=()=>{if(ev.flash){S.fase="flash";S.hab=escolheHab();S.q=gerar(S.hab,1,G.bim);desenha();return;}ev.f();save();S.fase="tool";desenha();};}
+function faseFlash(){const q=S.q,st=$("#stage");st.innerHTML=`<div class="turn">⚡ Pergunta relâmpago — todas as equipes!</div>`+htmlPergunta(q)+`<div id="ans"></div><div id="fb"><div class="row"><button class="btn sec" id="flV">Mostrar a resposta</button></div></div>`;$("#qFala").onclick=()=>falar(q.q);
+ const box=$("#ans");if(q.t==="mc")box.innerHTML='<div class="opts">'+q.o.map((o,i)=>`<div class="opt"><span class="k">${"ABCDE"[i]}</span><span>${o}</span></div>`).join("")+"</div>";
+ $("#flV").onclick=()=>{if(q.t==="mc")box.querySelectorAll(".opt").forEach((b,i)=>{if(q.o[i]===String(q.ans))b.classList.add("ok");});$("#fb").innerHTML=`<div class="fb ok"><h3>Resposta: ${respostaTexto(q)}</h3><p>${q.ex}</p><p>Quem acertou primeiro?</p></div><div class="row">${G.teams.map((t,i)=>`<button class="btn" style="background:${t.c};box-shadow:0 5px 0 rgba(0,0,0,.25)" data-i="${i}">+2 🪙 ${esc(t.n)}</button>`).join("")}<button class="btn sec" id="flN">Ninguém</button></div>`;
+  $("#fb").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{G.teams[+b.dataset.i].coins+=2;sOk();save();S.fase="tool";desenha();});$("#flN").onclick=()=>{S.fase="tool";desenha();};};}
+// ---- fim ----
+function fim(){S.tela="fim";const r=G.teams.map((t,i)=>({t,i,s:estrelas(t)})).sort((a,b)=>b.s-a.s||b.t.coins-a.t.coins);const md=["🥇","🥈","🥉","🏅"];
+ app.innerHTML=topo()+`<div class="panel"><h2 style="font-size:52px;text-align:center">🎉 As cidades estão prontas!</h2><p style="text-align:center;font-size:24px;margin:6px 0 0">Vencedora: <b style="color:${r[0].t.c}">${esc(r[0].t.n)}</b> com ${r[0].s} estrelas!</p>
+ <div class="rank">${r.map((x,k)=>`<div class="rk" style="--c:${x.t.c}"><span class="pos">${md[k]}</span><div><h3>${esc(x.t.n)}</h3><div class="bl">${x.t.bld.map(b=>BK[b].e).join("")||"🌱"}</div><p class="help" style="margin:4px 0 0">${x.t.ac} acertos · ${x.t.bld.length} construções${x.t.bon.length?" · "+x.t.bon.map(b=>b==="bairro"?"bairro completo":"cidade completa").join(" e "):""}</p></div><span class="pts">⭐ ${x.s}</span></div>`).join("")}</div>
+ <div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="fNova">Nova partida</button><button class="btn sec" id="fCert">🖨️ Imprimir certificados</button></div></div>`;ligaTopo();confete();sEvt();
+ $("#fNova").onclick=()=>setup("eq");$("#fCert").onclick=()=>{$("#certs").innerHTML=r.map((x,k)=>`<div class="cert"><div class="e">🏗️${md[k]}</div><h1>Certificado de Construtores</h1><p>A <b>${esc(x.t.n)}</b> construiu uma cidade com <b>${x.s} estrelas</b><br>respondendo desafios de ${G.disc==="mix"?"Língua Portuguesa e Matemática":G.disc==="lp"?"Língua Portuguesa":"Matemática"} do ${G.bim}º bimestre.</p><p style="font-size:60px">${x.t.bld.map(b=>BK[b].e).join("")}</p><p>3º ano · EMEF Prof. Paulo Reglus Neves Freire · ${new Date().toLocaleDateString("pt-BR")}</p></div>`).join("");$("#certs").hidden=false;setTimeout(()=>{window.print();},200);};}
+// ===== treino =====
+function novoTreino(){S.tr={n:0,ok:0,hab:{},lista:habsDe(S.disc,S.bim).filter(h=>S.sel.ids.includes(h.id))};S.habs=S.tr.lista;G=G||null;treinoQ();}
+const GT={uso:{},disc:"mix"};
+function treinoQ(){const tr=S.tr;if(tr.n>=S.nq)return treinoFim();const save_=G;G=Object.assign(GT,{disc:S.disc});S.hab=escolheHab();G=save_;const lv=S.lv||R(1,3);S.q=gerar(S.hab,lv,S.bim);S.feito=false;S.tirada=null;tr.n++;
+ app.innerHTML=topo(`<span class="chip">${S.nome?esc(S.nome)+" · ":""}Pergunta ${tr.n} de ${S.nq}</span><span class="chip">✅ ${tr.ok}</span>`)+`<div class="panel stage">${htmlPergunta(S.q)}<div id="ans"></div><div id="fb"></div></div>`;ligaTopo();$("#qFala").onclick=()=>falar(S.q.q);
+ montaResposta(S.q,$("#ans"),ok=>{const h=S.hab.nome;tr.hab[h]=tr.hab[h]||[0,0];tr.hab[h][1]++;if(ok){tr.ok++;tr.hab[h][0]++;sOk();}else sNo();if(S.q.t==="mc")app.querySelectorAll(".opt").forEach(b=>{if(b.dataset.o===String(S.q.ans))b.classList.add("ok");});
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"✅ Muito bem!":"❌ Quase!"}</h3>${ok?"":`<p>Resposta: <b>${respostaTexto(S.q)}</b></p>`}<p>${S.q.ex}</p></div><div class="row"><button class="btn" id="tN">${tr.n>=S.nq?"Ver resultado":"Próxima ➜"}</button></div>`;$("#tN").onclick=treinoQ;$("#tN").focus();});}
+function treinoFim(){const tr=S.tr;const pct=Math.round(tr.ok/S.nq*100);app.innerHTML=topo()+`<div class="panel"><h2 style="font-size:48px">${pct>=80?"🏆":pct>=50?"👏":"💪"} ${S.nome?esc(S.nome)+", você":"Você"} acertou ${tr.ok} de ${S.nq}!</h2><p class="help">${pct>=80?"Excelente! Pode tentar um nível mais difícil.":pct>=50?"Bom trabalho! Vale treinar de novo as habilidades com mais erros.":"Continue treinando: cada tentativa ajuda a aprender."}</p>
+ <table class="tb" style="margin-top:12px;font-size:19px"><tr><th>Habilidade</th><th>Acertos</th></tr>${Object.entries(tr.hab).map(([h,[a,t]])=>`<tr><td style="text-align:left">${esc(h)}</td><td>${a} de ${t}</td></tr>`).join("")}</table>
+ <div class="row"><button class="btn" id="tDe">Treinar de novo</button><button class="btn sec" id="tH">Início</button></div></div>`;ligaTopo();if(pct>=80)confete();$("#tDe").onclick=()=>{novoTreino();};$("#tH").onclick=home;}
+home();
+
+</script>
+</body>
+</html>
