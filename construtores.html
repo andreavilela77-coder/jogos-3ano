@@ -14,7 +14,7 @@
 :root{color-scheme:light;--sky:#BFE6FF;--sky2:#E8F6FF;--ink:#1F2A44;--soft:#52607E;--card:#fff;--line:#C9D7EA;--cone:#FF8A1F;--cone2:#FFB255;--hat:#FFD23F;--ok:#1FA35B;--no:#D7263D;--asph:#3A4256;
  --disp:"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;--body:"Nunito","Verdana",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{min-height:100vh;color:var(--ink);font:800 19px/1.4 var(--body);background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 70%,#FFF7E6 100%);padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body{min-height:100vh;color:var(--ink);font:800 19px/1.4 var(--body);background:radial-gradient(circle at 92% 6%,#FFE45C 0 46px,rgba(255,228,92,.35) 47px 80px,transparent 81px),radial-gradient(ellipse 120px 40px at 12% 14%,#fff 60%,transparent 62%),radial-gradient(ellipse 160px 46px at 60% 9%,rgba(255,255,255,.9) 60%,transparent 62%),linear-gradient(180deg,#7FD0FF 0,#BDE8FF 45%,#E6FFF0 80%,#C8F2B4 100%);background-attachment:fixed;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sky);z-index:10}
 .wrap{max-width:1400px;margin:0 auto}
 h1,h2,h3{font-family:var(--disp);line-height:1.05;margin:0;text-wrap:balance}
@@ -24,17 +24,17 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .btn.sec{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
 .btn.ok{background:var(--ok);box-shadow:0 5px 0 #137A42}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.stripe{height:14px;border-radius:7px;background:repeating-linear-gradient(-45deg,var(--hat) 0 18px,var(--ink) 18px 36px);margin:10px 0 16px}
-.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px}
+.stripe{height:14px;border-radius:7px;background:repeating-linear-gradient(-45deg,var(--hat) 0 18px,var(--ink) 18px 36px);margin:10px 0 16px;border:2px solid var(--ink)}
+.panel{background:var(--card);border:4px solid var(--ink);border-radius:24px;padding:20px;box-shadow:0 8px 0 rgba(31,42,68,.18)}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:clamp(28px,3.4vw,46px)}
+.top h1{font-size:clamp(28px,3.4vw,46px);color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
 .top .sp{flex:1}
 .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:16px}
 .ico{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:18px}
 /* home */
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
-.hero h1{font-size:clamp(46px,7vw,92px);color:var(--ink)}
-.hero h1 span{color:var(--cone)}
+.hero h1{font-size:clamp(46px,7vw,92px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.hero h1 span{color:var(--hat)}
 .hero p{font-size:21px;color:var(--soft);max-width:52ch}
 .menu{display:flex;flex-direction:column;gap:14px}
 .menu .btn{font-size:26px;padding:16px}
@@ -45,7 +45,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .lbl{font-family:var(--disp);font-size:24px;margin:0 0 8px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{background:#fff;border:3px solid var(--line);padding:10px 18px;font-size:19px}
-.seg button[aria-pressed=true]{background:var(--hat);border-color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--hat);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.seg button:nth-child(4n+1)[aria-pressed=false]{background:#FFE9E6}.seg button:nth-child(4n+2)[aria-pressed=false]{background:#E3F1FF}.seg button:nth-child(4n+3)[aria-pressed=false]{background:#E3F8E9}.seg button:nth-child(4n+4)[aria-pressed=false]{background:#F1E4FF}
 .teams{display:grid;gap:10px}
 .teamrow{display:flex;gap:10px;align-items:center}
 .teamrow input{flex:1;font:inherit;font-size:20px;padding:10px 14px;border:3px solid var(--line);border-radius:14px}
@@ -58,18 +59,23 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .play{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
 .stage{min-height:560px;display:flex;flex-direction:column}
 .cities{display:grid;gap:12px}
-.city{background:#fff;border:3px solid var(--line);border-left:12px solid var(--c);border-radius:18px;padding:10px 12px}
-.city.on{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.city{background:color-mix(in srgb,var(--c) 13%,#fff);border:3px solid color-mix(in srgb,var(--c) 45%,#fff);border-left:12px solid var(--c);border-radius:18px;padding:8px 12px}
+.ch{display:flex;align-items:center;gap:6px}.ch h3{flex:1}.ver{background:#fff;border:2px solid var(--c);border-radius:10px;padding:2px 8px;font-size:18px}
+.verall{font-size:18px;padding:8px 14px}
+.cities.n5 .city{padding:5px 10px}.cities.n5 .city h3{font-size:20px}.cities.n5 .city .bl{font-size:26px;min-height:32px}.cities.n5 .city .st{font-size:17px;margin:0 0 2px}.cities.n4 .city .bl{font-size:30px}.cities.n5{gap:8px}
+.city.on{border-color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.02)}
 .city h3{font-size:24px;display:flex;gap:8px;align-items:center}
 .city .st{display:flex;gap:12px;font-size:20px;margin:2px 0 6px}
-.city .bl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;min-height:44px;font-size:34px;line-height:1;border-bottom:8px solid var(--asph);padding-bottom:2px}
+.city .bl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;min-height:44px;font-size:34px;line-height:1;border-bottom:8px solid var(--asph);padding-bottom:2px;background:linear-gradient(180deg,transparent 60%,#A8E08F 60%);border-radius:6px 6px 0 0}
+.gi{position:relative;display:inline-block;margin-right:4px}.gi sub{position:absolute;right:-6px;bottom:-2px;font-size:13px;font-family:var(--body);background:var(--ink);color:#fff;border-radius:999px;padding:0 5px;line-height:1.3}.gi sup{position:absolute;left:-4px;top:-6px;font-size:13px}
 .city .bl .vz{font-size:15px;color:var(--soft);align-self:center}
 .city .bon{font-size:14px;color:var(--soft)}
 .turn{font-size:28px;font-family:var(--disp);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .turn .dot{width:26px;height:26px;border-radius:8px;background:var(--c);border:3px solid var(--ink)}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
-.tool{background:#fff;border:4px solid var(--line);border-radius:22px;padding:18px 12px;text-align:center;box-shadow:0 6px 0 var(--line)}
-.tool:hover,.tool:focus-visible{border-color:var(--cone);outline:none;transform:translateY(-2px)}
+.tool{background:var(--tb,#fff);border:4px solid var(--td,var(--line));border-radius:22px;padding:18px 12px;text-align:center;box-shadow:0 6px 0 var(--td,var(--line))}
+.tools.t4{grid-template-columns:repeat(4,1fr)}.tools.t4 .tool .e{font-size:58px}.tools.t4 .tool b{font-size:26px}
+.tool:hover,.tool:focus-visible{outline:none;transform:translateY(-3px) rotate(-1deg);filter:brightness(1.04)}
 .tool .e{font-size:70px;line-height:1}
 .tool b{display:block;font-family:var(--disp);font-size:30px}
 .tool span{display:block;color:var(--soft);font-size:17px}
@@ -81,18 +87,21 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .visbox{display:flex;justify-content:center;margin:6px 0 14px}
 .vis{max-width:100%;height:auto}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opt{background:#fff;border:4px solid var(--line);padding:14px 16px;font-size:clamp(20px,1.9vw,27px);text-align:left;display:flex;gap:12px;align-items:center;box-shadow:0 5px 0 var(--line);border-radius:18px}
+.opt{background:var(--ob,#fff);border:4px solid var(--oc,var(--line));padding:14px 16px;font-size:clamp(20px,1.9vw,27px);text-align:left;display:flex;gap:12px;align-items:center;box-shadow:0 5px 0 var(--oc,var(--line));border-radius:18px}
+.opts .opt:nth-child(1){--ob:#FFE6E3;--oc:#E5484D}.opts .opt:nth-child(2){--ob:#E1EEFF;--oc:#1F7AE0}.opts .opt:nth-child(3){--ob:#FFF4CC;--oc:#E2A400}.opts .opt:nth-child(4){--ob:#DFF6E7;--oc:#1FA35B}.opts .opt:nth-child(5){--ob:#F1E4FF;--oc:#9B51E0}
+.opts .opt:nth-child(1) .k{background:#E5484D;color:#fff}.opts .opt:nth-child(2) .k{background:#1F7AE0;color:#fff}.opts .opt:nth-child(3) .k{background:#E2A400;color:#fff}.opts .opt:nth-child(4) .k{background:#1FA35B;color:#fff}.opts .opt:nth-child(5) .k{background:#9B51E0;color:#fff}
 .opt .k{flex:none;width:40px;height:40px;border-radius:12px;background:var(--hat);display:grid;place-items:center;font-family:var(--disp)}
-.opt:hover:not(:disabled){border-color:var(--cone)}
-.opt.ok{background:#D7F5E3;border-color:var(--ok)}
-.opt.no{background:#FCE0E3;border-color:var(--no)}
+.opt:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.03)}
+.opt.ok{background:#B9F0CF!important;border-color:var(--ok)!important;box-shadow:0 5px 0 var(--ok)!important}
+.opt.no{background:#FFC7CE!important;border-color:var(--no)!important}
 .opt:disabled{cursor:default}
 .opt.out{opacity:.35;text-decoration:line-through}
 .numbox{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .disp{min-width:220px;font-family:var(--disp);font-size:56px;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:4px 18px;text-align:right;min-height:84px}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px}
-.pad button{height:62px;background:#fff;border:3px solid var(--line);font-family:var(--disp);font-size:30px;box-shadow:0 4px 0 var(--line)}
-.pad .go{background:var(--ok);color:#fff;border-color:#137A42}
+.pad button{height:62px;background:#fff;border:3px solid #7FB3E0;font-family:var(--disp);font-size:30px;box-shadow:0 4px 0 var(--line)}
+.pad button:nth-child(-n+3){background:#FFE6E3;border-color:#F3A19B}.pad button:nth-child(n+4):nth-child(-n+6){background:#FFF4CC;border-color:#EBC75A}.pad button:nth-child(n+7):nth-child(-n+9){background:#DFF6E7;border-color:#8ED3A8}
+.pad .go{background:var(--ok)!important;color:#fff;border-color:#137A42!important}
 .ordarea{display:flex;flex-direction:column;gap:12px}
 .ordrow{display:flex;flex-wrap:wrap;gap:10px;min-height:66px;padding:8px;border:3px dashed var(--line);border-radius:16px;background:#fff}
 .ordrow button{background:#FFF3C4;border:3px solid var(--hat);padding:10px 16px;font-size:24px;font-family:var(--disp)}
@@ -105,7 +114,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .timer{height:12px;border-radius:6px;background:#E6EDF6;overflow:hidden;margin:6px 0 10px}
 .timer i{display:block;height:100%;background:var(--cone);transition:width 1s linear}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:10px}
-.bld{background:#fff;border:3px solid var(--line);border-radius:16px;padding:6px 8px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.bld{background:var(--k,#fff);border:3px solid var(--line);border-radius:16px;padding:6px 8px;text-align:center;box-shadow:0 4px 0 var(--line)}
 .bld .e{font-size:40px;line-height:1.05}
 .bld b{display:block;font-family:var(--disp);font-size:21px}
 .bld small{display:block;color:var(--soft);font-size:14px}
@@ -116,7 +125,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .evt .e{font-size:110px;line-height:1}
 .evt h2{font-size:46px;margin:8px 0}
 .evt p{font-size:25px;max-width:40ch;margin:0 auto 14px}
-.paper{background:#FFFDF6;border:3px solid var(--ink);border-radius:8px;padding:16px 20px;max-width:780px;margin:0 auto;box-shadow:6px 6px 0 rgba(0,0,0,.12);text-align:left}
+.paper{background:linear-gradient(135deg,#FFF7D6,#FFE7F0);border:3px solid var(--ink);border-radius:8px;padding:16px 20px;max-width:780px;margin:0 auto;box-shadow:6px 6px 0 rgba(0,0,0,.12);text-align:left}
 .paper::before{content:"📰 JORNAL DA CIDADE";display:block;font-family:var(--disp);font-size:18px;border-bottom:3px double var(--ink);margin-bottom:8px}
 .txt{background:#FFFDF6;border:3px solid #E7D7B5;border-radius:14px;padding:14px 18px;font-size:21px;line-height:1.45;max-width:820px;text-align:left;font-weight:700}
 .money{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
@@ -131,11 +140,27 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .tb{border-collapse:collapse;font-size:24px;background:#fff}
 .tb th,.tb td{border:3px solid var(--ink);padding:8px 18px;text-align:center}
 .tb tr:first-child th{background:var(--hat)}
+/* visualizar cidade */
+.ov{position:fixed;inset:0;background:rgba(20,28,48,.6);z-index:30;display:grid;place-items:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top,0px))}
+.ovp{background:#fff;border:5px solid var(--c);border-radius:26px;width:min(1200px,100%);max-height:94vh;overflow:auto;padding:16px 20px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.ovh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ovh h2{font-size:34px}.ovh .sp{flex:1}
+.ovs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.cena{border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#7FD0FF,#CFF0FF 40%,#9EDB7F 40%)}
+.ceu{height:70px;position:relative}.ceu .sol{position:absolute;right:30px;top:8px;font-size:50px}.ceu .nuv{position:absolute;font-size:44px}.ceu .n1{left:12%;top:10px}.ceu .n2{left:52%;top:18px}
+.lotes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px}
+.lote{border:3px solid rgba(31,42,68,.35);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 4px;min-height:110px}
+.lote .e{font-size:64px;line-height:1}.lote small{font-size:14px;text-align:center}
+.lote.vazio{background:rgba(255,255,255,.35);border-style:dashed;justify-content:center;font-size:30px;opacity:.7}
+.rua{grid-column:1/-1;height:22px;border-radius:6px;background:var(--asph);background-image:linear-gradient(90deg,#FFD23F 0 30px,transparent 30px 60px);background-size:60px 4px;background-repeat:repeat-x;background-position:0 9px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cat{background:#F2F4F8;border-radius:999px;padding:4px 12px;font-size:17px}.cat.tem{background:var(--k)}
+/* disputa */
+.alvos{display:grid;gap:12px;margin-top:6px}.alvo{background:color-mix(in srgb,var(--c) 12%,#fff);border:3px solid var(--c);border-radius:18px;padding:10px 14px}.alvo h3{font-size:24px}
+.ab{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ab1{background:#fff;border:3px solid var(--c);border-radius:14px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 var(--c)}.ab1 span{font-size:40px;line-height:1}.ab1 small{font-size:14px}.ab1:hover{transform:translateY(-2px)}
 .saco{width:240px;min-height:150px;background:#C9A26B;border:4px solid #7A5A2E;border-radius:30px 30px 90px 90px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;padding:18px}
 .saco i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(0,0,0,.35)}
 .duo{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;font-family:var(--disp);font-size:26px;text-align:center}
 .rank{display:grid;gap:12px;margin-top:12px}
-.rk{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;background:#fff;border:3px solid var(--line);border-left:12px solid var(--c);border-radius:18px;padding:12px 16px}
+.rk{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);border:3px solid var(--line);border-left:12px solid var(--c);border-radius:18px;padding:12px 16px}
 .rk .pos{font-family:var(--disp);font-size:44px;text-align:center}
 .rk h3{font-size:30px}
 .rk .bl{font-size:38px;line-height:1.1}
@@ -148,7 +173,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;color:inherit}
 .new{animation:rise .5s}
 .flash{animation:pop .4s}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
-@media (max-width:980px){.play{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.tools{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
+@media (max-width:980px){.lotes{grid-template-columns:repeat(3,1fr)}.tools.t4{grid-template-columns:1fr 1fr}.play{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.tools{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff;padding:0}body>*:not(#certs){display:none!important}#certs{display:block!important}.cert{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;height:96vh;page-break-after:always;border:10px double #1F2A44;margin:2vh;padding:30px;font-family:var(--body)}.cert h1{font-size:54px}.cert .e{font-size:90px}.cert p{font-size:26px}}
 </style>
@@ -565,13 +590,13 @@ const $=s=>document.querySelector(s);
 const app=$("#app");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS="construtores-cidade-v1",LSV="construtores-vistas-v1";
-const TEAM_C=["#E5484D","#1F7AE0","#1FA35B","#9B51E0"],TEAM_N=["Equipe Tijolo","Equipe Telhado","Equipe Janela","Equipe Ponte"];
-const TOOLS=[{k:1,e:"🧱",n:"Tijolo",d:"Pergunta fácil",v:1},{k:2,e:"🪵",n:"Viga",d:"Pergunta média",v:2},{k:3,e:"🏗️",n:"Guindaste",d:"Pergunta difícil",v:3}];
+const TEAM_C=["#E5484D","#1F7AE0","#1FA35B","#9B51E0","#F08C00"],TEAM_N=["Equipe Tijolo","Equipe Telhado","Equipe Janela","Equipe Ponte","Equipe Torre"];
+const TOOLS=[{k:1,e:"🧱",n:"Tijolo",d:"Pergunta fácil",v:1,bg:"#FFE1DC",bd:"#E5484D"},{k:2,e:"🪵",n:"Viga",d:"Pergunta média",v:2,bg:"#FFF0C9",bd:"#E2A400"},{k:3,e:"🏗️",n:"Guindaste",d:"Pergunta difícil",v:3,bg:"#DDF0FF",bd:"#1F7AE0"}];
 const BLD=[{k:"arv",e:"🌳",n:"Árvore",c:1,t:"Natureza"},{k:"casa",e:"🏠",n:"Casa",c:2,t:"Moradia"},{k:"praca",e:"⛲",n:"Praça",c:3,t:"Lazer"},{k:"merc",e:"🏪",n:"Mercadinho",c:3,t:"Comércio"},{k:"esc",e:"🏫",n:"Escola",c:4,t:"Serviço"},{k:"bib",e:"📚",n:"Biblioteca",c:4,t:"Cultura"},{k:"pred",e:"🏢",n:"Prédio",c:4,t:"Moradia"},{k:"hosp",e:"🏥",n:"Hospital",c:5,t:"Serviço"},{k:"bomb",e:"🚒",n:"Bombeiros",c:5,t:"Serviço"},{k:"parq",e:"🎡",n:"Parque",c:5,t:"Lazer"},{k:"mus",e:"🏛️",n:"Museu",c:6,t:"Cultura"},{k:"est",e:"🏟️",n:"Estádio",c:7,t:"Lazer"}];
 const BK=Object.fromEntries(BLD.map(b=>[b.k,b]));
 const CATEG=["Natureza","Moradia","Lazer","Comércio","Serviço","Cultura"];
 let G=null,S={},vistas=new Set();
-try{G=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){}
+try{G=JSON.parse(localStorage.getItem(LS)||"null");if(G)G.teams.forEach(t=>{t.conq=t.conq||t.bld.map(()=>false);});}catch(e){}
 try{vistas=new Set(JSON.parse(localStorage.getItem(LSV)||"[]"));}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(G));}catch(e){}};
 const saveV=()=>{try{localStorage.setItem(LSV,JSON.stringify([...vistas].slice(-1500)));}catch(e){}};
@@ -608,10 +633,11 @@ function home(){S={tela:"home"};const tem=G&&!G.fim;
  <div><div class="skyline">🌳🏠🏫🏢<br>🏥⛲🏛️🏟️🎡</div><div class="road"></div></div></div>`;
  $("#hNova").onclick=()=>setup("eq");$("#hTreino").onclick=()=>setup("tr");$("#hComo").onclick=como;if(tem)$("#hCont").onclick=()=>{S.habs=habsDe(G.disc,G.bim).filter(h=>G.habs.includes(h.id));jogar();};}
 function como(){S={tela:"como"};app.innerHTML=topo()+`<div class="panel help"><h2>Como jogar</h2><ol>
-<li><b>Monte as equipes</b> (2 a 4), escolha o <b>bimestre</b>, a disciplina (LP, Matemática ou as duas) e, se quiser, só algumas habilidades.</li>
+<li><b>Monte as equipes</b> (2 a 5), escolha o <b>bimestre</b>, a disciplina (LP, Matemática ou as duas) e, se quiser, só algumas habilidades.</li>
 <li>Na sua vez, a equipe escolhe a ferramenta: <b>🧱 Tijolo</b> (fácil, 1 moeda), <b>🪵 Viga</b> (média, 2 moedas) ou <b>🏗️ Guindaste</b> (difícil, 3 moedas).</li>
 <li>Acertou? Ganha as moedas. Errou? Outra equipe pode <b>roubar a obra</b> e ganhar metade das moedas.</li>
 <li>Depois de responder, a equipe pode <b>construir</b>: cada construção vale estrelas ⭐ (o mesmo que custou). Moedas guardadas não valem estrelas no fim!</li>
+<li><b>⚔️ Disputa de terreno</b> (a partir da 2ª rodada): escolha uma construção de outra equipe e responda uma pergunta difícil. Se acertar, a equipe dona responde outra para defender. Se a defesa errar, a construção muda de cidade 🚩. Equipes com só 1 construção não podem ser atacadas.</li><li>Toque em 👀 para ver a cidade de cada equipe em tela grande.</li>
 <li><b>Bônus:</b> 3 acertos seguidos = +1 moeda. Bairro completo (Moradia + Serviço + Lazer) = +3 ⭐. Cidade completa (as 6 categorias) = +5 ⭐.</li>
 <li>No fim de cada rodada sai uma notícia do <b>Jornal da Cidade</b>, que pode mudar o jogo.</li>
 <li>Toque em 🔊 na pergunta para ouvir o enunciado. As perguntas não se repetem: o jogo guarda as que já saíram neste computador.</li></ol>
@@ -624,7 +650,7 @@ function desenhaSetup(){const hs=habsDe(S.disc,S.bim);if(!S.sel||S.sel.bim!==S.b
  <p class="lbl" style="margin-top:14px">Disciplina</p>${segB("sD",[["mix","LP + Matemática"],["lp","Língua Portuguesa"],["mat","Matemática"]],S.disc)}
  ${S.modo==="eq"?`<p class="lbl" style="margin-top:14px">Rodadas</p>${segB("sR",[[5,"5"],[8,"8"],[10,"10"],[12,"12"]],S.rounds)}
  <p class="lbl" style="margin-top:14px">Tempo para responder</p>${segB("sT",[[0,"Sem tempo"],[45,"45 s"],[60,"60 s"],[90,"90 s"]],S.timer)}`:`<p class="lbl" style="margin-top:14px">Quantas perguntas</p>${segB("sQ",[[5,"5"],[10,"10"],[15,"15"],[20,"20"]],S.nq)}<p class="lbl" style="margin-top:14px">Nível</p>${segB("sL",[[1,"🧱 Fácil"],[2,"🪵 Médio"],[3,"🏗️ Difícil"],[0,"Misturado"]],S.lv??0)}`}
- </div><div>${S.modo==="eq"?`<p class="lbl">Equipes</p>${segB("sN",[[2,"2"],[3,"3"],[4,"4"]],S.nt)}<div class="teams" style="margin-top:10px">${Array.from({length:S.nt},(_,i)=>`<div class="teamrow"><span class="sw" style="background:${TEAM_C[i]}"></span><input data-i="${i}" value="${esc(S.names[i])}" maxlength="22" aria-label="Nome da equipe ${i+1}"></div>`).join("")}</div>`:`<p class="lbl">Nome (opcional)</p><div class="teamrow"><input id="trNome" value="${esc(S.nome||"")}" maxlength="30" placeholder="Nome do aluno"></div>`}</div></div>
+ </div><div>${S.modo==="eq"?`<p class="lbl">Equipes</p>${segB("sN",[[2,"2"],[3,"3"],[4,"4"],[5,"5"]],S.nt)}<div class="teams" style="margin-top:10px">${Array.from({length:S.nt},(_,i)=>`<div class="teamrow"><span class="sw" style="background:${TEAM_C[i]}"></span><input data-i="${i}" value="${esc(S.names[i])}" maxlength="22" aria-label="Nome da equipe ${i+1}"></div>`).join("")}</div>`:`<p class="lbl">Nome (opcional)</p><div class="teamrow"><input id="trNome" value="${esc(S.nome||"")}" maxlength="30" placeholder="Nome do aluno"></div>`}</div></div>
  <p class="lbl" style="margin-top:16px">Habilidades (${S.sel.ids.length} de ${hs.length}) <button class="ico" id="sTodas" style="font-size:15px">Marcar todas</button> <button class="ico" id="sNenh" style="font-size:15px">Desmarcar</button></p>
  <div class="habs">${hs.map(h=>`<label><input type="checkbox" data-id="${h.id}" ${S.sel.ids.includes(h.id)?"checked":""}><span>${h.d==="lp"?"📖":"🔢"} ${esc(h.nome)}<small>${h.code}</small></span></label>`).join("")}</div>
  <div class="row"><button class="btn" id="sGo" ${S.sel.ids.length?"":"disabled"}>${S.modo==="eq"?"Começar a construir! 🏗️":"Começar o treino 🎯"}</button><button class="btn sec" id="sV">Voltar</button></div></div>`;
@@ -636,27 +662,58 @@ function desenhaSetup(){const hs=habsDe(S.disc,S.bim);if(!S.sel||S.sel.bim!==S.b
  $("#sV").onclick=home;$("#sGo").onclick=()=>{lerNomes();S.modo==="eq"?novaPartida():novoTreino();};}
 function lerNomes(){app.querySelectorAll(".teamrow input[data-i]").forEach(i=>S.names[+i.dataset.i]=i.value.trim()||TEAM_N[+i.dataset.i]);const n=$("#trNome");if(n)S.nome=n.value.trim();}
 function novaPartida(){G={v:1,bim:S.bim,disc:S.disc,habs:S.sel.ids.slice(),rounds:S.rounds,timer:S.timer,round:1,turn:0,uso:{},fim:false,ef:{},
- teams:Array.from({length:S.nt},(_,i)=>({n:S.names[i],c:TEAM_C[i],coins:0,bld:[],bon:[],streak:0,ac:0,er:0}))};S.habs=habsDe(G.disc,G.bim).filter(h=>G.habs.includes(h.id));save();jogar();}
+ teams:Array.from({length:S.nt},(_,i)=>({n:S.names[i],c:TEAM_C[i],coins:0,bld:[],conq:[],streak:0,ac:0,er:0}))};S.habs=habsDe(G.disc,G.bim).filter(h=>G.habs.includes(h.id));save();jogar();}
 
 // ===== partida =====
-const estrelas=t=>t.bld.reduce((s,k)=>s+BK[k].c,0)+(t.bon.includes("bairro")?3:0)+(t.bon.includes("cidade")?5:0);
-function cidadesHTML(){return '<div class="cities">'+G.teams.map((t,i)=>`<div class="city ${i===G.turn&&S.fase!=="evento"?"on":""}" style="--c:${t.c}"><h3>${esc(t.n)}</h3><div class="st"><span>🪙 ${t.coins}</span><span>⭐ ${estrelas(t)}</span><span title="sequência de acertos">${t.streak?"🔥".repeat(Math.min(t.streak,3)):""}</span></div><div class="bl">${t.bld.length?t.bld.map((k,j)=>`<span class="${S.novo===i+"-"+j?"new":""}" title="${BK[k].n}">${BK[k].e}</span>`).join(""):'<span class="vz">terreno vazio</span>'}</div>${t.bon.length?`<div class="bon">${t.bon.includes("bairro")?"🏘️ Bairro completo +3⭐ ":""}${t.bon.includes("cidade")?"🌆 Cidade completa +5⭐":""}</div>`:""}</div>`).join("")+"</div>";}
+function bon(t){const cs=new Set(t.bld.map(k=>BK[k].t));const o=[];if(["Moradia","Serviço","Lazer"].every(c=>cs.has(c)))o.push("bairro");if(CATEG.every(c=>cs.has(c)))o.push("cidade");return o;}
+const estrelas=t=>t.bld.reduce((s,k)=>s+BK[k].c,0)+(bon(t).includes("bairro")?3:0)+(bon(t).includes("cidade")?5:0);
+function cidadesHTML(){return `<div class="cities n${G.teams.length}">`+G.teams.map((t,i)=>{const b=bon(t);return `<div class="city ${i===G.turn&&S.fase!=="evento"?"on":""}" style="--c:${t.c}"><div class="ch"><h3>${esc(t.n)}</h3><button class="ver" data-v="${i}" title="Ver a cidade">👀</button></div><div class="st"><span>🪙 ${t.coins}</span><span>⭐ ${estrelas(t)}</span><span title="sequência de acertos">${t.streak?"🔥".repeat(Math.min(t.streak,3)):""}</span></div><div class="bl">${t.bld.length?grupos(t).map(gr=>`<span class="gi ${S.novo&&S.novo.startsWith(i+"-")&&gr.js.includes(+S.novo.split("-")[1])?"new":""}" title="${BK[gr.k].n}">${BK[gr.k].e}${gr.n>1?`<sub>${gr.n}</sub>`:""}${gr.c?'<sup>🚩</sup>':""}</span>`).join(""):'<span class="vz">terreno vazio</span>'}</div>${b.length?`<div class="bon">${b.includes("bairro")?"🏘️ Bairro completo +3⭐ ":""}${b.includes("cidade")?"🌆 Cidade completa +5⭐":""}</div>`:""}</div>`;}).join("")+`<button class="btn sec verall" id="verTodas">👀 Ver as cidades</button></div>`;}
+function grupos(t){const o=[];t.bld.forEach((k,j)=>{let gr=o.find(x=>x.k===k);if(!gr){gr={k,n:0,js:[],c:false};o.push(gr);}gr.n++;gr.js.push(j);if(t.conq[j])gr.c=true;});return o;}
+function ligaCidades(){app.querySelectorAll(".ver").forEach(b=>b.onclick=()=>verCidade(+b.dataset.v));const v=$("#verTodas");if(v)v.onclick=()=>verCidade(G.turn);}
+// ---- visualizar cidade ----
+const CEN={Natureza:"#C8F2B4",Moradia:"#FFE0C2",Lazer:"#D8F0FF",Comércio:"#FFF3B0",Serviço:"#FFD6E0",Cultura:"#E8DDFF"};
+function cenaCidade(t){const lotes=Math.max(12,Math.ceil(t.bld.length/6)*6);let h='<div class="cena"><div class="ceu"><span class="sol">☀️</span><span class="nuv n1">☁️</span><span class="nuv n2">☁️</span></div><div class="lotes">';
+ for(let i=0;i<lotes;i++){const k=t.bld[i];h+=k?`<div class="lote" style="background:${CEN[BK[k].t]}"><span class="e">${BK[k].e}</span><small>${BK[k].n}${t.conq[i]?" 🚩":""}</small></div>`:'<div class="lote vazio"><span>🌱</span></div>';if(i%6===5&&i<lotes-1)h+='<div class="rua"></div>';}
+ return h+"</div></div>";}
+function verCidade(i){const t=G.teams[i];const b=bon(t);const cs=new Set(t.bld.map(k=>BK[k].t));const ov=document.createElement("div");ov.className="ov";
+ ov.innerHTML=`<div class="ovp" style="--c:${t.c}"><div class="ovh"><button class="ico" id="ovA" aria-label="Equipe anterior">◀</button><h2>🏙️ Cidade da <span style="color:${t.c}">${esc(t.n)}</span></h2><button class="ico" id="ovP" aria-label="Próxima equipe">▶</button><span class="sp"></span><button class="btn" id="ovX">Fechar ✖</button></div>
+ <div class="ovs"><span class="chip">🪙 ${t.coins} moedas</span><span class="chip">⭐ ${estrelas(t)} estrelas</span><span class="chip">🏗️ ${t.bld.length} construções</span>${t.conq.some(x=>x)?`<span class="chip">🚩 ${t.conq.filter(x=>x).length} conquistada(s)</span>`:""}${b.includes("bairro")?'<span class="chip">🏘️ Bairro completo</span>':""}${b.includes("cidade")?'<span class="chip">🌆 Cidade completa</span>':""}</div>
+ ${cenaCidade(t)}<div class="cats">${CATEG.map(c=>`<span class="cat ${cs.has(c)?"tem":""}" style="--k:${CEN[c]}">${cs.has(c)?"✅":"⬜"} ${c}</span>`).join("")}</div></div>`;
+ document.body.appendChild(ov);const fecha=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)fecha();};ov.querySelector("#ovX").onclick=fecha;const n=G.teams.length;ov.querySelector("#ovA").onclick=()=>{fecha();verCidade((i+n-1)%n);};ov.querySelector("#ovP").onclick=()=>{fecha();verCidade((i+1)%n);};}
 function jogar(){S.tela="play";S.fase=S.fase&&S.fase!=="home"?S.fase:"tool";if(!S.habs)S.habs=habsDe(G.disc,G.bim).filter(h=>G.habs.includes(h.id));desenha();}
 function desenha(){const t=G.teams[G.turn];const tag=`<span class="chip">${G.bim}º bimestre · ${G.disc==="mix"?"LP + Mat":G.disc==="lp"?"Língua Portuguesa":"Matemática"}</span><span class="chip">Rodada ${G.round} de ${G.rounds}</span>`;
- app.innerHTML=topo(tag)+`<div class="play"><div class="panel stage" id="stage"></div><aside>${cidadesHTML()}</aside></div>`;ligaTopo();
- ({tool:faseTool,q:faseQ,shop:faseShop,evento:faseEvento,flash:faseFlash})[S.fase]();}
+ app.innerHTML=topo(tag)+`<div class="play"><div class="panel stage" id="stage"></div><aside>${cidadesHTML()}</aside></div>`;ligaTopo();ligaCidades();
+ ({tool:faseTool,q:faseQ,shop:faseShop,evento:faseEvento,flash:faseFlash,alvo:faseAlvo})[S.fase]();}
 function cab(t){return `<div class="turn"><span class="dot" style="--c:${t.c}"></span>Vez da <span style="color:${t.c}">${esc(t.n)}</span></div>`;}
+function podeDisputar(){return G.round>=2&&!G.ef.guindaste&&G.teams.some((x,i)=>i!==G.turn&&x.bld.length>=2);}
 function faseTool(){const t=G.teams[G.turn],st=$("#stage");const ef=G.ef;
- const tools=ef.guindaste?TOOLS.filter(x=>x.k===3):TOOLS;
+ const tools=ef.guindaste?TOOLS.filter(x=>x.k===3):TOOLS;const disp=podeDisputar();
  st.innerHTML=cab(t)+`${ef.extra?'<p class="chip" style="margin-top:8px">☔ Chuva de ideias: acertos valem +1 moeda nesta rodada</p>':""}${ef.desconto?'<p class="chip" style="margin-top:8px">🏷️ Promoção: construções custam 1 moeda a menos nesta rodada</p>':""}${ef.guindaste?'<p class="chip" style="margin-top:8px">🏗️ Desafio do Guindaste: só perguntas difíceis, valendo 4</p>':""}
- <p style="font-size:22px;margin:12px 0 0">Escolha a ferramenta da obra:</p><div class="tools">${tools.map(x=>`<button class="tool" data-k="${x.k}"><span class="e">${x.e}</span><b>${x.n}</b><span>${x.d}</span><span class="v">+${ef.guindaste?4:x.v} 🪙</span></button>`).join("")}</div>
+ <p style="font-size:22px;margin:12px 0 0">Escolha a ferramenta da obra:</p><div class="tools ${disp?"t4":""}">${tools.map(x=>`<button class="tool" data-k="${x.k}" style="--tb:${x.bg};--td:${x.bd}"><span class="e">${x.e}</span><b>${x.n}</b><span>${x.d}</span><span class="v">+${ef.guindaste?4:x.v} 🪙</span></button>`).join("")}${disp?`<button class="tool" id="tDisp" style="--tb:#F1E4FF;--td:#9B51E0"><span class="e">⚔️</span><b>Disputa</b><span>Conquistar uma construção de outra equipe</span><span class="v">difícil + defesa</span></button>`:""}</div>
+ ${!disp&&G.round<2?'<p class="help" style="margin:10px 0 0">⚔️ A Disputa de terreno começa na 2ª rodada.</p>':""}
  <div class="row" style="margin-top:auto;padding-top:18px">${t.coins>=1?`<button class="btn sec" id="tShop">🏪 Construir sem responder (${t.coins} 🪙)</button>`:""}</div>`;
- st.querySelectorAll(".tool").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.lv=k;S.val=ef.guindaste?4:TOOLS[k-1].v;S.hab=escolheHab();S.q=gerar(S.hab,k,G.bim);S.resp=G.turn;S.roubo=false;S.feito=false;S.fase="q";save();desenha();});
+ st.querySelectorAll(".tool[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.lv=k;S.val=ef.guindaste?4:TOOLS[k-1].v;S.modoQ="obra";S.hab=escolheHab();S.q=gerar(S.hab,k,G.bim);S.resp=G.turn;S.roubo=false;S.feito=false;S.fase="q";save();desenha();});
+ const d=$("#tDisp");if(d)d.onclick=()=>{S.fase="alvo";desenha();};
  const sh=$("#tShop");if(sh)sh.onclick=()=>{S.fase="shop";desenha();};}
+// ---- disputa de terreno ----
+function faseAlvo(){const t=G.teams[G.turn],st=$("#stage");
+ st.innerHTML=`<div class="turn">⚔️ Disputa de terreno · <span style="color:${t.c}">${esc(t.n)}</span></div><p style="font-size:21px;margin:8px 0">Escolha a construção que quer conquistar. A ${esc(t.n)} responde uma pergunta <b>difícil</b>. Se acertar, a equipe dona tem uma chance de <b>defender</b> o terreno com outra pergunta difícil. Equipes com só 1 construção não podem ser atacadas.</p>
+ <div class="alvos">${G.teams.map((x,i)=>i===G.turn||x.bld.length<2?"":`<div class="alvo" style="--c:${x.c}"><h3>${esc(x.n)}</h3><div class="ab">${grupos(x).map(gr=>`<button class="ab1" data-i="${i}" data-j="${gr.js[0]}" title="${BK[gr.k].n}"><span>${BK[gr.k].e}</span><small>${BK[gr.k].n}${gr.n>1?" ×"+gr.n:""} · ⭐${BK[gr.k].c}</small></button>`).join("")}</div></div>`).join("")}</div>
+ <div class="row"><button class="btn sec" id="aV">↩️ Voltar</button></div>`;
+ st.querySelectorAll(".ab1").forEach(b=>b.onclick=()=>{S.alvo={i:+b.dataset.i,j:+b.dataset.j,k:G.teams[+b.dataset.i].bld[+b.dataset.j]};S.modoQ="ataque";S.lv=3;S.hab=escolheHab();S.q=gerar(S.hab,3,G.bim);S.resp=G.turn;S.roubo=false;S.feito=false;S.tirada=null;S.fase="q";save();desenha();});
+ $("#aV").onclick=()=>{S.fase="tool";desenha();};}
+function resolveDisputa(ok,tempo){const fb=$("#fb"),A=G.teams[G.turn],D=G.teams[S.alvo.i],b=BK[S.alvo.k];
+ if(S.modoQ==="ataque"){if(!ok){sNo();A.er++;A.streak=0;fb.innerHTML=`<div class="fb no"><h3>${tempo?"⏰ O tempo acabou!":"🛡️ Ataque falhou!"}</h3><p>Resposta: <b>${respostaTexto(S.q)}</b></p><p>${S.q.ex}</p><p>O ${b.e} ${b.n} continua com a ${esc(D.n)}.</p></div><div class="row"><button class="btn sec" id="fNext">Passar a vez</button></div>`;$("#fNext").onclick=proxima;save();refreshCities();return;}
+  sOk();A.ac++;fb.innerHTML=`<div class="fb ok"><h3>⚔️ Ataque certeiro!</h3><p>${S.q.ex}</p><p>Agora a <b style="color:${D.c}">${esc(D.n)}</b> pode defender o ${b.e} ${b.n} com uma pergunta difícil.</p></div><div class="row"><button class="btn" id="fDef" style="background:${D.c};box-shadow:0 5px 0 rgba(0,0,0,.25)">🛡️ Defender!</button></div>`;
+  $("#fDef").onclick=()=>{S.modoQ="defesa";S.hab=escolheHab();S.q=gerar(S.hab,3,G.bim);S.resp=S.alvo.i;S.feito=false;S.tirada=null;desenha();};save();refreshCities();return;}
+ // defesa
+ if(ok){sOk();D.ac++;fb.innerHTML=`<div class="fb ok"><h3>🛡️ Terreno defendido!</h3><p>${S.q.ex}</p><p>O ${b.e} ${b.n} continua na cidade da ${esc(D.n)}.</p></div><div class="row"><button class="btn sec" id="fNext">Passar a vez</button></div>`;$("#fNext").onclick=proxima;save();refreshCities();return;}
+ sNo();D.er++;const j=D.bld.indexOf(S.alvo.k,S.alvo.j)>=0?S.alvo.j:D.bld.indexOf(S.alvo.k);D.bld.splice(j,1);D.conq.splice(j,1);A.bld.push(S.alvo.k);A.conq.push(true);S.novo=G.turn+"-"+(A.bld.length-1);sBuild();confete();
+ fb.innerHTML=`<div class="fb ok"><h3>🚩 Terreno conquistado!</h3><p>Resposta da defesa: <b>${respostaTexto(S.q)}</b>. ${S.q.ex}</p><p>O ${b.e} ${b.n} agora é da <b style="color:${A.c}">${esc(A.n)}</b>!</p></div><div class="row"><button class="btn sec" id="fNext">Passar a vez</button></div>`;$("#fNext").onclick=proxima;save();refreshCities();}
 // ---- pergunta ----
 function htmlPergunta(q){return `<div class="qhead"><span class="chip">${q.hab.d==="lp"?"📖 Língua Portuguesa":"🔢 Matemática"}</span><span class="chip">${esc(q.hab.nome)} · ${q.hab.code}</span><button class="ico" id="qFala" title="Ouvir">🔊 Ouvir</button></div><div class="qtext ${q.small?"small":""}">${q.q}</div>${q.vis?`<div class="visbox">${q.vis}</div>`:""}`;}
 function faseQ(){const q=S.q,st=$("#stage"),t=G.teams[S.resp];if(!q){st.innerHTML="<p>Não foi possível gerar uma pergunta. Escolha outra ferramenta.</p>";S.fase="tool";setTimeout(desenha,1200);return;}
- st.innerHTML=`${S.roubo?`<div class="turn">🦝 Roubo da obra: <span style="color:${t.c}">${esc(t.n)}</span> tenta!</div>`:cab(t)}${G.timer&&!S.feito?'<div class="timer"><i id="tBar" style="width:100%"></i></div>':""}`+htmlPergunta(q)+'<div id="ans"></div><div id="fb"></div>';
+ st.innerHTML=`${S.modoQ==="ataque"?`<div class="turn">⚔️ Ataque da <span style="color:${t.c}">${esc(t.n)}</span> ao ${BK[S.alvo.k].e} ${BK[S.alvo.k].n} da ${esc(G.teams[S.alvo.i].n)}</div>`:S.modoQ==="defesa"?`<div class="turn">🛡️ Defesa da <span style="color:${t.c}">${esc(t.n)}</span>: proteja o ${BK[S.alvo.k].e} ${BK[S.alvo.k].n}!</div>`:S.roubo?`<div class="turn">🦝 Roubo da obra: <span style="color:${t.c}">${esc(t.n)}</span> tenta!</div>`:cab(t)}${G.timer&&!S.feito?'<div class="timer"><i id="tBar" style="width:100%"></i></div>':""}`+htmlPergunta(q)+'<div id="ans"></div><div id="fb"></div>';
  $("#qFala").onclick=()=>falar(q.q);montaResposta(q,$("#ans"),ok=>resolve(ok));if(G.timer&&!S.feito)iniciaTimer();}
 function montaResposta(q,box,cb){
  if(q.t==="mc"){const L="ABCDE";box.innerHTML='<div class="opts">'+q.o.map((o,i)=>`<button class="opt ${S.tirada&&S.tirada.includes(o)?"out":""}" data-o="${esc(o)}" ${S.tirada&&S.tirada.includes(o)?"disabled":""}><span class="k">${L[i]}</span><span>${o}</span></button>`).join("")+"</div>";
@@ -670,7 +727,7 @@ function montaResposta(q,box,cb){
    const d=$("#oDes");if(d&&!d.disabled)d.onclick=()=>{esc2.pop();draw();};};draw();}}
 let TM=null;function iniciaTimer(){clearInterval(TM);let r=G.timer;const bar=$("#tBar");TM=setInterval(()=>{r--;if(bar)bar.style.width=(r/G.timer*100)+"%";if(r<=5&&r>0)sTick();if(r<=0){clearInterval(TM);if(!S.feito){app.querySelectorAll("#ans button").forEach(b=>b.disabled=true);document.onkeydown=null;S.ultima=null;resolve(false,true);}}},1000);}
 function respostaTexto(q){return q.t==="ord"?q.items.join(" → "):q.t==="num"?fmt(q.ans)+(q.unit?" "+q.unit:""):q.ans;}
-function resolve(ok,tempo){clearInterval(TM);S.feito=true;const t=G.teams[S.resp];const fb=$("#fb");document.onkeydown=null;
+function resolve(ok,tempo){clearInterval(TM);S.feito=true;if(S.modoQ==="ataque"||S.modoQ==="defesa"){document.onkeydown=null;if(!ok&&S.q.t==="mc")app.querySelectorAll(".opt").forEach(b=>{if(b.dataset.o===String(S.q.ans))b.classList.add("ok");});return resolveDisputa(ok,tempo);}const t=G.teams[S.resp];const fb=$("#fb");document.onkeydown=null;
  if(ok){let v=S.roubo?Math.ceil(S.val/2):S.val;if(G.ef.extra)v++;t.coins+=v;t.ac++;let bonus="";if(!S.roubo){t.streak++;if(t.streak%3===0){t.coins++;bonus=`<p>🔥 3 acertos seguidos! +1 moeda de bônus.</p>`;}}
   sOk();fb.innerHTML=`<div class="fb ok"><h3>✅ Certo! +${v} 🪙</h3>${bonus}<p>${S.q.ex}</p></div><div class="row"><button class="btn" id="fShop">🏪 Construir</button><button class="btn sec" id="fNext">Guardar moedas e passar a vez</button></div>`;save();refreshCities();
   $("#fShop").onclick=()=>{S.fase="shop";S.shopTeam=S.resp;desenha();};$("#fNext").onclick=proxima;return;}
@@ -682,20 +739,19 @@ function resolve(ok,tempo){clearInterval(TM);S.feito=true;const t=G.teams[S.resp
 function mostraResp(tempo){const fb=$("#fb");fb.innerHTML=`<div class="fb no"><h3>${S.roubo?"❌ Ninguém acertou":tempo?"⏰ O tempo acabou!":"❌ Não foi dessa vez!"}</h3><p>Resposta: <b>${respostaTexto(S.q)}</b></p><p>${S.q.ex}</p></div><div class="row">${G.teams[G.turn].coins?`<button class="btn" id="fShop">🏪 ${esc(G.teams[G.turn].n)} quer construir</button>`:""}<button class="btn sec" id="fNext">Passar a vez</button></div>`;
  if(S.q.t==="mc")app.querySelectorAll(".opt").forEach(b=>{if(b.dataset.o===String(S.q.ans))b.classList.add("ok");});
  const s=$("#fShop");if(s)s.onclick=()=>{S.fase="shop";S.shopTeam=G.turn;desenha();};$("#fNext").onclick=proxima;save();refreshCities();}
-function refreshCities(){const a=app.querySelector("aside");if(a)a.innerHTML=cidadesHTML();}
+function refreshCities(){const a=app.querySelector("aside");if(a){a.innerHTML=cidadesHTML();ligaCidades();}}
 // ---- loja ----
 const preco=b=>Math.max(1,b.c-(G.ef.desconto?1:0));
 function faseShop(){const ti=S.shopTeam??G.turn,t=G.teams[ti],st=$("#stage");
  const tem=new Set(t.bld.map(k=>BK[k].t));const falta=CATEG.filter(c=>!tem.has(c));
  st.innerHTML=`<div class="turn"><span class="dot" style="--c:${t.c}"></span>Loja · <span style="color:${t.c}">${esc(t.n)}</span> · 🪙 ${t.coins}<span style="flex:1"></span><button class="btn ok" id="sFim">✔️ Terminar e passar a vez</button></div>
  <p class="help" style="margin:6px 0 0">Cada construção vale estrelas ⭐ iguais ao preço normal.${falta.length?` Para a <b>cidade completa</b> (+5⭐) faltam: ${falta.join(", ")}.`:" Cidade completa!"}</p>
- <div class="shop">${BLD.map(b=>`<button class="bld" data-k="${b.k}" ${t.coins>=preco(b)?"":"disabled"}><span class="e">${b.e}</span><b>${b.n}</b><small>${b.t} · ⭐ ${b.c}</small><span class="pr">${preco(b)} 🪙${G.ef.desconto&&preco(b)<b.c?" (promo)":""}</span></button>`).join("")}</div>`;
- st.querySelectorAll(".bld").forEach(b=>b.onclick=()=>{const bd=BK[b.dataset.k];if(t.coins<preco(bd))return;t.coins-=preco(bd);t.bld.push(bd.k);S.novo=ti+"-"+(t.bld.length-1);sBuild();
-  const cs=new Set(t.bld.map(k=>BK[k].t));let msg="";if(!t.bon.includes("bairro")&&["Moradia","Serviço","Lazer"].every(c=>cs.has(c))){t.bon.push("bairro");msg="🏘️ Bairro completo! +3 ⭐";}
-  if(!t.bon.includes("cidade")&&CATEG.every(c=>cs.has(c))){t.bon.push("cidade");msg="🌆 Cidade completa! +5 ⭐";}
+ <div class="shop">${BLD.map(b=>`<button class="bld" style="--k:${CEN[b.t]}" data-k="${b.k}" ${t.coins>=preco(b)?"":"disabled"}><span class="e">${b.e}</span><b>${b.n}</b><small>${b.t} · ⭐ ${b.c}</small><span class="pr">${preco(b)} 🪙${G.ef.desconto&&preco(b)<b.c?" (promo)":""}</span></button>`).join("")}</div>`;
+ st.querySelectorAll(".bld").forEach(b=>b.onclick=()=>{const bd=BK[b.dataset.k];if(t.coins<preco(bd))return;const antes=bon(t);t.coins-=preco(bd);t.bld.push(bd.k);t.conq.push(false);S.novo=ti+"-"+(t.bld.length-1);sBuild();
+  const dep=bon(t);let msg="";if(!antes.includes("bairro")&&dep.includes("bairro"))msg="🏘️ Bairro completo! +3 ⭐";if(!antes.includes("cidade")&&dep.includes("cidade"))msg="🌆 Cidade completa! +5 ⭐";
   save();desenha();if(msg){const p=document.createElement("div");p.className="fb ok";p.innerHTML="<h3>"+msg+"</h3>";$("#stage").insertBefore(p,$("#stage").children[1]);sEvt();confete();}});
  $("#sFim").onclick=proxima;}
-function proxima(){S.novo=null;S.tirada=null;S.shopTeam=null;S.q=null;G.turn++;
+function proxima(){S.novo=null;S.modoQ=null;S.alvo=null;S.tirada=null;S.shopTeam=null;S.q=null;G.turn++;
  if(G.turn>=G.teams.length){G.turn=0;G.ef={};if(G.round>=G.rounds){G.fim=true;save();return fim();}G.round++;S.fase="evento";S.evt=sorteiaEvento();save();return desenha();}
  S.fase="tool";save();desenha();}
 // ---- jornal da cidade ----
@@ -720,10 +776,10 @@ function faseFlash(){const q=S.q,st=$("#stage");st.innerHTML=`<div class="turn">
  $("#flV").onclick=()=>{if(q.t==="mc")box.querySelectorAll(".opt").forEach((b,i)=>{if(q.o[i]===String(q.ans))b.classList.add("ok");});$("#fb").innerHTML=`<div class="fb ok"><h3>Resposta: ${respostaTexto(q)}</h3><p>${q.ex}</p><p>Quem acertou primeiro?</p></div><div class="row">${G.teams.map((t,i)=>`<button class="btn" style="background:${t.c};box-shadow:0 5px 0 rgba(0,0,0,.25)" data-i="${i}">+2 🪙 ${esc(t.n)}</button>`).join("")}<button class="btn sec" id="flN">Ninguém</button></div>`;
   $("#fb").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{G.teams[+b.dataset.i].coins+=2;sOk();save();S.fase="tool";desenha();});$("#flN").onclick=()=>{S.fase="tool";desenha();};};}
 // ---- fim ----
-function fim(){S.tela="fim";const r=G.teams.map((t,i)=>({t,i,s:estrelas(t)})).sort((a,b)=>b.s-a.s||b.t.coins-a.t.coins);const md=["🥇","🥈","🥉","🏅"];
+function fim(){S.tela="fim";const r=G.teams.map((t,i)=>({t,i,s:estrelas(t)})).sort((a,b)=>b.s-a.s||b.t.coins-a.t.coins);const md=["🥇","🥈","🥉","🏅","🎖️"];
  app.innerHTML=topo()+`<div class="panel"><h2 style="font-size:52px;text-align:center">🎉 As cidades estão prontas!</h2><p style="text-align:center;font-size:24px;margin:6px 0 0">Vencedora: <b style="color:${r[0].t.c}">${esc(r[0].t.n)}</b> com ${r[0].s} estrelas!</p>
- <div class="rank">${r.map((x,k)=>`<div class="rk" style="--c:${x.t.c}"><span class="pos">${md[k]}</span><div><h3>${esc(x.t.n)}</h3><div class="bl">${x.t.bld.map(b=>BK[b].e).join("")||"🌱"}</div><p class="help" style="margin:4px 0 0">${x.t.ac} acertos · ${x.t.bld.length} construções${x.t.bon.length?" · "+x.t.bon.map(b=>b==="bairro"?"bairro completo":"cidade completa").join(" e "):""}</p></div><span class="pts">⭐ ${x.s}</span></div>`).join("")}</div>
- <div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="fNova">Nova partida</button><button class="btn sec" id="fCert">🖨️ Imprimir certificados</button></div></div>`;ligaTopo();confete();sEvt();
+ <div class="rank">${r.map((x,k)=>`<div class="rk" style="--c:${x.t.c}"><span class="pos">${md[k]}</span><div><h3>${esc(x.t.n)}</h3><div class="bl">${grupos(x.t).map(gr=>`<span class="gi">${BK[gr.k].e}${gr.n>1?`<sub>${gr.n}</sub>`:""}</span>`).join("")||"🌱"}</div><p class="help" style="margin:4px 0 0">${x.t.ac} acertos · ${x.t.bld.length} construções${bon(x.t).length?" · "+bon(x.t).map(b=>b==="bairro"?"bairro completo":"cidade completa").join(" e "):""}${x.t.conq.some(c=>c)?" · 🚩 "+x.t.conq.filter(c=>c).length+" conquistada(s)":""}</p></div><span class="pts">⭐ ${x.s} <button class="ico ver" data-v="${x.i}">👀 Ver cidade</button></span></div>`).join("")}</div>
+ <div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="fNova">Nova partida</button><button class="btn sec" id="fCert">🖨️ Imprimir certificados</button></div></div>`;ligaTopo();ligaCidades();confete();sEvt();
  $("#fNova").onclick=()=>setup("eq");$("#fCert").onclick=()=>{$("#certs").innerHTML=r.map((x,k)=>`<div class="cert"><div class="e">🏗️${md[k]}</div><h1>Certificado de Construtores</h1><p>A <b>${esc(x.t.n)}</b> construiu uma cidade com <b>${x.s} estrelas</b><br>respondendo desafios de ${G.disc==="mix"?"Língua Portuguesa e Matemática":G.disc==="lp"?"Língua Portuguesa":"Matemática"} do ${G.bim}º bimestre.</p><p style="font-size:60px">${x.t.bld.map(b=>BK[b].e).join("")}</p><p>3º ano · EMEF Prof. Paulo Reglus Neves Freire · ${new Date().toLocaleDateString("pt-BR")}</p></div>`).join("");$("#certs").hidden=false;setTimeout(()=>{window.print();},200);};}
 // ===== treino =====
 function novoTreino(){S.tr={n:0,ok:0,hab:{},lista:habsDe(S.disc,S.bim).filter(h=>S.sel.ids.includes(h.id))};S.habs=S.tr.lista;G=G||null;treinoQ();}
